@@ -449,7 +449,6 @@ def parse_apps_from_package_list(package_list_file):
     vendor_apps = []
     platform_prefixes = ["/system/", "/system_ext/", "/product/"]
     vendor_prefixes = ["/vendor/", "/odm/"]
-    exempt_prefixes = ["/apex/", "/data/"]
     # Example line: package:/system/app/Foo/Foo.apk=com.example.foo
     line_re = re.compile(r"package:(?P<path>.*?)=(?P<name>.*)")
 
@@ -475,11 +474,11 @@ def parse_apps_from_package_list(package_list_file):
                 platform_apps.append(app)
             elif any(path.startswith(prefix) for prefix in vendor_prefixes):
                 vendor_apps.append(app)
-            elif any(path.startswith(prefix) for prefix in exempt_prefixes):
-                # we only care about preinstalled apps directly under partitions
-                continue
             else:
-                error_message += f"Unknown partition for line: '{line}'\n"
+                # we only care about preinstalled apps directly under standard
+                # partitions, because only standard partitions can define
+                # SELinux policy rules.
+                continue
 
     if error_message:
         sys.exit("Failed to parse package list file\n\n"+error_message)
@@ -582,7 +581,7 @@ def do_main(libpath):
         sys.exit(1)
 
 if __name__ == '__main__':
-    with tempfile.TemporaryDirectory() as temp_dir:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as temp_dir:
         libname = "libsepolwrap" + SHARED_LIB_EXTENSION
         libpath = os.path.join(temp_dir, libname)
         with open(libpath, "wb") as lib:

@@ -14,6 +14,7 @@ type fs_bpf_net_shared, fs_type, bpffs_type;
 type fs_bpf_netd_readonly, fs_type, bpffs_type;
 type fs_bpf_netd_shared, fs_type, bpffs_type;
 type fs_bpf_loader, fs_type, bpffs_type;
+type fs_bpf_lock_contention, fs_type, bpffs_type;
 type fs_bpf_uprobestats, fs_type, bpffs_type;
 type fs_bpf_memevents, fs_type, bpffs_type;
 type fs_bpf_cputimeinstate, fs_type, bpffs_type;
@@ -109,12 +110,14 @@ type apex_tethering_data_file, file_type, data_file_type, core_data_file_type, a
 # /data/misc/apexdata/com.android.uwb
 type apex_uwb_data_file, file_type, data_file_type, core_data_file_type, apex_data_file_type;
 
+# /data/misc/apexdata/com.android.wifi
+type apex_wifi_data_file, file_type, data_file_type, core_data_file_type, apex_data_file_type;
+
 # legacy labels for various /data/misc[_ce|_de]/*/apexdata directories - retained
 # for backward compatibility b/217581286
 type apex_appsearch_data_file, file_type, data_file_type, core_data_file_type, apex_data_file_type;
 type apex_permission_data_file, file_type, data_file_type, core_data_file_type, apex_data_file_type;
 type apex_scheduling_data_file, file_type, data_file_type, core_data_file_type, apex_data_file_type;
-type apex_wifi_data_file, file_type, data_file_type, core_data_file_type, apex_data_file_type;
 
 # Label for AppSearch data files
 # https://developer.android.com/develop/ui/views/search/appsearch
@@ -194,9 +197,6 @@ type aconfigd_mainline_socket, file_type, coredomain_socket,  mlstrustedobject;
 # Type for /(system|system_ext|product)/etc/aconfig
 type system_aconfig_storage_file, system_file_type, file_type;
 
-# Type for Gatekeeper file
-type gatekeeper_vendor_data_file, file_type, data_file_type;
-
 # Type for /vendor/etc/aconfig
 type vendor_aconfig_storage_file, vendor_file_type, file_type;
 
@@ -227,6 +227,9 @@ type sysfs_firmware_acpi_tables, fs_type, sysfs_type;
 
 # Type for /system/bin/pbtombstone.
 type pbtombstone_exec, system_file_type, exec_type, file_type;
+
+# Type for /dev/socket/microdroid_managed_socket_file
+type microdroid_managed_socket_file, file_type, coredomain_socket,  mlstrustedobject;
 
 # Allow files to be created in their appropriate filesystems.
 allow fs_type self:filesystem associate;

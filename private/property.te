@@ -1,6 +1,7 @@
 # Properties used only in /system
 system_internal_prop(adbd_prop)
 system_internal_prop(adbd_tradeinmode_prop)
+system_internal_prop(aiseal_prop)
 system_internal_prop(apexd_payload_metadata_prop)
 system_internal_prop(apexd_private_prop)
 system_internal_prop(appsearch_vm_prop)
@@ -91,6 +92,7 @@ system_internal_prop(hint_manager_config_prop)
 system_internal_prop(avf_vm_traced_relay_enabled_prop)
 system_internal_prop(zygote_zygote_next_server_status_prop)
 system_internal_prop(zygote_zygote_next_boot_config_prop)
+system_internal_prop(pcc_audit_mode_prop)
 
 # Properties which can't be written outside system
 system_restricted_prop(binder_cache_adservices_server_prop)
@@ -104,7 +106,7 @@ system_restricted_prop(persist_sysui_ranking_update_prop)
 system_restricted_prop(page_size_prop)
 system_restricted_prop(pm_16kb_app_compat_prop)
 until_board_api(202604, `
-    system_restricted_prop(remote_prov_prop)
+    system_public_prop(remote_prov_prop)
 ')
 system_restricted_prop(service_sf_present_timestamp_prop)
 system_restricted_prop(statsd_atoms_list_version_prop)
@@ -813,6 +815,7 @@ neverallow {
   -shell
   -system_server
   -rkpdapp
+  -vendor_init
 } remote_prov_prop:property_service set;
 
 neverallow {

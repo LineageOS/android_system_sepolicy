@@ -289,6 +289,10 @@ userdebug_or_eng(`set_prop(shell, persist_wm_debug_prop)')
 # Allow shell to write GWP-ASan properties even on user builds.
 set_prop(shell, gwp_asan_prop)
 
+# Read/Write persist.pcc. properties
+get_prop(shell, pcc_audit_mode_prop)
+set_prop(shell, pcc_audit_mode_prop)
+
 # Allow shell to set persist.sysui.notification.builder_extras_override property
 userdebug_or_eng(`set_prop(shell, persist_sysui_builder_extras_prop)')
 # Allow shell to set persist.sysui.notification.ranking_update_ashmem property
@@ -427,6 +431,9 @@ allow shell {
   proc_vmstat
   proc_zoneinfo
 }:file r_file_perms;
+
+# allow listing block devices under /sys/class/block.
+allow shell sysfs_block:dir r_dir_perms;
 
 # allow listing network interfaces under /sys/class/net.
 allow shell sysfs_net:dir r_dir_perms;
