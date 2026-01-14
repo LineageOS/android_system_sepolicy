@@ -270,9 +270,8 @@ define(`hal_client_domain', `
 typeattribute $1 halclientdomain;
 typeattribute $1 $2_client;
 
-# TODO(b/34170079): Make the inclusion of the rules below conditional also on
-# non-Treble devices. For now, on non-Treble device, always grant clients of a
-# HAL sufficient access to run the HAL in passthrough mode (i.e., in-process).
+# On non-Treble devices, clients are granted sufficient access to run the HAL
+# in passthrough mode. See b/34170079 for context.
 not_full_treble(`
 typeattribute $1 $2;
 # Find passthrough HAL implementations
