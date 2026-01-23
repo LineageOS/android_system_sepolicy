@@ -75,6 +75,9 @@ allow $1 $2:{ file lnk_file } r_file_perms;
 # tmpfs_domain(domain)
 # Allow access to a unique type for this domain when creating tmpfs / ashmem files.
 define(`tmpfs_domain', `
+starting_at_board_api(202704, `
+typeattribute $1_tmpfs tmpfs_type;
+')
 type_transition $1 tmpfs:file $1_tmpfs;
 allow $1 $1_tmpfs:file { read write getattr map };
 ')

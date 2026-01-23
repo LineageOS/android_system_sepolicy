@@ -11,6 +11,7 @@ allow crosvm_vu_fs crosvm_exec:file rx_file_perms;
 
 # Let crosvm_vu_fs create temporary files.
 tmpfs_domain(crosvm_vu_fs)
+typeattribute crosvm_vu_fs_tmpfs tmpfs_type;
 
 # crosvm_vu_fs needs to talk to crosvm_domain via virt queue which is implemented
 # as an anonymous memory (tmpfs) on the crosvm_domain side.

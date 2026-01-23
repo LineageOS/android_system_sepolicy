@@ -7,6 +7,7 @@ typeattribute app_zygote coredomain;
 # Allow access to temporary files, which is normally permitted through
 # a domain macro.
 tmpfs_domain(app_zygote);
+typeattribute app_zygote_tmpfs tmpfs_type;
 
 # Set the UID/GID of the process.
 # This will be further limited to a range of isolated UIDs with seccomp.

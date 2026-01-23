@@ -7,6 +7,7 @@ typeattribute traced_probes bpfdomain;
 # Allow init to exec the daemon.
 init_daemon_domain(traced_probes)
 tmpfs_domain(traced_probes)
+typeattribute traced_probes_tmpfs tmpfs_type;
 
 # Write trace data to the Perfetto traced damon. This requires connecting to its
 # producer socket and obtaining a (per-process) tmpfs fd.

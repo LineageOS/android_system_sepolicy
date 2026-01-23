@@ -10,6 +10,7 @@ domain_auto_trans(dumpstate, vdc_exec, vdc)
 # Create tmpfs files for using memfd descriptors to get output from child
 # processes.
 tmpfs_domain(dumpstate)
+typeattribute dumpstate_tmpfs tmpfs_type;
 
 # Acquire advisory lock on /system/etc/xtables.lock from ip[6]tables
 allow dumpstate system_file:file lock;

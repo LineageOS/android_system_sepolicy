@@ -13,6 +13,7 @@ typeattribute system_server bpfdomain;
 
 # Define a type for tmpfs-backed ashmem regions.
 tmpfs_domain(system_server)
+typeattribute system_server_tmpfs tmpfs_type;
 
 userfaultfd_use(system_server)
 

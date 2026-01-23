@@ -4,6 +4,7 @@ typeattribute audioserver coredomain;
 
 init_daemon_domain(audioserver)
 tmpfs_domain(audioserver)
+typeattribute audioserver_tmpfs tmpfs_type;
 
 r_dir_file(audioserver, sdcard_type)
 r_dir_file(audioserver, fuse)
