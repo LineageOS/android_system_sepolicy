@@ -36,6 +36,13 @@ dontaudit isolated_app_all shell_data_file:dir search;
 # Allow to read, map (but not open) staged apks.
 allow isolated_app_all { apk_tmp_file apk_private_tmp_file }:file { read getattr map };
 
+# b/32896414: Allow accessing sdcard file descriptors passed to isolated_apps
+# by other processes. Open should never be allowed, and is blocked by
+# neverallow rules in isolated_app_all attribute.
+# media_rw_data_file is included for sdcardfs, and can be removed if sdcardfs
+# is modified to change the secontext when accessing the lower filesystem.
+allow isolated_app_all { sdcard_type fuse media_rw_data_file }:file { read write append getattr lock map };
+
 #####
 ##### Neverallow
 #####
@@ -110,7 +117,7 @@ neverallow { isolated_app_all -isolated_compute_app } {
 # excluding unix_stream_socket and unix_dgram_socket.
 # Many of these are socket families which have never and will never
 # be compiled into the Android kernel.
-neverallow isolated_app_all { self ephemeral_app priv_app sdk_sandbox_all untrusted_app_all }:{
+neverallow isolated_app_all { self ephemeral_app priv_app_all sdk_sandbox_all untrusted_app_all }:{
   socket tcp_socket udp_socket rawip_socket netlink_socket packet_socket
   key_socket appletalk_socket netlink_route_socket
   netlink_tcpdiag_socket netlink_nflog_socket netlink_xfrm_socket

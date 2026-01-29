@@ -290,13 +290,8 @@ userdebug_or_eng(`set_prop(shell, persist_wm_debug_prop)')
 set_prop(shell, gwp_asan_prop)
 
 # Read/Write persist.pcc. properties
-get_prop(shell, pcc_audit_mode_prop)
 set_prop(shell, pcc_audit_mode_prop)
-
-# Allow shell to set persist.sysui.notification.builder_extras_override property
-userdebug_or_eng(`set_prop(shell, persist_sysui_builder_extras_prop)')
-# Allow shell to set persist.sysui.notification.ranking_update_ashmem property
-userdebug_or_eng(`set_prop(shell, persist_sysui_ranking_update_prop)')
+set_prop(shell, pcc_audit_mode_client_prop)
 
 # Allow shell to read the build properties for attestation feature
 get_prop(shell, build_attestation_prop)
@@ -382,9 +377,7 @@ allow shell {
   -apex_service
   -dnsresolver_service
   -gatekeeper_service
-starting_at_board_api(202604, `
   -hal_frp_service
-')
   -hal_keymint_service
   -hal_secureclock_service
   -hal_sharedsecret_service
@@ -537,9 +530,7 @@ recovery_only(`
 # Do not allow shell to talk directly to security HAL services other than
 # hal_remotelyprovisionedcomponent_service
 neverallow shell {
-starting_at_board_api(202604, `
   hal_frp_service
-')
   hal_keymint_service
   hal_secureclock_service
   hal_sharedsecret_service
@@ -611,7 +602,7 @@ neverallow {
   userdebug_or_eng(`-uncrypt')
   userdebug_or_eng(`-virtualizationmanager_domain')
   userdebug_or_eng(`-virtualizationservice')
-  userdebug_or_eng(`-crosvm')
+  userdebug_or_eng(`-crosvm_domain')
 } shell_data_file:file open;
 
 # In addition to the symlink reading restrictions above, restrict
@@ -665,7 +656,7 @@ neverallow {
   -system_server # why?
   userdebug_or_eng(`-uncrypt')
   userdebug_or_eng(`-virtualizationmanager_domain')
-  userdebug_or_eng(`-crosvm')
+  userdebug_or_eng(`-crosvm_domain')
 } shell_data_file:dir search;
 
 # Restrict execute from /data/local/tmp directories. This directory contains

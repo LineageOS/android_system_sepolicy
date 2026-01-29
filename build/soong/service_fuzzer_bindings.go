@@ -411,6 +411,7 @@ var (
 		"oem_lock":                               EXCEPTION_NO_FUZZER,
 		"ondevicepersonalization_system_service": EXCEPTION_NO_FUZZER,
 		"on_device_intelligence":                 EXCEPTION_NO_FUZZER,
+		"content_safety":                         EXCEPTION_NO_FUZZER,
 		"ot_daemon":                              []string{"ot_daemon_service_fuzzer"},
 		"overlay":                                EXCEPTION_NO_FUZZER,
 		"pac_proxy":                              EXCEPTION_NO_FUZZER,
@@ -500,7 +501,6 @@ var (
 		"system_config":                          EXCEPTION_NO_FUZZER,
 		"system_server_dumper":                   EXCEPTION_NO_FUZZER,
 		"system_update":                          EXCEPTION_NO_FUZZER,
-		"talisman":                               EXCEPTION_NO_FUZZER, // TODO(b/418280383): add fuzzer
 		"tare":                                   EXCEPTION_NO_FUZZER,
 		"task":                                   EXCEPTION_NO_FUZZER,
 		"task_continuity":                        EXCEPTION_NO_FUZZER,
@@ -523,6 +523,7 @@ var (
 		"translation":                            EXCEPTION_NO_FUZZER,
 		"transparency":                           EXCEPTION_NO_FUZZER,
 		"trust":                                  EXCEPTION_NO_FUZZER,
+		"trust_token":                            EXCEPTION_NO_FUZZER, // TODO(b/418280383): add fuzzer
 		"tv_ad":                                  EXCEPTION_NO_FUZZER,
 		"tv_interactive_app":                     EXCEPTION_NO_FUZZER,
 		"tv_input":                               EXCEPTION_NO_FUZZER,

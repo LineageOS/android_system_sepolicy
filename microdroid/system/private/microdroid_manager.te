@@ -35,7 +35,7 @@ allow microdroid_manager self:global_capability_class_set sys_admin;
 allow microdroid_manager tmpfs:dir { create mounton add_name write };
 allow microdroid_manager labeledfs:filesystem { relabelfrom };
 allow microdroid_manager encrypted_assets_fs:filesystem { mount unmount relabelfrom relabelto };
-allow microdroid_manager encrypted_assets_file:dir { create mounton };
+allow microdroid_manager encrypted_assets_file:dir { create mounton getattr };
 
 # Allow microdroid_manager to read the status of netlink sockets and determine whether ueventd is
 # ready for processing the mount events.
@@ -235,6 +235,11 @@ allow microdroid_manager {
 # Allow microdroid_manager to start & stop traced_relay service by setting
 # persist.traced.enable sysprop.
 set_prop(microdroid_manager, traced_enabled_prop);
+
+# For multitenant Microdroid configurations, microdroid setexeccon the forked
+# child process into set of allowed domains.
+allow microdroid_manager self:process setexec;
+domain_trans(microdroid_manager, microdroid_app_exec, appsearch_tenant);
 
 # Domains other than microdroid can't write extra_apks
 neverallow { domain -microdroid_manager -init -vendor_init } extra_apk_file:file no_w_file_perms;

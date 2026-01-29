@@ -9,7 +9,7 @@ r_dir_file({
   -isolated_app_all
   -network_stack
   -platform_app
-  -priv_app
+  -priv_app_all
   -shell
   -sdk_sandbox_all
   -system_app
@@ -24,7 +24,7 @@ userdebug_or_eng(`
     -isolated_app_all
     -network_stack
     -platform_app
-    -priv_app
+    -priv_app_all
     -shell
     -su
     -sdk_sandbox_all
@@ -50,8 +50,6 @@ get_prop(appdomain, vold_config_prop)
 get_prop(appdomain, adbd_config_prop)
 get_prop(appdomain, dck_prop)
 get_prop(appdomain, persist_wm_debug_prop)
-get_prop(appdomain, persist_sysui_builder_extras_prop)
-get_prop(appdomain, persist_sysui_ranking_update_prop)
 
 # Allow the heap dump ART plugin to the count of sessions waiting for OOME
 get_prop(appdomain, traced_oome_heap_session_count_prop)
@@ -99,6 +97,9 @@ get_prop(appdomain, camera_calibration_prop)
 
 # Allow to read db.log.detailed, db.log.slow_query_threshold*
 get_prop(appdomain, sqlite_log_prop)
+
+# Allow to read PCC audit mode client properties.
+get_prop(appdomain, pcc_audit_mode_client_prop)
 
 # Allow to read system_user_mode_emulation_prop, which is used by UserManager.java
 userdebug_or_eng(`get_prop(appdomain, system_user_mode_emulation_prop)')
@@ -620,7 +621,7 @@ neverallow { appdomain -shell } { domain -appdomain }:file no_rw_file_perms;
 # -perfetto is to allow shell (which is an appdomain) to kill perfetto
 # (see private/shell.te).
 # -crosvm is to allow owner of a VM to kill VM they own.
-neverallow appdomain { domain -appdomain -perfetto -crosvm }:process
+neverallow appdomain { domain -appdomain -perfetto -crosvm_domain -crosvm_vu_fs }:process
     { sigkill sigstop signal };
 
 # Write to rootfs.

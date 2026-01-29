@@ -191,7 +191,7 @@ genfscon sysfs /module/dm_bufio/parameters/max_age_seconds u:object_r:sysfs_dm_v
 genfscon sysfs /module/dm_verity/parameters/prefetch_cluster u:object_r:sysfs_dm_verity:s0
 genfscon sysfs /module/lowmemorykiller u:object_r:sysfs_lowmemorykiller:s0
 genfscon sysfs /module/tcp_cubic/parameters u:object_r:sysfs_net:s0
-starting_at_board_api(202604, `genfscon sysfs /module/suspend/parameters/pm_fs_abort u:object_r:sysfs_suspend_params:s0')
+genfscon sysfs /module/suspend/parameters/pm_fs_abort u:object_r:sysfs_suspend_params:s0
 genfscon sysfs /module/wlan/parameters/fwpath u:object_r:sysfs_wlan_fwpath:s0
 genfscon sysfs /devices/virtual/timed_output/vibrator/enable u:object_r:sysfs_vibrator:s0
 genfscon sysfs /devices/virtual/misc/uhid u:object_r:sysfs_uhid:s0
@@ -322,6 +322,7 @@ genfscon tracefs /events/clk/clk_set_rate/                               u:objec
 genfscon debugfs /kcov								 u:object_r:debugfs_kcov:s0
 
 genfscon securityfs / u:object_r:securityfs:s0
+genfscon securityfs /safesetid/uid_allowlist_policy u:object_r:uid_allowlist_policy:s0
 
 genfscon binder /binder u:object_r:binder_device:s0
 genfscon binder /hwbinder u:object_r:hwbinder_device:s0
@@ -335,6 +336,8 @@ genfscon binder /binder_logs/transactions_hashed u:object_r:binderfs_logs_transa
 genfscon binder /binder_logs/transaction_log u:object_r:binderfs_logs_transaction_history:s0
 genfscon binder /binder_logs/failed_transaction_log u:object_r:binderfs_logs_transaction_history:s0
 genfscon binder /features u:object_r:binderfs_features:s0
+
+genfscon sysfs /module/binder/parameters/impl u:object_r:sysfs_binder_impl:s0
 
 genfscon inotifyfs / u:object_r:inotify:s0
 genfscon vfat / u:object_r:vfat:s0

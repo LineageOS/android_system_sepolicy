@@ -1,7 +1,7 @@
-until_board_api(202604, `
-type virtualizationmanager_vendor, domain, coredomain, virtualizationmanager_domain;
-typeattribute virtualizationmanager virtualizationmanager_domain;
-')
+# When virtualizationmanager execs a file with the crosvm_exec label, run it in the crosvm domain.
+# This is only for `virtualizationmanager_vendor` because the private `$_virtualizationmanager` domains
+# are handled by the `virtualizationservice_use` macro.
+domain_auto_trans(virtualizationmanager_vendor, crosvm_exec, crosvm_vendor)
 
 # Ensure that coredomain may not transition to virtualizationmanager_vendor.
 neverallow coredomain virtualizationmanager_vendor:process transition;
@@ -39,11 +39,11 @@ binder_call(virtualizationmanager_domain, stats_service_server);
 binder_call(virtualizationmanager_domain,  system_server)
 allow virtualizationmanager_domain { package_native_service permission_service }:service_manager find;
 
-# When virtualizationmanager_domain execs a file with the crosvm_exec label, run it in the crosvm domain.
-domain_auto_trans(virtualizationmanager_domain,  crosvm_exec, crosvm)
+domain_auto_trans(virtualizationmanager_domain,  crosvm_vu_fs_exec, crosvm_vu_fs)
 
 # Let virtualizationmanager_domain kill crosvm.
-allow virtualizationmanager_domain crosvm:process sigkill;
+allow virtualizationmanager_domain crosvm_domain:process sigkill;
+allow virtualizationmanager_domain crosvm_vu_fs:process sigkill;
 
 # Let virtualizationmanager_domain create files inside virtualizationservice's temporary directories.
 allow virtualizationmanager_domain virtualizationservice_data_file:dir rw_dir_perms;
@@ -162,7 +162,7 @@ neverallow {
 } vendor_microdroid_file:file no_w_file_perms;
 
 # Allow reading files under /proc/[crosvm pid]/, for collecting CPU & memory usage inside VM.
-r_dir_file(virtualizationmanager_domain,  crosvm);
+r_dir_file(virtualizationmanager_domain,  crosvm_domain);
 
 # For debug purposes we try to get the canonical path from /proc/self/fd/N. That triggers
 # a harmless denial for CompOS log files, so ignore that.
@@ -190,7 +190,7 @@ selinux_check_access(virtualizationmanager_domain)
 # Ideally we would want vm_fd to have it's own domain, but unfortunately currently the vm_fd created
 # by kernel is not selinux aware.
 # TODO(b/466052172): change to the specific vm_fd domain once it's possible.
-allow virtualizationmanager_domain crosvm:fd use;
+allow virtualizationmanager_domain crosvm_domain:fd use;
 
 # don't let virtmgr give root privileges to itself
 neverallow virtualizationmanager_domain self:global_capability_class_set *;

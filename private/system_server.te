@@ -106,7 +106,7 @@ allow system_server {
   app_zygote
   native_app_zygote
   crash_dump
-  crosvm
+  crosvm_domain
   virtualizationmanager_domain
   webview_zygote
   zygote
@@ -146,6 +146,11 @@ allow system_server self:global_capability_class_set {
     sys_time
     sys_tty_config
 };
+
+# Allow system_server to use CAP_MAC_ADMIN for managing the safetsetid policy.
+#
+# Despite its name, CAP_MAC_ADMIN does not provide admin control of selinux.
+allow system_server self:global_capability2_class_set mac_admin;
 
 # Allow alarmtimers to be set
 allow system_server self:global_capability2_class_set wake_alarm;
@@ -207,7 +212,7 @@ allow system_server hal_camera:process { getsched setsched };
 allow system_server mediaserver:process { getsched setsched };
 allow system_server bootanim:process { getsched setsched };
 # Set scheduling info for VMs (b/375058190)
-allow system_server { virtualizationmanager_domain crosvm }:process { getsched setsched };
+allow system_server { virtualizationmanager_domain crosvm_domain crosvm_vu_fs }:process { getsched setsched };
 
 # Set scheduling info for psi monitor thread.
 # TODO: delete this line b/131761776
@@ -302,8 +307,8 @@ allow system_server app_zygote:unix_stream_socket { read write connectto setopt 
 allow system_server native_app_zygote:unix_stream_socket { read write connectto setopt };
 
 # Communicate with a virtual machine (b/396144272)
-allow system_server priv_app_virtualizationmanager:fd use;
-allow system_server priv_app_virtualizationmanager:vsock_socket { getopt read write };
+allow system_server priv_app_all_virtualizationmanager:fd use;
+allow system_server priv_app_all_virtualizationmanager:vsock_socket { getopt read write };
 
 # Perform Binder IPC.
 binder_use(system_server)
@@ -586,6 +591,9 @@ r_dir_file(system_server, vendor_app_file)
 r_dir_file(system_server, vendor_framework_file)
 r_dir_file(system_server, vendor_overlay_file)
 
+# Access /vendor/etc/dma_heap.json
+allow system_server vendor_dma_heap_config_file:file r_file_perms;
+
 # Manage /data/app-private.
 allow system_server apk_private_data_file:dir create_dir_perms;
 allow system_server apk_private_data_file:file create_file_perms;
@@ -852,6 +860,7 @@ set_prop(system_server, device_config_lmkd_native_prop)
 set_prop(system_server, device_config_media_native_prop)
 set_prop(system_server, device_config_camera_native_prop)
 set_prop(system_server, device_config_mglru_native_prop)
+set_prop(system_server, device_config_pixel_faceauth_native_prop)
 set_prop(system_server, device_config_profcollect_native_boot_prop)
 set_prop(system_server, device_config_statsd_native_prop)
 set_prop(system_server, device_config_statsd_native_boot_prop)
@@ -950,13 +959,8 @@ get_prop(system_server, persist_wm_debug_prop)
 set_prop(system_server, persist_wm_debug_prop)
 
 # Read/Write persist.pcc. properties
-get_prop(system_server, pcc_audit_mode_prop)
 set_prop(system_server, pcc_audit_mode_prop)
-
-# Read persist.sysui.notification.builder_extras_override property
-get_prop(system_server, persist_sysui_builder_extras_prop)
-# Read persist.sysui.notification.ranking_update_ashmem property
-get_prop(system_server, persist_sysui_ranking_update_prop)
+set_prop(system_server, pcc_audit_mode_client_prop)
 
 # Read ro.tuner.lazyhal
 get_prop(system_server, tuner_config_prop)
@@ -1677,6 +1681,10 @@ allow system_server { proc_pressure_cpu proc_pressure_io }:file r_file_perms;
 # Read /proc/diskstats to help debug IO stalls.
 allow system_server proc_diskstats:file r_file_perms;
 
+# Read/Write /sys/kernel/security/safesetid/uid_allowlist_policy
+allow system_server securityfs:dir search;
+allow system_server uid_allowlist_policy:file rw_file_perms;
+
 # CAP_SYS_RESOURCE was traditionally needed for sensitive /proc/PID
 # file read access. However, that is now unnecessary (b/34951864)
 neverallow system_server system_server:global_capability_class_set sys_resource;
@@ -1814,9 +1822,7 @@ is_flag_enabled(RELEASE_AISEAL_FRAMEWORK, `
 ')
 
 # Allow system_server to talk to NPU scheduling service
-starting_at_board_api(202604, `
-  hal_client_domain(system_server, hal_npu_scheduling)
-')
+hal_client_domain(system_server, hal_npu_scheduling)
 
 # Allow system server to read and write serial devices
 allow system_server { serial_device usb_serial_device }:chr_file { read write };
@@ -1865,3 +1871,6 @@ set_prop(system_server, zygote_zygote_next_boot_config_prop)
 
 # Read /proc/swaps for debugging and meminfo-related utilities.
 allow system_server proc_swaps:file { read open getattr };
+
+# Allow system_server to write the thermal profile property.
+set_prop(system_server, thermal_profile_prop)

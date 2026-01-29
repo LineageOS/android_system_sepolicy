@@ -477,11 +477,11 @@ allow dumpstate {
   -fwk_vold_service
   -default_android_service
 }:service_manager find;
-starting_at_board_api(202604, `
-    neverallow dumpstate {
-      vold
-    }:binder call;
-')
+
+neverallow dumpstate {
+  vold
+}:binder call;
+
 # suppress denials for services dumpstate should not be accessing.
 dontaudit dumpstate {
   apex_service
@@ -608,6 +608,11 @@ allow dumpstate shutdown_checkpoints_system_data_file:file r_file_perms;
 
 # Allow dumpstate to make binder calls to wifi_mainline_supplicant
 binder_call(dumpstate, wifi_mainline_supplicant);
+
+is_flag_enabled(RELEASE_AISEAL_FRAMEWORK, `
+  # Allow dumpstate to call "dump" of aisealhostservice for bugreport generation
+  binder_call(dumpstate, aisealhostservice);
+') # is_flag_enabled(RELEASE_AISEAL_FRAMEWORK)
 
 ###
 ### neverallow rules
