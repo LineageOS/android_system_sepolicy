@@ -160,7 +160,6 @@
 /dev/input/event0                                                 input_device
 /dev/iio:device0                                                  iio_device
 /dev/iio:device1                                                  iio_device
-/dev/ion                                                          ion_device
 /dev/keychord                                                     keychord_device
 /dev/loop-control                                                 loop_control_device
 /dev/modem                                                        radio_device
@@ -461,8 +460,8 @@
 /system/etc/seccomp_policy/crash_dump.x86.policy                  system_seccomp_policy_file
 /system/etc/security/cacerts                                      system_security_cacerts_file
 /system/etc/security/cacerts/123                                  system_security_cacerts_file
-/system/etc/selinux/mapping/30.0.cil                              sepolicy_file
-#/system/etc/selinux/mapping/30.compat.0.cil                      sepolicy_file
+/system/etc/selinux/mapping/31.0.cil                              sepolicy_file
+/system/etc/selinux/mapping/31.0.compat.cil                       sepolicy_file
 /system/etc/selinux/plat_mac_permissions.xml                      mac_perms_file
 /system/etc/selinux/plat_property_contexts                        property_contexts_file
 /system/etc/selinux/plat_tee_service_contexts                     tee_service_contexts_file
@@ -1134,6 +1133,7 @@
 /data/misc/trace/test                                             method_trace_data_file
 /data/misc/wmtrace                                                wm_trace_data_file
 /data/misc/wmtrace/test                                           wm_trace_data_file
+/data/misc/pmgd                                                   pmgd_data_file
 /data/misc/profiles/cur/0                                         user_profile_root_file
 /data/misc/profiles/cur/9                                         user_profile_root_file
 /data/misc/profiles/cur/0/test                                    user_profile_data_file

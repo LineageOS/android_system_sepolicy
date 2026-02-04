@@ -253,9 +253,6 @@ no_debugfs_restriction(`
   allow system_server debugfs_wakeup_sources:file r_file_perms;
 ')
 
-# Read /sys/kernel/ion/*.
-allow system_server sysfs_ion:file r_file_perms;
-
 # Read /sys/kernel/dma_heap/*.
 allow system_server sysfs_dma_heap:file r_file_perms;
 
@@ -779,6 +776,9 @@ allow system_server wallpaper_file:file { rw_file_perms rename unlink };
 # Backup of wallpaper imagery uses temporary hard links to avoid data churn
 allow system_server { system_data_file wallpaper_file }:file link;
 
+# Allow system_server to set the label for the user.list file.
+allow system_server user_list_data_file:file relabelto;
+
 # ShortcutManager icons
 allow system_server system_data_file:dir relabelfrom;
 allow system_server shortcut_manager_icons:dir { create_dir_perms relabelto };
@@ -1266,7 +1266,6 @@ allow system_server preloads_media_file:dir { r_dir_perms write remove_name rmdi
 
 r_dir_file(system_server, cgroup)
 r_dir_file(system_server, cgroup_v2)
-allow system_server ion_device:chr_file r_file_perms;
 
 # Access to /dev/dma_heap/system
 allow system_server dmabuf_system_heap_device:chr_file r_file_perms;
@@ -1819,6 +1818,7 @@ binder_call(system_server, usbauthservice)
 # Allow system_server to access AiSeal VM
 is_flag_enabled(RELEASE_AISEAL_FRAMEWORK, `
     aiseal_use(system_server)
+    allow system_server aiseal_internal_service:service_manager find;
 ')
 
 # Allow system_server to talk to NPU scheduling service
