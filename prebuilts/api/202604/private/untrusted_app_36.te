@@ -9,15 +9,15 @@
 ###
 
 until_board_api(202604, `
-type untrusted_app_36, domain;
+type untrusted_app_34, domain;
 ')
 
-typeattribute untrusted_app_36 coredomain;
+typeattribute untrusted_app_34 coredomain;
 
-app_domain(untrusted_app_36)
-untrusted_app_domain(untrusted_app_36)
-net_domain(untrusted_app_36)
-bluetooth_domain(untrusted_app_36)
+app_domain(untrusted_app_34)
+untrusted_app_domain(untrusted_app_34)
+net_domain(untrusted_app_34)
+bluetooth_domain(untrusted_app_34)
 
-allow untrusted_app_36 domain:memfd_file ioctl;
-allowxperm untrusted_app_36 domain:memfd_file ioctl ashmem_ioctls;
+allow untrusted_app_34 domain:memfd_file ioctl;
+allowxperm untrusted_app_34 domain:memfd_file ioctl ashmem_ioctls;
