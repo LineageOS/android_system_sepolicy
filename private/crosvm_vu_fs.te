@@ -59,8 +59,8 @@ neverallow crosvm_vu_fs {
   apk_data_file
   app_data_file
   privapp_data_file
+  vm_data_file
   is_flag_enabled(RELEASE_UNLOCKED_STORAGE_API, `storage_area_content_file')
-  is_flag_enabled(RELEASE_AVF_ENABLE_EARLY_VM, `vm_data_file')
   userdebug_or_eng(`-shell_data_file')
 }:file open;
 
