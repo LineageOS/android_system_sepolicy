@@ -56,7 +56,8 @@ neverallow { domain -bpfloader } { bpffs_type -fs_bpf_dmabuf }:file { open };
 neverallow { domain -bpfloader -dumpstate -system_server } bpffs_type:file { open };
 neverallow { domain -bpfloader -gpuservice -lmkd -mediaprovider_app -netd -netutils_wrapper                -system_server                             } fs_bpf:file                { getattr read };
 neverallow { domain -bpfloader                                                                             -system_server -traced_probes              } fs_bpf_cputimeinstate:file { getattr read write };
-neverallow { domain -bpfloader -system_suspend                                                                                                        } fs_bpf_kernelwakelockduration:file { getattr read write };
+neverallow { domain -bpfloader -system_suspend } { fs_bpf_kernelwakelockduration fs_bpf_wakeupsources }:file { getattr read write };
+
 neverallow { domain -bpfloader                                                                                                                        } fs_bpf_loader:file         { getattr read };
 neverallow { domain -bpfloader                                                              -network_stack                                            } fs_bpf_net_private:file    { getattr read };
 neverallow { domain -bpfloader                                                              -network_stack -system_server                             } fs_bpf_net_shared:file     { getattr read };
@@ -64,7 +65,7 @@ neverallow { domain -bpfloader                                      -netd       
 neverallow { domain -bpfloader                                      -netd -netutils_wrapper -network_stack -system_server                             } fs_bpf_netd_shared:file    { getattr read };
 neverallow { domain -bpfloader                                                              -network_stack                                            } fs_bpf_tethering:file      { getattr read };
 neverallow { domain -bpfloader                                                                                                           -uprobestats } fs_bpf_uprobestats:file   { getattr read };
-neverallow { domain -bpfloader -gpuservice -lmkd                    -netd -netutils_wrapper -network_stack -system_server -traced_probes -uprobestats } { bpffs_type -fs_bpf_vendor }:file write;
+neverallow { domain -bpfloader -gpuservice -lmkd -netd -netutils_wrapper -network_stack -system_server -system_suspend -traced_probes -uprobestats } { bpffs_type -fs_bpf_vendor }:file write;
 
 neverallow { domain -bpfloader } bpffs_type:lnk_file ~read;
 neverallow { domain -bpfdomain } bpffs_type:lnk_file read;
