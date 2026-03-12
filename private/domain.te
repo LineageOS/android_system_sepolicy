@@ -354,6 +354,7 @@ allow {
   domain
   -init
   -webview_zygote
+  -native_webview_zygote
   -vendor_init
   -app_zygote
   -native_app_zygote
@@ -364,6 +365,7 @@ allow {
   domain
   -init
   -webview_zygote
+  -native_webview_zygote
   -vendor_init
   -app_zygote
   -native_app_zygote
@@ -436,6 +438,7 @@ can_profile_heap({
   -recovery_persist
   -recovery_refresh
   -webview_zygote
+  -native_webview_zygote
   -zygote
 })
 
@@ -446,6 +449,7 @@ can_profile_perf({
   -native_app_zygote
   -hal_configstore_server
   -webview_zygote
+  -native_webview_zygote
   -zygote
 })
 
@@ -585,6 +589,7 @@ allow {
   -app_zygote
   -native_app_zygote
   -webview_zygote
+  -native_webview_zygote
   -system_server
   -artd
   -dexopt_chroot_setup
@@ -1343,7 +1348,9 @@ neverallow { domain -zygote -system_server } zygote:unix_stream_socket connectto
 neverallow { domain -system_server } zygote_socket:sock_file write;
 
 neverallow { domain -system_server -webview_zygote -app_zygote } webview_zygote:unix_stream_socket connectto;
+neverallow { domain -system_server -native_webview_zygote } native_webview_zygote:unix_stream_socket connectto;
 neverallow { domain -system_server } webview_zygote:sock_file write;
+neverallow { domain -system_server } native_webview_zygote:sock_file write;
 neverallow { domain -system_server } app_zygote:sock_file write;
 neverallow { domain -system_server } native_app_zygote:sock_file write;
 
@@ -1478,6 +1485,7 @@ neverallow {
   -app_zygote
   -native_app_zygote
   -webview_zygote
+  -native_webview_zygote
   -zygote
 } {
   appdomain -shell -simpleperf userdebug_or_eng(`-su') -tradeinmode -isolated_app
@@ -1492,6 +1500,7 @@ neverallow {
   -app_zygote
   -native_app_zygote
   -webview_zygote
+  -native_webview_zygote
   -zygote
   -zygote_next
 } {
@@ -1966,6 +1975,7 @@ neverallow {
     -app_zygote
     -native_app_zygote
     -webview_zygote
+    -native_webview_zygote
     -zygote
     userdebug_or_eng(`-mediaextractor')
     userdebug_or_eng(`-mediaswcodec')
