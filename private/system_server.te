@@ -755,6 +755,10 @@ allow system_server staging_data_file:file create_file_perms;
 # Manage /data/rollback.
 allow system_server staging_data_file:{ file lnk_file } { create_file_perms link };
 
+# Manage /data/misc/carrier_sim_pin_db
+allow system_server carrier_sim_pin_db_file:dir create_dir_perms;
+allow system_server carrier_sim_pin_db_file:file create_file_perms;
+
 # Walk /data/data subdirectories.
 allow system_server app_data_file_type:dir { getattr read search };
 
