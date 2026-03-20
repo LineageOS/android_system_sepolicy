@@ -64,6 +64,7 @@ dontaudit gmscore_app { wifi_prop wifi_hal_prop }:file r_file_perms;
 dontaudit gmscore_app mirror_data_file:dir search;
 dontaudit gmscore_app mnt_vendor_file:dir search;
 dontaudit gmscore_app system_adbd_prop:file r_file_perms;
+dontaudit gmscore_app adbd_prop:file r_file_perms;
 
 # Access the network
 net_domain(gmscore_app)
@@ -170,12 +171,6 @@ get_prop(system_server, usb_disable_when_locked_prop)
 
 # Allow GmsCore to read le_aduio_allowlist
 get_prop(gmscore_app, bluetooth_lea_prop)
-
-# TODO: Not all GmsCore applications have been updated past target SDK version
-# 36, so remove this once that is complete.
-allow gmscore_app domain:memfd_file ioctl;
-allowxperm gmscore_app domain:memfd_file ioctl ashmem_ioctls;
-allow gmscore_app ashmem_libcutils_device:chr_file open;
 
 # Do not allow getting permission-protected network information from sysfs.
 neverallow gmscore_app sysfs_net:file *;
