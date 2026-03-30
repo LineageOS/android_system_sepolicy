@@ -273,12 +273,12 @@ allow system_server dmabuf_heap_device:dir r_dir_perms;
 
 # Allow NpuManager to access /dev/wrapfd
 allow system_server wrapfd_device:chr_file r_file_perms;
-allowxperm system_server wrapfd_device:chr_file ioctl wrapfd_dev_ioctls;
+allowxperm system_server wrapfd_device:chr_file ioctl WRAPFD_DEV_IOC_WRAP;
 
 # Allow NpuManager to utilize wrapfds
 type_transition system_server system_server:anon_inode system_server_wrapfd "[wrapfd]";
 allow system_server system_server_wrapfd:anon_inode { create ioctl read write getattr map };
-allowxperm system_server system_server_wrapfd:anon_inode ioctl wrapfd_ioctls;
+allowxperm system_server system_server_wrapfd:anon_inode ioctl { dma_buf_ioctls wrapfd_ioctls };
 
 # Allow reading /proc/vmstat for the oom kill count
 allow system_server proc_vmstat:file r_file_perms;
@@ -848,6 +848,9 @@ set_prop(system_server, locale_prop)
 set_prop(system_server, timezone_metadata_prop)
 set_prop(system_server, timezone_prop)
 set_prop(system_server, crashrecovery_prop)
+starting_at_board_api(202704, `
+userdebug_or_eng(`set_prop(system_server, bluetooth_log_prop)')
+')
 userdebug_or_eng(`set_prop(system_server, wifi_log_prop)')
 userdebug_or_eng(`set_prop(system_server, system_user_mode_emulation_prop)')
 
@@ -1178,6 +1181,7 @@ allow system_server locksettings_key:keystore2_key {
 allow system_server keychain_key:keystore2_key {
 	delete
 	get_info
+	grant
 	rebind
 	update
 	use
@@ -1852,6 +1856,8 @@ binder_call(system_server, usbauthservice)
 # Allow system_server to access AiSeal VM
 is_flag_enabled(RELEASE_AISEAL_FRAMEWORK, `
     aiseal_use(system_server)
+
+    # Allow system server to AiSeal internal service to notify of user add/lock/unlock/remove events
     allow system_server aiseal_internal_service:service_manager find;
 ')
 
@@ -1908,3 +1914,8 @@ allow system_server proc_swaps:file { read open getattr };
 
 # Allow system_server to write the thermal profile property.
 set_prop(system_server, thermal_profile_prop)
+
+# Ensure system_server can only use the defined set of ioctl commands on the
+# wrapfd device node and the wrapfds.
+neverallowxperm system_server wrapfd_device:chr_file ioctl ~{ WRAPFD_DEV_IOC_WRAP };
+neverallowxperm system_server system_server_wrapfd:anon_inode ioctl ~{ dma_buf_ioctls wrapfd_ioctls };

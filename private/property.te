@@ -109,6 +109,7 @@ system_restricted_prop(service_sf_present_timestamp_prop)
 system_restricted_prop(statsd_atoms_list_version_prop)
 system_restricted_prop(trusty_coverage_prop)
 system_restricted_prop(pcc_audit_mode_client_prop)
+system_restricted_prop(dumpstate_last_id_prop)
 
 # Device thermal property
 system_restricted_prop(thermal_profile_prop)
@@ -129,6 +130,9 @@ system_vendor_config_prop(userdata_alias_remove_prop)
 typeattribute log_prop log_property_type;
 typeattribute log_tag_prop log_property_type;
 typeattribute wifi_log_prop log_property_type;
+starting_at_board_api(202704, `
+typeattribute bluetooth_log_prop log_property_type;
+')
 
 allow property_type tmpfs:filesystem associate;
 
