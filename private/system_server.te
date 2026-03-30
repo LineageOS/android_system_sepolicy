@@ -848,9 +848,6 @@ set_prop(system_server, locale_prop)
 set_prop(system_server, timezone_metadata_prop)
 set_prop(system_server, timezone_prop)
 set_prop(system_server, crashrecovery_prop)
-starting_at_board_api(202704, `
-userdebug_or_eng(`set_prop(system_server, bluetooth_log_prop)')
-')
 userdebug_or_eng(`set_prop(system_server, wifi_log_prop)')
 userdebug_or_eng(`set_prop(system_server, system_user_mode_emulation_prop)')
 
@@ -1309,6 +1306,7 @@ allow system_server {
   proc_meminfo
   proc_pagetypeinfo
   proc_pipe_conf
+  proc_slabinfo
   proc_stat
   proc_uid_cputime_showstat
   proc_uid_io_stats
