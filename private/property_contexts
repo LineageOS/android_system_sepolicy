@@ -950,6 +950,7 @@ persist.sys.zram_enabled        u:object_r:zram_control_prop:s0 exact bool
 sendbug.preferred.domain u:object_r:sendbug_config_prop:s0 exact string
 
 persist.sys.usb.usbradio.config u:object_r:usb_control_prop:s0 exact string
+persist.sys.usb.force_disable_userspace_aoa u:object_r:usb_userspace_aoa_disable_prop:s0 exact bool
 
 sys.usb.config     u:object_r:usb_control_prop:s0 exact string
 sys.usb.configfs   u:object_r:usb_control_prop:s0 exact int

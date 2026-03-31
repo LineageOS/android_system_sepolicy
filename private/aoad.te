@@ -36,6 +36,9 @@ allow aoad usbaccessory_device:file { rw_file_perms relabelto };
 allowxperm aoad usbaccessory_device:file ioctl { FUNCTIONFS_ENDPOINT_DESC };
 allow usbaccessory_device functionfs:filesystem associate;
 
+# Allow aoad to get the usb_userspace_aoa_disable_prop property
+get_prop(aoad, usb_userspace_aoa_disable_prop)
+
 # Allow aoad to write its dump() output back into dumpstate's pipes
 allow aoad dumpstate:fd use;
 allow aoad dumpstate:fifo_file write;
