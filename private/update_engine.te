@@ -61,7 +61,9 @@ dontaudit update_engine self:global_capability_class_set sys_rawio;
 
 # Allow using persistent storage in /data/misc/update_engine.
 allow update_engine update_engine_data_file:dir create_dir_perms;
-allow update_engine update_engine_data_file:file create_file_perms;
+# Allow hard link update-engine prefs to avoid data churn during prefs
+# transactions
+allow update_engine update_engine_data_file:file {create_file_perms link};
 
 # Allow using persistent storage in /data/misc/update_engine_log.
 allow update_engine update_engine_log_data_file:dir create_dir_perms;
