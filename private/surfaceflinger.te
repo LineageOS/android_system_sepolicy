@@ -94,6 +94,7 @@ allow surfaceflinger adbd:unix_stream_socket { read write getattr };
 allow surfaceflinger { appdomain -isolated_app_all -ephemeral_app -pcc_component -sdk_sandbox_all }:unix_stream_socket { read write };
 allow surfaceflinger bootanim:unix_stream_socket { read write };
 allow surfaceflinger automotive_display_service:unix_stream_socket { read write };
+allow surfaceflinger cameraserver:unix_stream_socket { read write };
 
 # Allow a dumpstate triggered screenshot
 binder_call(surfaceflinger, dumpstate)
