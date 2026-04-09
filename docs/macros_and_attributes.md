@@ -3,7 +3,7 @@
 ## Using Attributes
 Attributes are heavily utilized by the build system for Treble compatibility.
 *   **Versioning:** At compile time, platform public types used in vendor policy are automatically
-    translated into versioned attributes (e.g., `type_202604`).
+    translated into versioned attributes (e.g., `type_<VERSION>`).
 *   **Grouping:** Use attributes when multiple types share the same property (e.g., `appdomain`). Do
     not create an `is_an_app()` macro for every type.
 *   **Service Access Control:** Use predefined attributes (e.g., `app_api_service`,
