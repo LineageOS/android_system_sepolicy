@@ -104,7 +104,7 @@ neverallow isolated_app_all { sdcard_type fuse }:file ~{ read write append getat
 neverallow isolated_app_all { usb_device usbaccessory_device }:{ chr_file file } *;
 
 # Restrict the webview_zygote control socket.
-neverallow isolated_app_all webview_zygote:sock_file write;
+neverallow isolated_app_all { native_webview_zygote webview_zygote }:sock_file write;
 
 # Limit the /sys files which isolated_app_all can access. This is important
 # for controlling isolated_app_all attack surface.

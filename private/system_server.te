@@ -109,6 +109,7 @@ allow system_server {
   crosvm_domain
   virtualizationmanager_domain
   webview_zygote
+  native_webview_zygote
   zygote
 }:process { getpgid sigkill signull setsched };
 
@@ -304,7 +305,7 @@ allow system_server surfaceflinger:unix_stream_socket { read write setopt };
 allow system_server gpuservice:unix_stream_socket { read write setopt };
 
 # Communicate over a socket created by webview_zygote.
-allow system_server webview_zygote:unix_stream_socket { read write connectto setopt };
+allow system_server { native_webview_zygote webview_zygote }:unix_stream_socket { read write connectto setopt };
 
 # Communicate over a socket created by app_zygote.
 allow system_server app_zygote:unix_stream_socket { read write connectto setopt };
@@ -1506,6 +1507,7 @@ neverallow {
   -webview_zygote
   -zygote_next
   -native_app_zygote
+  -native_webview_zygote
 } system_unsolzygote_socket:sock_file { open write };
 
 # Only allow init, system_server, flags_health_check to set properties for server configurable flags

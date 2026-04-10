@@ -106,7 +106,7 @@ no_debugfs_restriction(`
 ')
 
 allow dumpstate dev_type:blk_file getattr;
-allow dumpstate webview_zygote:process signal;
+allow dumpstate { native_webview_zygote webview_zygote }:process signal;
 allow dumpstate sysfs_dmabuf_stats:file r_file_perms;
 allow dumpstate fs_bpf_dmabuf:dir search;
 allow dumpstate fs_bpf_dmabuf:file { getattr open read };
