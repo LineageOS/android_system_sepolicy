@@ -28,7 +28,7 @@ const DEFAULT_GENFS_LABELS_VERSION: i32 = 202404;
 /// # Returns
 ///
 /// The genfs labels version as an integer.
-#[no_mangle]
+#[unsafe(no_mangle)]
 pub extern "C" fn get_genfs_labels_version() -> i32 {
     match fs::read_to_string(GENFS_LABELS_VERSION_TXT_PATH) {
         Ok(contents) => match contents.trim().parse::<i32>() {
