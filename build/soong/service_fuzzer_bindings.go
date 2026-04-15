@@ -553,6 +553,7 @@ var (
 		"uprobestats_service":                    EXCEPTION_NO_FUZZER,
 		"uprobestats_bridge":                     EXCEPTION_NO_FUZZER,
 		"user":                                   EXCEPTION_NO_FUZZER,
+		"multiuser_compliance_logger":            EXCEPTION_NO_FUZZER,
 		"uwb":                                    EXCEPTION_NO_FUZZER,
 		"vcn_management":                         EXCEPTION_NO_FUZZER,
 		"vibrator":                               EXCEPTION_NO_FUZZER,
