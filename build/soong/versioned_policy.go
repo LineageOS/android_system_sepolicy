@@ -110,7 +110,6 @@ func (m *versionedPolicy) GenerateAndroidBuildActions(ctx android.ModuleContext)
 
 	out := pathForModuleOut(ctx, stem)
 	rule := android.NewRuleBuilder(pctx, ctx)
-	rule.SandboxDisabled()
 
 	if proptools.String(m.properties.Base) == "" {
 		ctx.PropertyErrorf("base", "must be specified")
@@ -151,7 +150,7 @@ func (m *versionedPolicy) GenerateAndroidBuildActions(ctx android.ModuleContext)
 			Input(mapping).
 			FlagWithOutput("-t ", attributized)
 
-		rule.Command().Text("cat").
+		rule.Command().BuiltTool("cat").
 			Input(mapping).
 			Input(attributized).
 			Text("> ").

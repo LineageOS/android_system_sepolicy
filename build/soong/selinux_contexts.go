@@ -410,7 +410,7 @@ func (m *selinuxContextsModule) checkVendorPropertyNamespace(ctx android.ModuleC
 	}
 
 	out := pathForModuleOut(ctx, ctx.ModuleName()+"_namespace_checked")
-	rule.Command().Text("cp -f").Input(input).Output(out)
+	rule.Command().BuiltTool("cp").Flag("-f").Input(input).Output(out)
 	rule.Build("check_namespace", "checking namespace of "+ctx.ModuleName())
 	return out
 }
@@ -453,11 +453,11 @@ func (m *selinuxContextsModule) buildPropertyContexts(ctx android.ModuleContext,
 			BuiltTool("sysprop_type_checker").
 			FlagForEachInput("--api ", apiFiles).
 			FlagWithInput("--context ", builtCtxFile).
-			Text(" || ( echo").Flag("-e").
+			Text(" || (").BuiltTool("echo").Flag("-e").
 			Flag(`"` + msg + `"`).
 			Text("; exit 38) )")
 
-		rule.Command().Text("cp -f").Input(builtCtxFile).Output(out)
+		rule.Command().BuiltTool("cp").Flag("-f").Input(builtCtxFile).Output(out)
 		rule.Build("property_contexts_check_api", "checking API: "+m.Name())
 		builtCtxFile = out
 	}
@@ -492,13 +492,14 @@ func (m *selinuxContextsModule) buildSeappContexts(ctx android.ModuleContext, in
 
 	rule.Temporary(m4NeverallowFile)
 	rule.Command().
-		Text("( grep").
+		Text("(").
+		BuiltTool("grep").
 		Flag("-ihe").
 		Text("'^neverallow'").
 		Input(m4NeverallowFile).
 		Text(">").
 		Output(neverallowFile).
-		Text("|| true )") // to make ninja happy even when result is empty
+		Text("||").BuiltTool("true").Text(")") // to make ninja happy even when result is empty
 
 	// Step 2. Generate a M4 processed contexts file
 	builtCtx := m.buildGeneralContexts(ctx, inputs)
@@ -695,7 +696,6 @@ func (m *contextsTestModule) GenerateAndroidBuildActions(ctx android.ModuleConte
 
 	srcs := android.PathsForModuleSrc(ctx, m.properties.Srcs)
 	rule := android.NewRuleBuilder(pctx, ctx)
-	rule.SandboxDisabled()
 
 	if validateWithPolicy {
 		sepolicy := android.PathForModuleSrc(ctx, proptools.String(m.properties.Sepolicy))
@@ -712,7 +712,7 @@ func (m *contextsTestModule) GenerateAndroidBuildActions(ctx android.ModuleConte
 	}
 
 	m.testTimestamp = pathForModuleOut(ctx, "timestamp")
-	rule.Command().Text("touch").Output(m.testTimestamp)
+	rule.Command().BuiltTool("touch").Output(m.testTimestamp)
 	rule.Build("contexts_test", "running contexts test: "+ctx.ModuleName())
 
 	ctx.CheckbuildFile(m.testTimestamp)

@@ -26,7 +26,7 @@ python_binary_host {
         "build_sepolicy.py",
         "file_utils.py",
     ],
-    required: [
+    runtime_host_tool_deps: [
         "checkpolicy",
         "secilc",
         "version_policy",
