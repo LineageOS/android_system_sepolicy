@@ -65,3 +65,6 @@ allow virtual_camera dmabuf_system_heap_device:chr_file { read open };
 # See envp_read_in_default_environment in vendor/arm/mali/valhall/env/src/mali_env.c
 dontaudit virtual_camera system_data_file:dir { search };
 dontaudit virtual_camera system_userdir_file:dir { search };
+
+# Allow virtual_camera to write to perfetto trace.
+perfetto_producer(virtual_camera)
