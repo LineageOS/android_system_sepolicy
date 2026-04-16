@@ -99,6 +99,9 @@ get_prop(app_zygote, odsign_prop)
 allow app_zygote resourcecache_data_file:file r_file_perms;
 allow app_zygote resourcecache_data_file:dir r_dir_perms;
 
+# Allow crashes to generate tombstones.
+crash_dump_fallback(app_zygote)
+
 #####
 ##### Neverallow
 #####
@@ -168,6 +171,7 @@ neverallow app_zygote {
   domain
   -app_zygote
   -prng_seeder
+  -tombstoned # for crash_dump_fallback
   userdebug_or_eng(`-su')
 }:unix_stream_socket *;
 
