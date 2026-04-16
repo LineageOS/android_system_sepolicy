@@ -555,7 +555,6 @@ func (c *policyBinary) GenerateAndroidBuildActions(ctx android.ModuleContext) {
 	}
 	bin := pathForModuleOut(ctx, c.stem()+"_policy")
 	rule := android.NewRuleBuilder(pctx, ctx)
-	rule.SandboxDisabled()
 	secilcCmd := rule.Command().BuiltTool("secilc").
 		Flag("-m").                 // Multiple decls
 		FlagWithArg("-M ", "true"). // Enable MLS
@@ -579,7 +578,7 @@ func (c *policyBinary) GenerateAndroidBuildActions(ctx android.ModuleContext) {
 		// Filter-out domains listed in permissive_domains_on_user_builds
 		allowedDomains := c.properties.Permissive_domains_on_user_builds
 		if len(allowedDomains) != 0 {
-			cmd.Text("| { grep -Fxv")
+			cmd.Text("| {").BuiltTool("grep").Text("-Fxv")
 			for _, d := range allowedDomains {
 				cmd.FlagWithArg("-e ", proptools.ShellEscape(d))
 			}
@@ -592,18 +591,18 @@ func (c *policyBinary) GenerateAndroidBuildActions(ctx android.ModuleContext) {
 			`ERROR: permissive domains not allowed in user builds\n` +
 			`List of invalid domains:`
 
-		rule.Command().Text("if test").
+		rule.Command().Text("if").BuiltTool("test").
 			FlagWithInput("-s ", permissiveDomains).
-			Text("; then echo").
+			Text("; then").BuiltTool("echo").
 			Flag("-e").
 			Text(`"` + msg + `"`).
-			Text("&& cat ").
+			Text("&&").BuiltTool("cat").
 			Input(permissiveDomains).
 			Text("; exit 1; fi")
 	}
 
 	out := pathForModuleOut(ctx, c.stem())
-	rule.Command().Text("cp").
+	rule.Command().BuiltTool("cp").
 		Flag("-f").
 		Input(bin).
 		Output(out)
