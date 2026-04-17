@@ -282,11 +282,10 @@ func (m *selinuxContextsModule) buildGeneralContexts(ctx android.ModuleContext, 
 	builtContext := pathForModuleOut(ctx, ctx.ModuleName()+"_m4out")
 
 	rule := android.NewRuleBuilder(pctx, ctx)
-	rule.SandboxDisabled()
 
 	newlineFile := pathForModuleOut(ctx, "newline")
 
-	rule.Command().Text("echo").FlagWithOutput("> ", newlineFile)
+	rule.Command().BuiltTool("echo").FlagWithOutput("> ", newlineFile)
 	rule.Temporary(newlineFile)
 
 	var inputsWithNewline android.Paths
@@ -296,7 +295,7 @@ func (m *selinuxContextsModule) buildGeneralContexts(ctx android.ModuleContext, 
 
 	flags := m.getBuildFlags(ctx)
 	rule.Command().
-		Tool(ctx.Config().PrebuiltBuildTool(ctx, "m4")).
+		PrebuiltBuildTool(ctx, "m4").
 		Text("--fatal-warnings -s").
 		FlagForEachArg("-D", ctx.DeviceConfig().SepolicyM4Defs()).
 		Flag(boardApiLevelToM4Macro(ctx, m.properties.Board_api_level)).
@@ -310,7 +309,8 @@ func (m *selinuxContextsModule) buildGeneralContexts(ctx android.ModuleContext, 
 		remove_comment_output := pathForModuleOut(ctx, ctx.ModuleName()+"_remove_comment")
 
 		rule.Command().
-			Text("sed -e 's/#.*$//' -e '/^$/d'").
+			BuiltTool("sed").
+			Flag("-e 's/#.*$//' -e '/^$/d'").
 			Input(builtContext).
 			FlagWithOutput("> ", remove_comment_output)
 
@@ -362,7 +362,6 @@ func (m *selinuxContextsModule) checkVendorPropertyNamespace(ctx android.ModuleC
 	ApiLevelR := android.ApiLevelOrPanic(ctx, "R")
 
 	rule := android.NewRuleBuilder(pctx, ctx)
-	rule.SandboxDisabled()
 
 	// This list is from vts_treble_sys_prop_test.
 	allowedPropertyPrefixes := []string{
@@ -441,7 +440,6 @@ func (m *selinuxContextsModule) buildPropertyContexts(ctx android.ModuleContext,
 	if len(apiFiles) > 0 {
 		out := pathForModuleOut(ctx, ctx.ModuleName()+"_api_checked")
 		rule := android.NewRuleBuilder(pctx, ctx)
-		rule.SandboxDisabled()
 
 		msg := `\n******************************\n` +
 			`API of sysprop_library doesn't match with property_contexts\n` +
@@ -481,9 +479,8 @@ func (m *selinuxContextsModule) buildSeappContexts(ctx android.ModuleContext, in
 	flags := m.getBuildFlags(ctx)
 	m4NeverallowFile := pathForModuleOut(ctx, "neverallow.m4out")
 	rule := android.NewRuleBuilder(pctx, ctx)
-	rule.SandboxDisabled()
 	rule.Command().
-		Tool(ctx.Config().PrebuiltBuildTool(ctx, "m4")).
+		PrebuiltBuildTool(ctx, "m4").
 		Flag("--fatal-warnings").
 		FlagForEachArg("-D", ctx.DeviceConfig().SepolicyM4Defs()).
 		Flags(flagsToM4Macros(flags)).
