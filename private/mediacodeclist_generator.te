@@ -9,3 +9,7 @@ add_service(mediacodeclist_generator, mediacodeclist_generator_service)
 # Querying Codec HALs
 hal_client_domain(mediacodeclist_generator, hal_omx)
 hal_client_domain(mediacodeclist_generator, hal_codec2)
+
+# /oem access
+allow mediacodeclist_generator oemfs:dir search;
+allow mediacodeclist_generator oemfs:file r_file_perms;
