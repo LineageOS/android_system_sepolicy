@@ -13,3 +13,4 @@ is_flag_enabled(RELEASE_AVF_ENABLE_NETWORK, `
     /bin/vmnic u:object_r:vmnic_exec:s0
 ')
 /lib(64)?(/.*)?          u:object_r:system_lib_file:s0
+/etc/vm_profiles\.json    u:object_r:vm_profiles_file:s0
