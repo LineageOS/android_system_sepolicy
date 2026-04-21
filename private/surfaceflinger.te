@@ -5,6 +5,7 @@ typeattribute surfaceflinger coredomain;
 type surfaceflinger_exec, system_file_type, exec_type, file_type;
 init_daemon_domain(surfaceflinger)
 tmpfs_domain(surfaceflinger)
+typeattribute surfaceflinger_tmpfs tmpfs_type;
 
 typeattribute surfaceflinger mlstrustedsubject;
 typeattribute surfaceflinger display_service_server;

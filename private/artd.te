@@ -34,6 +34,7 @@ get_prop(artd, odsign_prop)
 # This allows to distinguish in policy files created by artd vs other
 # processes.
 tmpfs_domain(artd)
+typeattribute artd_tmpfs tmpfs_type;
 
 # Allow testing userfaultfd support.
 userfaultfd_use(artd)

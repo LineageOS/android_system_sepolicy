@@ -2,6 +2,7 @@ type system_server_startup, domain, coredomain;
 type system_server_startup_tmpfs, file_type;
 
 tmpfs_domain(system_server_startup)
+typeattribute system_server_startup_tmpfs tmpfs_type;
 
 # Create JIT memory
 allow system_server_startup self:process execmem;

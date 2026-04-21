@@ -504,3 +504,8 @@ expandattribute crosvm_domain false;
 # HALs that use wrapfds should use this attribute
 attribute wrapfd_hal_domain;
 expandattribute wrapfd_hal_domain false;
+
+# All types used for tmpfs files.
+starting_at_board_api(202704, `
+attribute tmpfs_type;
+')

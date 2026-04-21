@@ -3,6 +3,7 @@ typeattribute cameraserver coredomain;
 
 init_daemon_domain(cameraserver)
 tmpfs_domain(cameraserver)
+typeattribute cameraserver_tmpfs tmpfs_type;
 
 gpu_sphal_use(cameraserver)
 allow cameraserver virtual_camera:binder call;

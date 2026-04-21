@@ -17,6 +17,7 @@ neverallow { coredomain appdomain -crosvm_domain -ueventd } vm_manager_device_ty
 
 # Let crosvm create temporary files.
 tmpfs_domain(crosvm_domain)
+typeattribute crosvm_domain_tmpfs tmpfs_type;
 
 # Let crosvm receive file descriptors from VirtualizationService.
 allow crosvm_domain {

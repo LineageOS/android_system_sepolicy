@@ -2,6 +2,7 @@ typeattribute mediaserver coredomain;
 
 init_daemon_domain(mediaserver)
 tmpfs_domain(mediaserver)
+typeattribute mediaserver_tmpfs tmpfs_type;
 allow mediaserver appdomain_tmpfs:file { getattr map read write };
 allow mediaserver appdomain:memfd_file { getattr map read write };
 
