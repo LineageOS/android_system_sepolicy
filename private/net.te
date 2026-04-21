@@ -40,3 +40,4 @@ unix_socket_connect(netdomain, dnsproxyd, netd)
 
 # Talks to netd via fwmarkd socket.
 unix_socket_connect(netdomain, fwmarkd, netd)
+unix_socket_send(netdomain, fwmarkd, netd)
