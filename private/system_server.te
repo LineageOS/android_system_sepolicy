@@ -537,6 +537,9 @@ allow system_server sysfs_thermal:file r_file_perms;
 allow system_server sysfs_uhid:dir r_dir_perms;
 allow system_server sysfs_uhid:file rw_file_perms;
 
+# Read device specific wakeup stats in '/sys/devices/.../wakeup/*'.
+r_dir_file(system_server, sysfs_wakeup)
+
 # TODO: Remove when HALs are forced into separate processes
 allow system_server sysfs_vibrator:file { write append };
 
