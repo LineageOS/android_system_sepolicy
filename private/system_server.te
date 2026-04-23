@@ -673,8 +673,10 @@ allow system_server perfetto_traces_data_file:dir search;
 
 # Allow system server to exec the trace redactor cmdline client and kill the process for
 # ProfilingService.
+# Also allow setting scheduling policies to move it to background cpusets.
 domain_auto_trans(system_server, trace_redactor_exec, trace_redactor);
 allow system_server trace_redactor:process signal;
+allow system_server trace_redactor:process setsched;
 
 # Allow system server to kill perfetto processes for ProfilingService.
 allow system_server perfetto:process signal;
