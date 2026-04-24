@@ -72,6 +72,10 @@ type policyConfProperties struct {
 	// Policy files to be compiled to cil file.
 	Srcs []string `android:"path"`
 
+	// Policy files that are added as implicit dependencies when compiled to the cil file but are not
+	// actually passed as arguments.
+	Compile_data []string `android:"path"`
+
 	// Target build variant (user / userdebug / eng). Default follows the current lunch target
 	Build_variant *string
 
@@ -253,7 +257,6 @@ func findPolicyConfOrder(name string) int {
 func (c *policyConf) transformPolicyToConf(ctx android.ModuleContext) android.OutputPath {
 	conf := pathForModuleOut(ctx, c.stem())
 	rule := android.NewRuleBuilder(pctx, ctx)
-	rule.SandboxDisabled()
 
 	srcs := android.PathsForModuleSrc(ctx, c.properties.Srcs)
 	sort.SliceStable(srcs, func(x, y int) bool {
@@ -264,15 +267,17 @@ func (c *policyConf) transformPolicyToConf(ctx android.ModuleContext) android.Ou
 	// when concatenating them in the next step. Create a "newline" file
 	// and insert it between each source file.
 	newlineFile := android.PathForModuleOut(ctx, "newline")
-	rule.Command().Text("echo").FlagWithOutput("> ", newlineFile)
+	rule.Command().BuiltTool("echo").FlagWithOutput("> ", newlineFile)
 	rule.Temporary(newlineFile)
 	var srcsWithNewline android.Paths
 	for _, src := range srcs {
 		srcsWithNewline = append(srcsWithNewline, src, newlineFile)
 	}
 
+	compileData := android.PathsForModuleSrc(ctx, c.properties.Compile_data)
+
 	flags := c.getBuildFlags(ctx)
-	rule.Command().Tool(ctx.Config().PrebuiltBuildTool(ctx, "m4")).
+	rule.Command().PrebuiltBuildTool(ctx, "m4").
 		Flag("--fatal-warnings").
 		FlagForEachArg("-D ", ctx.DeviceConfig().SepolicyM4Defs()).
 		FlagWithArg("-D mls_num_sens=", strconv.Itoa(MlsSens)).
@@ -295,6 +300,7 @@ func (c *policyConf) transformPolicyToConf(ctx android.ModuleContext) android.Ou
 		Flags(flagsToM4Macros(flags)).
 		Flag("-s").
 		Inputs(srcsWithNewline).
+		Implicits(compileData).
 		Text("> ").Output(conf)
 
 	if proptools.Bool(c.properties.Only_neverallow_rules) {
@@ -402,7 +408,6 @@ func (c *policyCil) stem() string {
 func (c *policyCil) compileConfToCil(ctx android.ModuleContext, conf android.Path) android.OutputPath {
 	cil := pathForModuleOut(ctx, c.stem())
 	rule := android.NewRuleBuilder(pctx, ctx)
-	rule.SandboxDisabled()
 	checkpolicyCmd := rule.Command().BuiltTool("checkpolicy").
 		Flag("-C"). // Write CIL
 		Flag("-M"). // Enable MLS
@@ -424,7 +429,7 @@ func (c *policyCil) compileConfToCil(ctx android.ModuleContext, conf android.Pat
 	}
 
 	if len(c.properties.Additional_cil_files) > 0 {
-		rule.Command().Text("cat").
+		rule.Command().BuiltTool("cat").
 			Inputs(android.PathsForModuleSrc(ctx, c.properties.Additional_cil_files)).
 			Text(">> ").Output(cil)
 	}
