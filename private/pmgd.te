@@ -46,3 +46,7 @@ dontaudit pmgd domain:dir { open search read getattr };
 # stdint through a pipe. It allows statsd to  capture traces and hand them
 # to Android dropbox.
 domain_auto_trans(pmgd, perfetto_exec, perfetto)
+
+# Allow pmgd to set pmgd.configured property
+set_prop(pmgd, pmgd_prop)
+
