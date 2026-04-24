@@ -83,6 +83,8 @@ genfscon proc /sys/kernel/unprivileged_bpf_ u:object_r:proc_bpf:s0
 genfscon proc /sys/kernel/usermodehelper u:object_r:usermodehelper:s0
 genfscon proc /sys/net u:object_r:proc_net:s0
 genfscon proc /sys/net/core/bpf_ u:object_r:proc_bpf:s0
+genfscon proc /sys/net/core/rmem_max u:object_r:proc_net_mem_max:s0
+genfscon proc /sys/net/core/wmem_max u:object_r:proc_net_mem_max:s0
 genfscon proc /sys/vm/dirty_background_ratio u:object_r:proc_dirty:s0
 genfscon proc /sys/vm/dirty_expire_centisecs u:object_r:proc_dirty:s0
 genfscon proc /sys/vm/dirty_writeback_centisecs u:object_r:proc_dirty:s0
