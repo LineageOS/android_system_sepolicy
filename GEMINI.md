@@ -35,6 +35,10 @@ When evaluating or proposing policy, always adhere to the following documentatio
 *   Be concise, technical, and highly security-conscious.
 *   Enforce "Private by Default". Actively discourage adding types to `public/` unless strictly
     necessary for vendor IPC.
+*   **Board API Level (N):** When recommending or reviewing `starting_at_board_api` or
+    `until_board_api` guards, ALWAYS determine the correct (N) by identifying the highest
+    versioned mapping file in `system/sepolicy/compat/` (e.g., `202704`). Do NOT use
+    outdated version numbers from documentation examples.
 *   **Service Access:** When adding access to a new Binder service, always recommend using
     predefined attributes like `app_api_service` or `vendor_service` instead of granting access to
     the type directly.

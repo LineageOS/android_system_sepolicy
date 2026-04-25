@@ -209,8 +209,13 @@ full_treble_only(`
     allow { domain -coredomain } vendor_file_type:lnk_file { getattr read };
 ')
 
-# read and stat any sysfs symlinks
-allow domain sysfs:lnk_file { getattr read };
+# Read and stat any debugfs/sysfs symlinks
+# The current policy does not enable the genfs_seclabel_symlinks capability. It
+# means that any symlink on these file systems will receive the security
+# context of the root, regardless of entries defined in genfs_contexts. Grant
+# access to these symlinks, the target files will receive their own security
+# contexts. Granular access should be granted on these target files instead.
+allow domain { debugfs_type sysfs }:lnk_file { getattr read };
 
 # libc references /system/usr/share/zoneinfo for timezone related information.
 # This directory is considered to be a VNDK-stable
@@ -354,6 +359,7 @@ allow {
   domain
   -init
   -webview_zygote
+  -native_webview_zygote
   -vendor_init
   -app_zygote
   -native_app_zygote
@@ -364,6 +370,7 @@ allow {
   domain
   -init
   -webview_zygote
+  -native_webview_zygote
   -vendor_init
   -app_zygote
   -native_app_zygote
@@ -436,6 +443,7 @@ can_profile_heap({
   -recovery_persist
   -recovery_refresh
   -webview_zygote
+  -native_webview_zygote
   -zygote
 })
 
@@ -446,6 +454,7 @@ can_profile_perf({
   -native_app_zygote
   -hal_configstore_server
   -webview_zygote
+  -native_webview_zygote
   -zygote
 })
 
@@ -585,6 +594,7 @@ allow {
   -app_zygote
   -native_app_zygote
   -webview_zygote
+  -native_webview_zygote
   -system_server
   -artd
   -dexopt_chroot_setup
@@ -1343,7 +1353,9 @@ neverallow { domain -zygote -system_server } zygote:unix_stream_socket connectto
 neverallow { domain -system_server } zygote_socket:sock_file write;
 
 neverallow { domain -system_server -webview_zygote -app_zygote } webview_zygote:unix_stream_socket connectto;
+neverallow { domain -system_server -native_webview_zygote } native_webview_zygote:unix_stream_socket connectto;
 neverallow { domain -system_server } webview_zygote:sock_file write;
+neverallow { domain -system_server } native_webview_zygote:sock_file write;
 neverallow { domain -system_server } app_zygote:sock_file write;
 neverallow { domain -system_server } native_app_zygote:sock_file write;
 
@@ -1478,6 +1490,7 @@ neverallow {
   -app_zygote
   -native_app_zygote
   -webview_zygote
+  -native_webview_zygote
   -zygote
 } {
   appdomain -shell -simpleperf userdebug_or_eng(`-su') -tradeinmode -isolated_app
@@ -1492,6 +1505,7 @@ neverallow {
   -app_zygote
   -native_app_zygote
   -webview_zygote
+  -native_webview_zygote
   -zygote
   -zygote_next
 } {
@@ -1542,7 +1556,7 @@ neverallow * domain:file { execute execute_no_trans entrypoint };
 # Instead, if access to part of debugfs is desired, it should have a
 # more specific label.
 # TODO: fix dumpstate
-neverallow { domain -init -vendor_init -dumpstate } debugfs:{ file lnk_file } no_rw_file_perms;
+neverallow { domain -init -vendor_init -dumpstate } debugfs:file no_rw_file_perms;
 
 # Do not allow executable files in debugfs.
 neverallow domain debugfs_type:file { execute execute_no_trans };
@@ -1966,6 +1980,7 @@ neverallow {
     -app_zygote
     -native_app_zygote
     -webview_zygote
+    -native_webview_zygote
     -zygote
     userdebug_or_eng(`-mediaextractor')
     userdebug_or_eng(`-mediaswcodec')

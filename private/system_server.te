@@ -109,6 +109,7 @@ allow system_server {
   crosvm_domain
   virtualizationmanager_domain
   webview_zygote
+  native_webview_zygote
   zygote
 }:process { getpgid sigkill signull setsched };
 
@@ -271,9 +272,13 @@ allow system_server fs_bpf_dmabuf:file { getattr open read };
 # for dumpsys meminfo
 allow system_server dmabuf_heap_device:dir r_dir_perms;
 
-# Allow NpuManager to access /dev/wrapfd
-allow system_server wrapfd_device:chr_file r_file_perms;
-allowxperm system_server wrapfd_device:chr_file ioctl WRAPFD_DEV_IOC_WRAP;
+# Allow NpuManager to access /dev/wrapfd only on userdebug and eng builds. These
+# rules can be allowed on user builds once the wrapfd driver is ready to be used
+# in those environments.
+userdebug_or_eng(`
+  allow system_server wrapfd_device:chr_file r_file_perms;
+  allowxperm system_server wrapfd_device:chr_file ioctl WRAPFD_DEV_IOC_WRAP;
+')
 
 # Allow NpuManager to utilize wrapfds
 type_transition system_server system_server:anon_inode system_server_wrapfd "[wrapfd]";
@@ -304,7 +309,7 @@ allow system_server surfaceflinger:unix_stream_socket { read write setopt };
 allow system_server gpuservice:unix_stream_socket { read write setopt };
 
 # Communicate over a socket created by webview_zygote.
-allow system_server webview_zygote:unix_stream_socket { read write connectto setopt };
+allow system_server { native_webview_zygote webview_zygote }:unix_stream_socket { read write connectto setopt };
 
 # Communicate over a socket created by app_zygote.
 allow system_server app_zygote:unix_stream_socket { read write connectto setopt };
@@ -850,6 +855,7 @@ set_prop(system_server, timezone_prop)
 set_prop(system_server, crashrecovery_prop)
 userdebug_or_eng(`set_prop(system_server, wifi_log_prop)')
 userdebug_or_eng(`set_prop(system_server, system_user_mode_emulation_prop)')
+userdebug_or_eng(`set_prop(system_server, log_tag_prop)')
 
 # ctl interface
 set_prop(system_server, ctl_default_prop)
@@ -1505,6 +1511,7 @@ neverallow {
   -webview_zygote
   -zygote_next
   -native_app_zygote
+  -native_webview_zygote
 } system_unsolzygote_socket:sock_file { open write };
 
 # Only allow init, system_server, flags_health_check to set properties for server configurable flags
