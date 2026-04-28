@@ -30,6 +30,7 @@ allow vold_prepare_subdirs {
     iris_vendor_data_file
     rollback_data_file
     is_flag_enabled(RELEASE_UNLOCKED_STORAGE_API, `storage_area_key_file')
+    pcc_auditlogs_data_file
     storaged_data_file
     sdk_sandbox_data_file
     sdk_sandbox_system_data_file
@@ -50,6 +51,7 @@ allow vold_prepare_subdirs {
     face_vendor_data_file
     fingerprint_vendor_data_file
     iris_vendor_data_file
+    pcc_auditlogs_data_file
     rollback_data_file
     storaged_data_file
     sdk_sandbox_data_file
