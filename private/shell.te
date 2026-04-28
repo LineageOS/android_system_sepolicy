@@ -533,6 +533,9 @@ recovery_only(`
   allow shell rootfs:file rx_file_perms;
 ')
 
+allow shell vm_profiles_file:file r_file_perms;
+allow shell vendor_vm_profiles_file:file r_file_perms;
+
 ###
 ### Neverallow rules
 ###

@@ -198,5 +198,8 @@ selinux_check_access(virtualizationmanager_domain)
 # TODO(b/466052172): change to the specific vm_fd domain once it's possible.
 allow virtualizationmanager_domain crosvm_domain:fd use;
 
+allow virtualizationmanager_domain vm_profiles_file:file r_file_perms;
+allow virtualizationmanager_domain vendor_vm_profiles_file:file r_file_perms;
+
 # don't let virtmgr give root privileges to itself
 neverallow virtualizationmanager_domain self:global_capability_class_set *;

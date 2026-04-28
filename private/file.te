@@ -292,3 +292,10 @@ type uid_allowlist_policy, file_type;
 type sysfs_binder_impl, fs_type, sysfs_type;
 
 typeattribute tmpfs tmpfs_type;
+
+# VM profiles file, e.g. /system/etc/avf/vm_profiles.json,
+# /apex/com.android.virt/etc/vm_profiles.json, etc.
+type vm_profiles_file, system_file_type, file_type;
+
+# Vendor VM profiles file under /vendor/etc/avf/vm_profiles.json
+type vendor_vm_profiles_file, vendor_file_type, file_type;
