@@ -13,9 +13,12 @@ Attributes are heavily utilized by the build system for Treble compatibility.
     all types mapped to it. Audit public attribute modifications heavily.
 
 ## Using Macros
-*   **Shorthand Permissions:** Always use standard `*_file_perms` macros (e.g., `rw_file_perms`,
-    `r_file_perms`) instead of manually listing raw permissions. This prevents missing necessary
-    secondary permissions like `open` or `getattr`.
+*   **Shorthand Permissions:** Prefer standard `*_file_perms` macros (e.g., `rw_file_perms`,
+    `r_file_perms`) for typical file access to prevent missing necessary secondary permissions like
+    `open` or `getattr`. However, preserve manually listed raw permissions if they are deliberately
+    narrow to maintain strict least privilege (e.g., IPC file descriptor passing that only requires
+    `{ read write getattr map }` and intentionally omits `open`). Do not suggest macros that
+    over-grant access.
 *   **Custom Macros:** No new custom M4 macro should be added unless highly compelling. Macros hide
     the effective access being granted.
 *   **Explicit Arguments:** When defining a macro, only accept the *complete* type as an argument.

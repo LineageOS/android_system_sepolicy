@@ -7,6 +7,7 @@ typeattribute app_zygote coredomain;
 # Allow access to temporary files, which is normally permitted through
 # a domain macro.
 tmpfs_domain(app_zygote);
+typeattribute app_zygote_tmpfs tmpfs_type;
 
 # Set the UID/GID of the process.
 # This will be further limited to a range of isolated UIDs with seccomp.
@@ -99,6 +100,9 @@ get_prop(app_zygote, odsign_prop)
 allow app_zygote resourcecache_data_file:file r_file_perms;
 allow app_zygote resourcecache_data_file:dir r_dir_perms;
 
+# Allow crashes to generate tombstones.
+crash_dump_fallback(app_zygote)
+
 #####
 ##### Neverallow
 #####
@@ -168,6 +172,7 @@ neverallow app_zygote {
   domain
   -app_zygote
   -prng_seeder
+  -tombstoned # for crash_dump_fallback
   userdebug_or_eng(`-su')
 }:unix_stream_socket *;
 

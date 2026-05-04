@@ -78,7 +78,10 @@ cat > "$prebuilt_dir/Android.bp" <<EOF
 // Automatically generated file, do not edit!
 se_policy_conf {
     name: "${ver}_reqd_policy_mask.conf",
-    defaults: ["se_policy_conf_flags_defaults"],
+    defaults: [
+        "se_policy_conf_flags_defaults",
+        "se_policy_conf_plat_private_defaults",
+    ],
     srcs: reqd_mask_policy,
     installable: false,
     build_variant: "user",
@@ -94,7 +97,10 @@ se_policy_cil {
 
 se_policy_conf {
     name: "${ver}_plat_pub_policy.conf",
-    defaults: ["se_policy_conf_flags_defaults"],
+    defaults: [
+        "se_policy_conf_flags_defaults",
+        "se_policy_conf_plat_private_defaults",
+    ],
     srcs: [
         ":se_build_files{.plat_public_${ver}}",
         ":se_build_files{.reqd_mask}",
@@ -114,7 +120,10 @@ se_policy_cil {
 
 se_policy_conf {
     name: "${ver}_product_pub_policy.conf",
-    defaults: ["se_policy_conf_flags_defaults"],
+    defaults: [
+        "se_policy_conf_flags_defaults",
+        "se_policy_conf_plat_private_defaults",
+    ],
     srcs: [
         ":se_build_files{.plat_public_${ver}}",
         ":se_build_files{.system_ext_public_${ver}}",

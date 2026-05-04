@@ -483,6 +483,7 @@
 /system/etc/task_profiles.json                                    task_profiles_file
 /system/etc/task_profiles/task_profiles_0.json                    task_profiles_file
 /system/etc/task_profiles/task_profiles_99.json                   task_profiles_file
+/system/etc/avf/vm_profiles.json                                  vm_profiles_file
 /system/usr/share/zoneinfo                                        system_zoneinfo_file
 /system/usr/share/zoneinfo/0                                      system_zoneinfo_file
 /system/bin/adbd                                                  adbd_exec
@@ -579,6 +580,7 @@
 /system/vendor/framework/test                                     vendor_framework_file
 /vendor/etc/avf/microdroid                                        vendor_microdroid_file
 /vendor/etc/avf/microdroid/test                                   vendor_microdroid_file
+/vendor/etc/avf/vm_profiles.json                                  vendor_vm_profiles_file
 
 /vendor/apex                                                      vendor_apex_file
 /vendor/apex/test                                                 vendor_apex_file
@@ -760,6 +762,9 @@
 /product/etc/security/adb_keys                                    adb_keys_file
 /system/product/etc/security/adb_keys                             adb_keys_file
 
+/product/etc/avf/vm_profiles.json                                 vm_profiles_file
+/system/product/etc/avf/vm_profiles.json                          vm_profiles_file
+
 /system_ext                                                       system_file
 /system_ext/does_not_exist                                        system_file
 /system/system_ext                                                system_file
@@ -836,6 +841,9 @@
 
 /system_ext/bin/serialservice                                     serialservice_exec
 /system/system_ext/bin/serialservice                              serialservice_exec
+
+/system_ext/etc/avf/vm_profiles.json                              vm_profiles_file
+/system/system_ext/etc/avf/vm_profiles.json                       vm_profiles_file
 
 /system/bin/hidservice                                            hidservice_exec
 
@@ -1260,8 +1268,8 @@
 /data/system_de/0/ringtones                                       ringtone_file
 /data/system_de/0/ringtones/test                                  ringtone_file
 
-/data/system_ce/0/audit_logs                                      pcc_auditlogs_data_file
-/data/system_ce/0/audit_logs/audit_log.0.bin                      pcc_auditlogs_data_file
+/data/misc_ce/0/auditlogs                                         pcc_auditlogs_data_file
+/data/misc_ce/0/auditlogs/audit_log.0.bin                         pcc_auditlogs_data_file
 
 /data/system_ce/0/shortcut_service/bitmaps                        shortcut_manager_icons
 /data/system_ce/9/shortcut_service/bitmaps/test                   shortcut_manager_icons

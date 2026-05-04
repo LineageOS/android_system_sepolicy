@@ -1,6 +1,7 @@
 typeattribute init coredomain;
 
 tmpfs_domain(init)
+typeattribute init_tmpfs tmpfs_type;
 
 # Transitions to seclabel processes in init.rc
 domain_trans(init, rootfs, slideshow)
