@@ -346,6 +346,7 @@ var (
 		"hdmi_control":                           EXCEPTION_NO_FUZZER,
 		"healthconnect":                          EXCEPTION_NO_FUZZER,
 		"hid":                                    []string{"hidservice_fuzzer"},
+		"hid_permission":                         EXCEPTION_NO_FUZZER,
 		"ions":                                   EXCEPTION_NO_FUZZER,
 		"idmap":                                  EXCEPTION_NO_FUZZER,
 		"incident":                               []string{"incidentd_service_fuzzer"},
