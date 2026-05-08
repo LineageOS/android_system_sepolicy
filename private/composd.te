@@ -50,7 +50,7 @@ allow composd apex_compos_data_file:file create_file_perms;
 
 # Run fd_server in its own domain, and send SIGTERM when finished.
 domain_auto_trans(composd, fd_server_exec, compos_fd_server)
-allow composd compos_fd_server:process signal;
+allow composd compos_fd_server:process { signal sigkill };
 
 # Read properties used to configure the CompOS VM
 get_prop(composd, composd_vm_art_prop)
