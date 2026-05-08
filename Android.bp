@@ -369,71 +369,14 @@ se_policy_conf {
     installable: false,
 }
 
-// product_sepolicy.cil.bundled is the standard product policy that filters out
-// platform and system_ext policies. It is used in normal builds where /system
-// and /system_ext are built from the source.
 se_policy_cil {
-    name: "product_sepolicy.cil.bundled",
+    name: "product_sepolicy.cil",
     src: ":product_sepolicy.conf",
     product_specific: true,
-    installable: false,
     filter_out: [
         ":plat_sepolicy.cil",
         ":system_ext_sepolicy.cil",
     ],
-}
-
-// product_sepolicy.cil containing both plat_sepolicy.cil and system_ext_sepolicy.cil
-se_policy_cil {
-    name: "product_sepolicy.cil.unfiltered",
-    src: ":product_sepolicy.conf",
-    product_specific: true,
-    installable: false,
-}
-
-// product_sepolicy.cil.unbundled is the unbundled product policy used on builds
-// with prebuilt system and prebuilt system_ext images.
-// When building with prebuilt system images, the automatically generated
-// `base_typeattr_NNN` attributes in the product policy may conflict with the
-// ones in the prebuilt platform policy because they are generated independently.
-// Renaming these conflicting attributes to `product_typeattr_NNN` in the product
-// policy solves this collision problem, allowing the policies to be combined safely.
-// Here, `java_genrule` is a deliberate choice to make the arch variant of this
-// module identical to `product_sepolicy.cil.bundled` below. This helps simplify
-// select statement below.
-java_genrule {
-    name: "product_sepolicy.cil.unbundled.gen",
-    srcs: [
-        ":plat_sepolicy.cil",
-        ":system_ext_sepolicy.cil",
-        ":product_sepolicy.cil.unfiltered",
-    ],
-    out: ["product_sepolicy.cil"],
-    tools: ["unbundle_product_sepolicy"],
-    cmd: "$(location unbundle_product_sepolicy) " +
-        "--plat $(location :plat_sepolicy.cil) " +
-        "--system_ext $(location :system_ext_sepolicy.cil) " +
-        "--product $(location :product_sepolicy.cil.unfiltered) " +
-        "--output $(out)",
-}
-
-// product_sepolicy.cil.gen selects either unbundled or bundled product policy.
-genrule {
-    name: "product_sepolicy.cil.gen",
-    device_common_srcs: select(soong_config_variable("ANDROID", "TARGET_USES_SYSTEM_PREBUILT_MODULE"), {
-        true: [":product_sepolicy.cil.unbundled.gen"],
-        default: [":product_sepolicy.cil.bundled"],
-    }),
-    out: ["product_sepolicy.cil"],
-    cmd: "cp -f $(in) $(out)",
-}
-
-prebuilt_etc {
-    name: "product_sepolicy.cil",
-    src: ":product_sepolicy.cil.gen",
-    filename: "product_sepolicy.cil",
-    relative_install_path: "selinux",
-    product_specific: true,
 }
 
 // policy mapping files
@@ -530,7 +473,7 @@ se_versioned_policy {
     dependent_cils: [
         ":plat_sepolicy.cil",
         ":system_ext_sepolicy.cil",
-        ":product_sepolicy.cil.bundled",
+        ":product_sepolicy.cil",
         ":plat_pub_versioned.cil",
         ":plat_mapping_file",
     ],
@@ -577,7 +520,7 @@ se_versioned_policy {
     dependent_cils: [
         ":plat_sepolicy.cil",
         ":system_ext_sepolicy.cil",
-        ":product_sepolicy.cil.bundled",
+        ":product_sepolicy.cil",
         ":plat_pub_versioned.cil",
         ":plat_mapping_file",
         ":vendor_sepolicy.cil",
@@ -636,7 +579,7 @@ prebuilt_etc {
 java_genrule {
     name: "product_sepolicy_and_mapping.sha256_gen",
     srcs: [
-        ":product_sepolicy.cil.unbundled.gen",
+        ":product_sepolicy.cil",
         ":product_mapping_file",
     ],
     out: ["product_sepolicy_and_mapping.sha256"],
@@ -748,7 +691,7 @@ filegroup {
     device_common_srcs: [
         ":plat_sepolicy.cil",
         ":system_ext_sepolicy.cil",
-        ":product_sepolicy.cil.unbundled.gen",
+        ":product_sepolicy.cil",
     ],
     device_first_srcs: select(soong_config_variable("ANDROID", "BOARD_GENFS_LABELS_VERSION"), {
         any @ ver: [":plat_sepolicy_genfs_" + ver + ".cil"],
