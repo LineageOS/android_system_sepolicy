@@ -7,7 +7,7 @@ type config_gz, fs_type, proc_type;
 # /proc/consoles
 type proc_consoles, fs_type, proc_type;
 
-type proc_net_mem_max, fs_type, proc_type;
+type proc_net_mem_max, fs_type, proc_type, proc_net_type;
 
 # /sys/fs/bpf/<dir> for mainline tethering use
 # TODO: move S+ fs_bpf_tethering here from public/file.te
