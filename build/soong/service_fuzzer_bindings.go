@@ -311,6 +311,7 @@ var (
 		"display":                                                              EXCEPTION_NO_FUZZER,
 		"dnsresolver":                                                          []string{"resolv_service_fuzzer"},
 		"domain_verification":                                                  EXCEPTION_NO_FUZZER,
+		"clock_manager":                                                        EXCEPTION_NO_FUZZER,
 		"color_display":                                                        EXCEPTION_NO_FUZZER,
 		"netd_listener":                                                        EXCEPTION_NO_FUZZER,
 		"network_watchlist":                                                    EXCEPTION_NO_FUZZER,
