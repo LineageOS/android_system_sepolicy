@@ -44,12 +44,12 @@ class ApexSepolicyTests(unittest.TestCase):
         return self.__class__.pol
 
     def assert_ok(self, line: str):
-        errors = apex.check_line(self.pol, line, apex.all_rules)
+        errors = apex.check_line(self.pol, line, apex.all_rules, False, None, None)
         self.assertEqual(errors, [], "Should be no errors")
 
     def assert_error(self, line: str, expected_error: str):
         pattern = re.compile(expected_error)
-        errors = apex.check_line(self.pol, line, apex.all_rules)
+        errors = apex.check_line(self.pol, line, apex.all_rules, False, None, None)
         for err in errors:
             if re.search(pattern, err):
                 return
@@ -112,13 +112,73 @@ class ApexSepolicyTests(unittest.TestCase):
     def test_system_vendor(self):
         line = './bin/foo u:object_r:vendor_file:s0'
         rules = [apex.system_vendor_rule('system')]
-        errors = apex.check_line(self.pol, line, rules)
+        errors = apex.check_line(self.pol, line, rules, False, None, None)
         self.assertRegex(errors[0], r'Error: .* must be associated')
 
         line = './bin/foo u:object_r:system_file:s0'
         rules = [apex.system_vendor_rule('vendor')]
-        errors = apex.check_line(self.pol, line, rules)
+        errors = apex.check_line(self.pol, line, rules, False, None, None)
         self.assertRegex(errors[0], r'Error: .* must be associated')
+
+    def test_expected_missing_contexts(self):
+        # Backup the original allowlist
+        orig_allowlist = apex.expected_missing_contexts
+        try:
+            # Set up a temporary allowlist for testing (using triplets)
+            apex.expected_missing_contexts = [
+                ('test_apex', './bin/test_allowed', 'test_allowed_exec'),
+                ('test_apex', './bin/test_unused', 'test_unused_exec'),
+            ]
+
+            # 1. Test that an allowed missing context passes and is tracked
+            encountered = set()
+            line = './bin/test_allowed u:object_r:test_allowed_exec:s0'
+            errors = apex.check_line(
+                self.pol, line, apex.all_rules, False, encountered, 'test_apex'
+            )
+
+            self.assertEqual(
+                errors, [], 'Allowed missing context should not produce errors'
+            )
+            self.assertIn(
+                ('test_apex', './bin/test_allowed', 'test_allowed_exec'),
+                encountered,
+            )
+
+            # 2. Test that matching path/context but wrong apex name fails
+            encountered = set()
+            errors = apex.check_line(
+                self.pol, line, apex.all_rules, False, encountered, 'other_apex'
+            )
+            self.assertRegex(
+                errors[0],
+                r'Error: \./bin/test_allowed in other_apex:'
+                r' tcontext\(test_allowed_exec\) is unknown',
+            )
+            self.assertEqual(
+                encountered, set(), 'Mismatched APEX should not be tracked'
+            )
+
+            # 3. Test that an unlisted unknown context still fails
+            encountered = set()
+            line = './bin/test_unallowed u:object_r:test_unallowed_exec:s0'
+            errors = apex.check_line(
+                self.pol, line, apex.all_rules, False, encountered, 'test_apex'
+            )
+
+            self.assertRegex(
+                errors[0],
+                r'Error: \./bin/test_unallowed in test_apex:'
+                r' tcontext\(test_unallowed_exec\) is unknown',
+            )
+            self.assertEqual(
+                encountered, set(), 'Unallowed context should not be tracked'
+            )
+
+        finally:
+            # Restore the original allowlist
+            apex.expected_missing_contexts = orig_allowlist
+
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)

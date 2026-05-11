@@ -73,6 +73,9 @@ neverallow native_app_zygote property_type:property_service set;
 # Should not have any access to app data files.
 neverallow native_app_zygote app_data_file_type:file { rwx_file_perms };
 
+# Allow crashes to generate tombstones.
+crash_dump_fallback(native_app_zygote)
+
 neverallow native_app_zygote {
   service_manager_type
   -activity_service

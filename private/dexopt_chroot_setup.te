@@ -16,6 +16,7 @@ init_daemon_domain(dexopt_chroot_setup)
 # This allows to distinguish in policy files created by dexopt_chroot_setup vs
 # other processes.
 tmpfs_domain(dexopt_chroot_setup)
+typeattribute dexopt_chroot_setup_tmpfs tmpfs_type;
 
 # libart (mark_compact.cc) has some intialization code that touches the cache
 # info file and userfaultfd.

@@ -32,9 +32,8 @@ var (
 	combineMapsRule = pctx.StaticRule(
 		"combineMapsRule",
 		blueprint.RuleParams{
-			Command:         combineMapsCmd,
-			CommandDeps:     []string{"${combine_maps}"},
-			SandboxDisabled: true,
+			Command:     combineMapsCmd,
+			CommandDeps: []string{"${combine_maps}"},
 		},
 		"topHalf",
 		"bottomHalf",

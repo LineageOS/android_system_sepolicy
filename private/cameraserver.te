@@ -3,6 +3,7 @@ typeattribute cameraserver coredomain;
 
 init_daemon_domain(cameraserver)
 tmpfs_domain(cameraserver)
+typeattribute cameraserver_tmpfs tmpfs_type;
 
 gpu_sphal_use(cameraserver)
 allow cameraserver virtual_camera:binder call;
@@ -67,6 +68,10 @@ userdebug_or_eng(`
   allow cameraserver su:fifo_file { read write };
   allow cameraserver su:unix_stream_socket { read write };
 ')
+
+# Allow to access shared memory created by the virtual camera for FMQ usages.
+allow cameraserver virtual_camera:fd use;
+allow cameraserver virtual_camera:memfd_file { read write getattr map };
 
 ###
 ### neverallow rules

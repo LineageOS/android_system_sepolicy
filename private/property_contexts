@@ -460,6 +460,7 @@ ro.af.client_heap_size_kbyte     u:object_r:audio_config_prop:s0 exact int
 ro.audio.flinger_standbytime_ms  u:object_r:audio_config_prop:s0 exact int
 
 audio.camerasound.force         u:object_r:audio_config_prop:s0 exact bool
+audio.camerasound.locale.enabled  u:object_r:audio_config_prop:s0 exact bool
 audio.deep_buffer.media         u:object_r:audio_config_prop:s0 exact bool
 audio.offload.video             u:object_r:audio_config_prop:s0 exact bool
 audio.offload.min.duration.secs u:object_r:audio_config_prop:s0 exact int
@@ -1933,6 +1934,10 @@ mmd.enabled_aconfig u:object_r:mmd_shared_status_prop:s0 exact bool
 mmd.setup_complete u:object_r:mmd_shared_status_prop:s0 exact bool
 mmd.status. u:object_r:mmd_status_prop:s0
 mmd.zram.writeback.nr_tags u:object_r:mmd_config_prop:s0
+
+# Properties for pmgd
+pmgd. u:object_r:pmgd_prop:s0
+pmgd.configured u:object_r:pmgd_prop:s0 exact bool
 
 # Properties for USB data protection features
 ro.usb.data_protection.disable_when_locked.supported u:object_r:usb_disable_when_locked_prop:s0 exact bool

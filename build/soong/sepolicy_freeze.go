@@ -106,7 +106,7 @@ func (f *freezeTestModule) GenerateAndroidBuildActions(ctx android.ModuleContext
 		sort.Strings(implicits)
 
 		for idx, _ := range extraDirs {
-			rule.Command().Text("diff").
+			rule.Command().BuiltTool("diff").
 				Flag("-r").
 				Flag("-q").
 				FlagWithArg("-x ", "bug_map"). // exclude
@@ -120,7 +120,7 @@ func (f *freezeTestModule) GenerateAndroidBuildActions(ctx android.ModuleContext
 		}
 	}
 
-	rule.Command().Text("touch").
+	rule.Command().BuiltTool("touch").
 		Output(f.freezeTestTimestamp).
 		Implicits(android.PathsForSource(ctx, implicits))
 

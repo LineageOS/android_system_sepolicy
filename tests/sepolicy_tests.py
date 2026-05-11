@@ -209,6 +209,23 @@ def TestViolatorAttributes(test_policy):
     return ret
 
 
+def TestRuleDependencyViolations(pol):
+    errors = []
+    for rule in pol.QueryTERule(tcontext={'apex_dm_device'},
+                                tclass={'blk_file'},
+                                perms={'open'}):
+        for _ in pol.QueryTERule(scontext={rule.sctx},
+                                 tcontext={'block_device'},
+                                 tclass={'dir'},
+                                 perms={'search'}):
+            break
+        else:
+            errors.append(
+                f"ERROR: {rule.sctx}: 'apex_dm_device:blk_file open' requires "
+                "'block_device:dir search'")
+    return '\n'.join(errors)
+
+
 def TestDevTypeViolations(pol):
     exceptions = [
         "/dev/socket",
@@ -318,6 +335,8 @@ def do_main(libpath):
         results += TestCoredomainViolations(test_policy)
     if options.test is None or "TestViolatorAttributes" in options.test:
         results += TestViolatorAttributes(test_policy)
+    if options.test is None or "TestRuleDependencyViolations" in options.test:
+        results += TestRuleDependencyViolations(pol)
 
     # dev type test won't be run as default
     if options.test and "TestDevTypeViolations" in options.test:

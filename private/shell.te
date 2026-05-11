@@ -294,6 +294,9 @@ set_prop(shell, gwp_asan_prop)
 set_prop(shell, pcc_audit_mode_prop)
 set_prop(shell, pcc_audit_mode_client_prop)
 
+# Allow shell to read update_engine_log_data_file for host-side tests.
+allow shell update_engine_log_data_file:file r_file_perms;
+
 # Allow shell to read the build properties for attestation feature
 get_prop(shell, build_attestation_prop)
 
@@ -529,6 +532,9 @@ allow shell test_pkvm_tee_service:tee_service use;
 recovery_only(`
   allow shell rootfs:file rx_file_perms;
 ')
+
+allow shell vm_profiles_file:file r_file_perms;
+allow shell vendor_vm_profiles_file:file r_file_perms;
 
 ###
 ### Neverallow rules

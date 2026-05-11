@@ -136,6 +136,11 @@ phony {
     }),
 }
 
+se_policy_conf_defaults {
+    name: "se_policy_conf_plat_private_defaults",
+    compile_data: [":se_build_files{.plat_private}"],
+}
+
 reqd_mask_policy = [":se_build_files{.reqd_mask}"]
 plat_public_policy = [":se_build_files{.plat_public}"]
 plat_private_policy = [":se_build_files{.plat_private}"]
@@ -159,7 +164,10 @@ vendor_policy = [
 // policy and subsequent removal of CIL policy that should not be exported.
 se_policy_conf {
     name: "reqd_policy_mask.conf",
-    defaults: ["se_policy_conf_flags_defaults"],
+    defaults: [
+        "se_policy_conf_flags_defaults",
+        "se_policy_conf_plat_private_defaults",
+    ],
     srcs: reqd_mask_policy,
     installable: false,
 }
@@ -195,7 +203,10 @@ se_policy_cil {
 //
 se_policy_conf {
     name: "pub_policy.conf",
-    defaults: ["se_policy_conf_flags_defaults"],
+    defaults: [
+        "se_policy_conf_flags_defaults",
+        "se_policy_conf_plat_private_defaults",
+    ],
     srcs: plat_public_policy +
         system_ext_public_policy +
         product_public_policy +
@@ -215,7 +226,10 @@ se_policy_cil {
 
 se_policy_conf {
     name: "system_ext_pub_policy.conf",
-    defaults: ["se_policy_conf_flags_defaults"],
+    defaults: [
+        "se_policy_conf_flags_defaults",
+        "se_policy_conf_plat_private_defaults",
+    ],
     srcs: plat_public_policy +
         system_ext_public_policy +
         reqd_mask_policy,
@@ -234,7 +248,10 @@ se_policy_cil {
 
 se_policy_conf {
     name: "plat_pub_policy.conf",
-    defaults: ["se_policy_conf_flags_defaults"],
+    defaults: [
+        "se_policy_conf_flags_defaults",
+        "se_policy_conf_plat_private_defaults",
+    ],
     srcs: plat_public_policy +
         reqd_mask_policy,
     installable: false,
@@ -426,7 +443,10 @@ filegroup {
 // policy and the platform public policy files in order to use checkpolicy.
 se_policy_conf {
     name: "vendor_sepolicy.conf",
-    defaults: ["se_policy_conf_flags_defaults"],
+    defaults: [
+        "se_policy_conf_flags_defaults",
+        "se_policy_conf_plat_private_defaults",
+    ],
     srcs: plat_public_policy +
         system_ext_public_policy +
         product_public_policy +
@@ -466,7 +486,10 @@ se_versioned_policy {
 // policy and the platform public policy files in order to use checkpolicy.
 se_policy_conf {
     name: "odm_sepolicy.conf",
-    defaults: ["se_policy_conf_flags_defaults"],
+    defaults: [
+        "se_policy_conf_flags_defaults",
+        "se_policy_conf_plat_private_defaults",
+    ],
     srcs: plat_public_policy +
         system_ext_public_policy +
         product_public_policy +
@@ -834,7 +857,10 @@ se_policy_binary {
 
 se_policy_conf {
     name: "base_plat_pub_policy.conf",
-    defaults: ["se_policy_conf_flags_defaults"],
+    defaults: [
+        "se_policy_conf_flags_defaults",
+        "se_policy_conf_plat_private_defaults",
+    ],
     srcs: plat_public_policy +
         reqd_mask_policy,
     build_variant: "user",
@@ -867,7 +893,10 @@ se_versioned_policy {
 
 se_policy_conf {
     name: "base_product_pub_policy.conf",
-    defaults: ["se_policy_conf_flags_defaults"],
+    defaults: [
+        "se_policy_conf_flags_defaults",
+        "se_policy_conf_plat_private_defaults",
+    ],
     srcs: plat_public_policy +
         system_ext_public_policy +
         product_public_policy +
@@ -939,7 +968,10 @@ FREEZE_TEST_BOARD_API_LEVEL = "202604"
 
 se_policy_conf {
     name: "base_plat_pub_policy_for_freeze_test.conf",
-    defaults: ["se_policy_conf_flags_defaults"],
+    defaults: [
+        "se_policy_conf_flags_defaults",
+        "se_policy_conf_plat_private_defaults",
+    ],
     srcs: plat_public_policy +
         reqd_mask_policy,
     build_variant: "user",
@@ -1409,4 +1441,81 @@ java_genrule {
 prebuilt_etc {
     name: "file_contexts.bin",
     src: ":file_contexts_bin_gen",
+}
+
+filegroup {
+    name: "ioctl_defines",
+    srcs: [
+        "public/ioctl_defines",
+    ],
+}
+
+filegroup {
+    name: "security_classes",
+    srcs: [
+        "private/security_classes",
+    ],
+}
+
+filegroup {
+    name: "access_vectors",
+    srcs: [
+        "private/access_vectors",
+    ],
+}
+
+filegroup {
+    name: "ioctl_macros",
+    srcs: [
+        "public/ioctl_macros",
+    ],
+}
+
+filegroup {
+    name: "roles",
+    srcs: [
+        "public/roles",
+    ],
+}
+
+filegroup {
+    name: "initial_sids",
+    srcs: [
+        "private/initial_sids",
+    ],
+}
+
+filegroup {
+    name: "policy_capabilities",
+    srcs: [
+        "private/policy_capabilities",
+    ],
+}
+
+filegroup {
+    name: "roles_decl",
+    srcs: [
+        "private/roles_decl",
+    ],
+}
+
+filegroup {
+    name: "users",
+    srcs: [
+        "private/users",
+    ],
+}
+
+filegroup {
+    name: "initial_sid_contexts",
+    srcs: [
+        "private/initial_sid_contexts",
+    ],
+}
+
+filegroup {
+    name: "fs_use",
+    srcs: [
+        "private/fs_use",
+    ],
 }

@@ -5,6 +5,7 @@ typeattribute mediatranscoding coredomain;
 
 init_daemon_domain(mediatranscoding)
 tmpfs_domain(mediatranscoding)
+typeattribute mediatranscoding_tmpfs tmpfs_type;
 allow mediatranscoding appdomain_tmpfs:file { getattr map read write };
 allow mediatranscoding appdomain:memfd_file { getattr map read write };
 

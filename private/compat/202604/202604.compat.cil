@@ -1,3 +1,7 @@
 ;; complement CIL file for compatibility between ToT policy and 202604 vendors.
 ;; will be compiled along with other normal policy files, on 202604 vendors.
 ;;
+
+;; Suppress benign audit violations from mmd's zram writeback/prefetch due to
+;; vendor tmpfs_domain files mapped into app processes.
+(dontaudit mmd fs_type (file (write)))

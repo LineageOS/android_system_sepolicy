@@ -9,6 +9,7 @@ typeattribute webview_zygote mlstrustedsubject;
 # Allow access to temporary files, which is normally permitted through
 # a domain macro.
 tmpfs_domain(webview_zygote);
+typeattribute webview_zygote_tmpfs tmpfs_type;
 
 userfaultfd_use(webview_zygote)
 

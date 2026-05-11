@@ -4,6 +4,7 @@ type traced_exec, system_file_type, exec_type, file_type;
 # Allow init to exec the daemon.
 init_daemon_domain(traced)
 tmpfs_domain(traced)
+typeattribute traced_tmpfs tmpfs_type;
 
 # Allow apps in other MLS contexts (for multi-user) to access
 # share memory buffers created by traced.
