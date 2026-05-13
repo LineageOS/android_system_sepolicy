@@ -91,6 +91,17 @@ python_binary_host {
     srcs: ["sepolicy_filter_neverallow.py"],
 }
 
+java_binary_host {
+    name: "sepolicy_neverallow_filter",
+    srcs: ["sepolicy_neverallow_filter/SepolicyNeverallowFilter.java"],
+    static_libs: [
+        "cts-sepolicy-neverallow-rules",
+        "junit",
+        "commons-cli-1.2",
+    ],
+    main_class: "android.security.cts.SepolicyNeverallowFilter",
+}
+
 python_binary_host {
     name: "unbundle_product_sepolicy",
     srcs: ["unbundle_product_sepolicy.py"],
