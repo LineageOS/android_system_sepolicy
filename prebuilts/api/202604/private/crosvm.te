@@ -26,13 +26,13 @@ tmpfs_domain(crosvm_domain)
 # Let crosvm receive file descriptors from VirtualizationService.
 allow crosvm_domain {
   virtualizationmanager_domain
-  is_flag_enabled(RELEASE_AVF_ENABLE_EARLY_VM, `early_virtmgr_domain')
+  early_virtmgr_domain
 }:fd use;
 
 # Allow sending VirtualizationService the failure reason and console/log from the VM via pipe.
 allow crosvm_domain {
   virtualizationmanager_domain
-  is_flag_enabled(RELEASE_AVF_ENABLE_EARLY_VM, `early_virtmgr_domain')
+  early_virtmgr_domain
 }:fifo_file write;
 
 # Let crosvm read the composite disk images (virtualizationservice_data_file), APEXes
@@ -54,7 +54,7 @@ allow crosvm_domain {
   vendor_microdroid_file
   vendor_vm_file
   vendor_vm_data_file
-  is_flag_enabled(RELEASE_AVF_ENABLE_EARLY_VM, `vm_data_file')
+  vm_data_file
 }:file { getattr read ioctl lock };
 
 # Updated APEXes are accessed via apex_dm_device
@@ -63,7 +63,7 @@ allow crosvm_domain apex_dm_device:blk_file r_file_perms;
 # Allow searching the directory where the composite disk images are.
 allow crosvm_domain {
     virtualizationservice_data_file
-    is_flag_enabled(RELEASE_AVF_ENABLE_EARLY_VM, `vm_data_file')
+    vm_data_file
 }:dir search;
 
 # When running a VM as root we get spurious capability denials.
@@ -84,7 +84,7 @@ allow crosvm_domain self:global_capability_class_set { ipc_owner sys_nice };
 # Note that the open permission is not given as the socket is passed by FD.
 allow crosvm_domain {
   virtualizationmanager_domain
-  is_flag_enabled(RELEASE_AVF_ENABLE_EARLY_VM, `early_virtmgr_domain')
+  early_virtmgr_domain
 }:unix_stream_socket { accept read write getattr getopt };
 
 # Let crosvm open test artifacts under /data/local/tmp with file path. (e.g. custom pvmfw.img)
@@ -103,7 +103,7 @@ allow crosvm_domain {
   apex_compos_data_file
   apex_virt_data_file
   vendor_vm_data_file
-  is_flag_enabled(RELEASE_AVF_ENABLE_EARLY_VM, `vm_data_file')
+  vm_data_file
 }:file write;
 
 # Allow crosvm to pipe console log to shell or app which could be the owner of a VM.
@@ -167,7 +167,7 @@ allow crosvm_domain shell_data_file:file write;
 # crosvm only needs write permission, so dontaudit read
 dontaudit crosvm_domain {
   virtualizationmanager_domain
-  is_flag_enabled(RELEASE_AVF_ENABLE_EARLY_VM, `early_virtmgr_domain')
+  early_virtmgr_domain
 }:fifo_file { read getattr };
 
 # Required for crosvm to start gdb-server to enable debugging of guest kernel.
@@ -211,7 +211,7 @@ neverallow crosvm_domain {
   app_data_file
   privapp_data_file
   is_flag_enabled(RELEASE_UNLOCKED_STORAGE_API, `storage_area_content_file')
-  is_flag_enabled(RELEASE_AVF_ENABLE_EARLY_VM, `vm_data_file')
+  vm_data_file
   userdebug_or_eng(`-shell_data_file')
 }:file open;
 
@@ -252,5 +252,5 @@ neverallow {
   -vmlauncher_app
   userdebug_or_eng(`-overlay_remounter')
 
-  is_flag_enabled(RELEASE_AVF_ENABLE_EARLY_VM, `-early_virtmgr_domain')
+  -early_virtmgr_domain
 } crosvm_exec:file no_x_file_perms;
