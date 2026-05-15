@@ -267,9 +267,10 @@ neverallow priv_app_all mlstrustedsubject:process fork;
 # capability.
 neverallow priv_app_all file_type:file link;
 
-# Do not allow priv_app access to cgroups.
+# Do not allow priv_app access to cgroups except for reading informational
+# memory cgroup v2 files.
 neverallow priv_app_all cgroup:file *;
-neverallow priv_app_all cgroup_v2:file *;
+neverallow priv_app_all cgroup_v2:file ~{ getattr read };
 
 # Do not allow loading executable code from non-privileged
 # application home directories. Code loading across a security boundary

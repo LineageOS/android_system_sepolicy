@@ -512,6 +512,10 @@ allow appdomain proc_meminfo:file r_file_perms;
 # For app fuse.
 allow appdomain app_fuse_file:file { getattr read append write map };
 
+# Starting with SdkVersion 38, we enforce per-app memory budgets. Allow apps to read
+# cgroup v2 memory files to query their own memory usage.
+allow appdomain cgroup_v2:file { getattr read };
+
 ###
 ### CTS-specific rules
 ###
