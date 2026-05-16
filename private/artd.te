@@ -63,8 +63,11 @@ r_dir_file(artd, vendor_framework_file)
 
 # Read/write access to all compilation artifacts generated on device for apps'
 # primary dex'es. (/data/dalvik-cache/..., /data/app/.../oat/..., etc.)
+# FS_IOC_ENABLE_VERITY is needed for secure compilation to enable fs-verity on
+# the compilation artifacts.
 allow artd dalvikcache_data_file:dir { create_dir_perms relabelto };
 allow artd dalvikcache_data_file:file { create_file_perms relabelto };
+allowxperm artd dalvikcache_data_file:file ioctl FS_IOC_ENABLE_VERITY;
 
 # Read access to the ART APEX data directory.
 # Needed for reading the boot image generated on device.

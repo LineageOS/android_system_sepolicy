@@ -93,3 +93,7 @@ neverallow cameraserver { file_type fs_type }:file execute_no_trans;
 # https://android-developers.googleblog.com/2016/05/hardening-media-stack.html
 neverallow cameraserver domain:{ udp_socket rawip_socket } *;
 neverallow cameraserver { domain userdebug_or_eng(`-su') }:tcp_socket *;
+
+# Allow to connect to perfetto socket and upload perfetto trace
+allow cameraserver traced_producer_socket:sock_file { write getattr };
+allow cameraserver traced:unix_stream_socket connectto;

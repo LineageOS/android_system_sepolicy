@@ -221,6 +221,10 @@ allow adbd shell_test_data_file:dir create_dir_perms;
 allow adbd shell_test_data_file:file create_file_perms;
 allow adbd shell_test_data_file:lnk_file create_file_perms;
 
+# Allow adbd to pull vm_profiles.json files for testing
+allow adbd vm_profiles_file:file r_file_perms;
+allow adbd vendor_vm_profiles_file:file r_file_perms;
+
 ###
 ### Neverallow rules
 ###

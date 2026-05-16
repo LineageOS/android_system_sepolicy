@@ -1645,6 +1645,7 @@ ro.opengles.version u:object_r:graphics_config_prop:s0 exact int
 ro.egl.blobcache.multifile       u:object_r:graphics_config_prop:s0 exact bool
 ro.egl.blobcache.multifile_limit u:object_r:graphics_config_prop:s0 exact int
 ro.egl.blobcache.multifile_entry_limit u:object_r:graphics_config_prop:s0 exact int
+ro.egl.blobcache.multifile_dir_suffix u:object_r:graphics_config_prop:s0 exact string
 
 ro.gfx.driver.0          u:object_r:graphics_config_prop:s0 exact string
 ro.gfx.driver.1          u:object_r:graphics_config_prop:s0 exact string
@@ -1678,7 +1679,8 @@ power.battery_input.suspended u:object_r:power_debug_prop:s0 exact bool
 # zygote config property
 zygote.critical_window.minute u:object_r:zygote_config_prop:s0 exact int
 
-ro.zygote.disable_gl_preload u:object_r:zygote_config_prop:s0 exact bool
+# accessed by EGL loader, which may be used by vendor processes
+ro.zygote.disable_gl_preload u:object_r:zygote_config_egl_prop:s0 exact bool
 
 # zygote_next config property
 zygote.zygote_next.server_ready u:object_r:zygote_zygote_next_server_status_prop:s0 exact bool

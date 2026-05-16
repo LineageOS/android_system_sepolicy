@@ -558,6 +558,7 @@ get_prop(domain, vendor_socket_hook_prop)
 get_prop(domain, vndk_prop)
 get_prop(domain, vold_status_prop)
 get_prop(domain, vts_config_prop)
+get_prop(domain, zygote_config_egl_prop)
 
 # Binder cache properties are world-readable
 get_prop(domain, binder_cache_bluetooth_server_prop)
@@ -2012,6 +2013,8 @@ neverallow {
   -cppreopts
   -dex2oat
   -artd
+  -composd
+  -compos_fd_server
 } dalvikcache_data_file:file no_w_file_perms;
 
 neverallow {
@@ -2261,6 +2264,7 @@ full_treble_only(`
     -vendor_uuid_mapping_config_file
     -vndk_sp_file
     -vendor_aconfig_storage_file
+    -vendor_vm_profiles_file
   }:file *;
 ')
 

@@ -23,6 +23,9 @@ allow aoad sysfs_android_usb:file r_file_perms;
 # Allow access to UHID for AOA HID support
 allow aoad uhid_device:chr_file rw_file_perms;
 
+# Allow aoad to read proc_net files (e.g., mem_max)
+allow aoad proc_net_mem_max:file r_file_perms;
+
 # --- SELinux Utils (restorecon checks) ---
 allow aoad selinuxfs:file r_file_perms;
 allow aoad file_contexts_file:file r_file_perms;
