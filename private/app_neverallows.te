@@ -270,9 +270,14 @@ neverallow all_untrusted_apps selinuxfs:file no_rw_file_perms;
 neverallow { all_untrusted_apps -untrusted_app_25 } proc_tty_drivers:file r_file_perms;
 neverallow all_untrusted_apps proc_tty_drivers:file ~r_file_perms;
 
-# Untrusted apps are not allowed to use cgroups.
+# Untrusted apps should not have broad access to cgroups because that leaks
+# information about which other apps are installed and running. Enforce that
+# each app may only have read access already-open FDs so that the system can
+# pass each app information about itself, but apps cannot directly access
+# information about other apps.
 neverallow all_untrusted_apps cgroup:file *;
-neverallow all_untrusted_apps cgroup_v2:file *;
+neverallow all_untrusted_apps cgroup_v2:file ~{ getattr read };
+neverallow all_untrusted_apps { cgroup cgroup_v2 }:dir ~getattr;
 
 # /mnt/sdcard symlink was supposed to have been removed in Gingerbread. Apps
 # must not use it.
