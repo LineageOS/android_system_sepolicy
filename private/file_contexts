@@ -984,6 +984,11 @@
 /mnt/product(/.*)?          u:object_r:mnt_product_file:s0
 
 #############################
+# mount point for read-write persist_system partitions
+/mnt/persist_system(/.*)?       u:object_r:mnt_persist_system_file:s0
+/mnt/persist_system/uds_certs   u:object_r:persist_uds_certs_file:s0
+
+#############################
 # /postinstall file contexts
 /(system|product)/bin/check_dynamic_partitions  u:object_r:postinstall_exec:s0
 /(system|product)/bin/otapreopt_script          u:object_r:postinstall_exec:s0
