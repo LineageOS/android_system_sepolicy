@@ -41,6 +41,8 @@ set_prop(flags_health_check, next_boot_prop)
 allow flags_health_check server_configurable_flags_data_file:dir rw_dir_perms;
 allow flags_health_check server_configurable_flags_data_file:file create_file_perms;
 
+dontaudit flags_health_check property_type:file r_file_perms;
+
 ###
 ### Neverallow rules
 ###
