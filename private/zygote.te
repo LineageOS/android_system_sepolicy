@@ -276,6 +276,9 @@ allow zygote zygote:process setsched;
 # Allow Zygote to change its niceness
 allow zygote self:global_capability_class_set sys_nice;
 
+# Allow zygote to read /proc/sys/kernel/pid_max
+allow zygote proc_pid_max:file r_file_perms;
+
 ###
 ### neverallow rules
 ###
