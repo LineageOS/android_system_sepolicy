@@ -39,7 +39,3 @@ allow hidservice sysfs:file getattr;
 
 # Read/search /sys/devices/virtual/misc/uhid
 r_dir_file(hidservice, sysfs_uhid)
-
-# Allow read/write/creation of HID service data files inside the private hid/ subdirectory
-allow hidservice hidservice_data_file:file create_file_perms;
-allow hidservice hidservice_data_file:dir rw_dir_perms;
