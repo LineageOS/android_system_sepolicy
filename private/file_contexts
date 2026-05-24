@@ -898,6 +898,9 @@
 # AiSeal files
 /data/system_ce/[0-9]+/AiSeal(/.*)?          u:object_r:aiseal_data_file:s0
 
+# HID service data files
+/data/system_ce/[0-9]+/hid(/.*)?             u:object_r:hidservice_data_file:s0
+
 # Private Compute audit logs
 /data/misc_ce/[0-9]+/auditlogs(/.*)?    u:object_r:pcc_auditlogs_data_file:s0
 
@@ -982,6 +985,11 @@
 #############################
 # mount point for read-write product partitions
 /mnt/product(/.*)?          u:object_r:mnt_product_file:s0
+
+#############################
+# mount point for read-write persist_system partitions
+/mnt/persist_system(/.*)?       u:object_r:mnt_persist_system_file:s0
+/mnt/persist_system/uds_certs   u:object_r:persist_uds_certs_file:s0
 
 #############################
 # /postinstall file contexts

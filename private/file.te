@@ -304,3 +304,12 @@ type vendor_vm_profiles_file, vendor_file_type, file_type;
 
 # Directory for audioserver debug sockets
 type audioserver_socket, file_type, coredomain_socket;
+
+# type for /mnt/persist_system
+type mnt_persist_system_file, file_type;
+
+# type for /mnt/persist_system/uds_certs
+type persist_uds_certs_file, file_type;
+
+# HID service data files
+type hidservice_data_file, file_type, data_file_type, core_data_file_type;
