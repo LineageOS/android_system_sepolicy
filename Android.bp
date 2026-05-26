@@ -796,6 +796,7 @@ precompiled_se_policy_binary {
     },
     required: [
         "sepolicy_neverallows",
+        "sepolicy_compat_neverallows",
     ],
 }
 
@@ -1052,6 +1053,116 @@ se_freeze_test {
     board_api_level: FREEZE_TEST_BOARD_API_LEVEL,
     current_cil: ":base_plat_pub_policy_for_freeze_test.cil",
     prebuilt_cil: ":" + FREEZE_TEST_BOARD_API_LEVEL + "_plat_pub_policy.cil",
+}
+
+//////////////////////////////////
+// sepolicy_compat_neverallows verifies that ToT SEPolicy (compiled targeting
+// the previously finalized board API version) is compatible with GSI's frozen
+// neverallow assertions. This is because ToT SEPolicy must support two versions
+// of board API level at the same time, `-next` (frozen) and `-trunk*` (in
+// development). To prevent neverallow violations against the frozen neverallow
+// assertions, SEPolicy is built with the board API level of
+// FREEZE_TEST_BOARD_API_LEVEL and then checked against the frozen neverallow
+// assertions.
+//////////////////////////////////
+
+se_policy_conf {
+    name: "pub_policy_for_compat_test.conf",
+    defaults: [
+        "se_policy_conf_flags_defaults",
+        "se_policy_conf_plat_private_defaults",
+    ],
+    srcs: plat_public_policy +
+        system_ext_public_policy +
+        product_public_policy +
+        reqd_mask_policy,
+    vendor: true,
+    installable: false,
+    board_api_level: FREEZE_TEST_BOARD_API_LEVEL,
+}
+
+se_policy_cil {
+    name: "pub_policy_for_compat_test.cil",
+    src: ":pub_policy_for_compat_test.conf",
+    filter_out: [":reqd_policy_mask.cil"],
+    secilc_check: false,
+    vendor: true,
+    installable: false,
+}
+
+se_policy_conf {
+    name: "sepolicy_for_compat_test.conf",
+    defaults: ["se_policy_conf_flags_defaults"],
+    srcs: plat_public_policy +
+        plat_private_policy +
+        system_ext_public_policy +
+        system_ext_private_policy +
+        product_public_policy +
+        product_private_policy,
+    installable: false,
+    board_api_level: FREEZE_TEST_BOARD_API_LEVEL,
+}
+
+se_policy_cil {
+    name: "sepolicy_for_compat_test.cil",
+    src: ":sepolicy_for_compat_test.conf",
+    additional_cil_files: [":sepolicy_technical_debt{.plat_private}"],
+    installable: false,
+}
+
+se_policy_conf {
+    name: "vendor_sepolicy_for_compat_test.conf",
+    defaults: [
+        "se_policy_conf_flags_defaults",
+        "se_policy_conf_plat_private_defaults",
+    ],
+    srcs: plat_public_policy +
+        system_ext_public_policy +
+        product_public_policy +
+        reqd_mask_policy +
+        vendor_policy +
+        [":se_build_files{.odm}"],
+    vendor: true,
+    installable: false,
+    board_api_level: FREEZE_TEST_BOARD_API_LEVEL,
+}
+
+se_policy_cil {
+    name: "vendor_sepolicy_for_compat_test.unversioned.cil",
+    src: ":vendor_sepolicy_for_compat_test.conf",
+    filter_out: [":reqd_policy_mask.cil"],
+    secilc_check: false,
+    vendor: true,
+    installable: false,
+}
+
+se_versioned_policy {
+    name: "plat_pub_versioned.cil_for_compat_test",
+    base: ":pub_policy_for_compat_test.cil",
+    target_policy: ":pub_policy_for_compat_test.cil",
+    version: FREEZE_TEST_BOARD_API_LEVEL,
+    installable: false,
+}
+
+se_versioned_policy {
+    name: "vendor_sepolicy.cil_for_compat_test",
+    base: ":pub_policy_for_compat_test.cil",
+    target_policy: ":vendor_sepolicy_for_compat_test.unversioned.cil",
+    version: FREEZE_TEST_BOARD_API_LEVEL,
+    dependent_cils: [
+        ":sepolicy_for_compat_test.cil",
+        ":plat_pub_versioned.cil_for_compat_test",
+    ],
+    filter_out: [":plat_pub_versioned.cil_for_compat_test"],
+    installable: false,
+}
+
+se_compat_neverallow_test {
+    name: "sepolicy_compat_neverallows",
+    board_api_level: FREEZE_TEST_BOARD_API_LEVEL,
+    cts_data: ":" + FREEZE_TEST_BOARD_API_LEVEL + "_sepolicy_cts_data",
+    plat_pub_versioned: ":plat_pub_versioned.cil_for_compat_test",
+    vendor_sepolicy: ":vendor_sepolicy.cil_for_compat_test",
 }
 
 //////////////////////////////////
