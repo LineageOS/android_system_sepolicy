@@ -687,8 +687,8 @@ allow system_server appsearch_data_file:dir create_dir_perms;
 allow system_server appsearch_data_file:file create_file_perms;
 
 # Cleanup /data/system_ce/ID/hid during user teardown.
-allow system_server hidservice_data_file:dir create_dir_perms;
-allow system_server hidservice_data_file:file create_file_perms;
+allow system_server hidservice_data_file:dir { getattr open read search write remove_name rmdir };
+allow system_server hidservice_data_file:file { getattr unlink };
 
 # Manage /data/misc_ce/ID/auditlogs.
 allow system_server pcc_auditlogs_data_file:dir rw_dir_perms;
