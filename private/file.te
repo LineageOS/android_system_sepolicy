@@ -22,6 +22,7 @@ type fs_bpf_memevents, fs_type, bpffs_type;
 type fs_bpf_cputimeinstate, fs_type, bpffs_type;
 type fs_bpf_kernelwakelockduration, fs_type, bpffs_type;
 type fs_bpf_dmabuf, fs_type, bpffs_type;
+type fs_bpf_wakeupsources, fs_type, bpffs_type;
 
 # /data/system/mediadrm
 type mediadrm_system_data_file, file_type, data_file_type, core_data_file_type;
@@ -270,9 +271,6 @@ type tradeinmode_metadata_file, file_type;
 
 # /metadata/prefetch files
 type prefetch_metadata_file, file_type;
-
-# /metadata/libprocessgroup files
-type libprocessgroup_metadata_file, file_type;
 
 type exp_partition_data_file, file_type, data_file_type, core_data_file_type;
 
