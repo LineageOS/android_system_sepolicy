@@ -451,6 +451,7 @@ var (
 		"pmgd":                                   EXCEPTION_NO_FUZZER,
 		"powerstats":                             EXCEPTION_NO_FUZZER,
 		"power":                                  EXCEPTION_NO_FUZZER,
+		"power_attribution":                      EXCEPTION_NO_FUZZER,
 		"print":                                  EXCEPTION_NO_FUZZER,
 		"processinfo":                            EXCEPTION_NO_FUZZER,
 		"procstats":                              EXCEPTION_NO_FUZZER,

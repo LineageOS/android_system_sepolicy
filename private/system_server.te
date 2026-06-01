@@ -1365,6 +1365,7 @@ allow system_server {
   fs_bpf_net_shared
   fs_bpf_netd_readonly
   fs_bpf_netd_shared
+  fs_bpf_wattson
 }:dir search;
 allow system_server {
   fs_bpf
@@ -1372,6 +1373,7 @@ allow system_server {
   fs_bpf_net_shared
   fs_bpf_netd_readonly
   fs_bpf_netd_shared
+  fs_bpf_wattson
 }:file { getattr read write };
 allow system_server bpfloader:bpf prog_run;
 allow system_server self:bpf map_create;
