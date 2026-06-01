@@ -94,6 +94,7 @@ type selinuxfs, fs_type, mlstrustedobject;
 type fusectlfs, fs_type;
 type cgroup, fs_type, mlstrustedobject;
 type cgroup_v2, fs_type;
+starting_at_board_api(202704, `type cgroup_app, fs_type;')
 type sysfs, fs_type, sysfs_type, mlstrustedobject;
 type sysfs_android_usb, fs_type, sysfs_type;
 type sysfs_uio, sysfs_type, fs_type;
