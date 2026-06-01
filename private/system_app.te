@@ -192,6 +192,9 @@ get_prop(system_app, usb_uvc_enabled_prop)
 allow system_app connectivityblob_data_file:dir rw_dir_perms;
 allow system_app connectivityblob_data_file:file create_file_perms;
 
+# Settings app reads android.transparency.enabled
+get_prop(system_app, binary_transparency_prop)
+
 ###
 ### Neverallow rules
 ###
