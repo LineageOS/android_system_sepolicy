@@ -685,3 +685,6 @@ neverallow { domain -shell } shell_data_file:file no_x_file_perms;
 
 # Allow shell to set adbd connect timeout for UDS
 set_prop(shell, adb_timeout_prop)
+
+# Allow shell to set timeout for adbd watchdog (but not the watchdog itself)
+set_prop(shell, adbd_watchdog_timeout_prop)
