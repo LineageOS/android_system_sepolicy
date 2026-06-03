@@ -47,6 +47,10 @@ is_flag_enabled(RELEASE_AISEAL_FRAMEWORK, `
     allow system_server aiseal_data_file:dir { rw_dir_perms relabelto };
     allow system_server aiseal_data_file:file { getattr unlink };
 
+    # Allow aiseal pVM to boot with microdroid-vendor partition.
+    allow aisealhostservice vendor_microdroid_file:dir r_dir_perms;
+    allow aisealhostservice vendor_microdroid_file:file r_file_perms;
+
     neverallow {
         domain
         -system_server
