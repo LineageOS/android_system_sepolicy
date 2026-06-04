@@ -6,7 +6,7 @@ allow compos_fd_server composd:fd use;
 
 # Allow reading fs-verity metadata from target APKs. Verity measurement is done to pass information to the VM to assure input integrity and record provenance.
 allow compos_fd_server artd:fd use;
-allow compos_fd_server { apk_data_file apk_tmp_file }:file ioctl;
+allow compos_fd_server { apk_data_file apk_tmp_file }:file {read getattr ioctl};
 allowxperm compos_fd_server { apk_data_file apk_tmp_file }:file ioctl FS_IOC_READ_VERITY_METADATA;
 
 # Allow creating new files and directories in the staging directory.
