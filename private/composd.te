@@ -34,7 +34,7 @@ allow composd apex_art_data_file:file { open ioctl read unlink write };
 allowxperm composd apex_art_data_file:file ioctl FS_IOC_ENABLE_VERITY;
 
 # Allow composd to measure fs-verity on target APKs.
-allow composd { apk_data_file apk_tmp_file }:file ioctl;
+allow composd { apk_data_file apk_tmp_file }:file { read ioctl };
 allowxperm composd { apk_data_file apk_tmp_file }:file ioctl FS_IOC_MEASURE_VERITY;
 
 # Allow composd to use dalvikcache_data_file fds passed by artd.
