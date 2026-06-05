@@ -27,6 +27,7 @@ rust_defaults {
     srcs: ["src/lib.rs"],
     apex_available: ["//apex_available:platform"],
     recovery_available: true,
+    ota_recovery_ramdisk_available: true,
 }
 
 rust_ffi_static {
