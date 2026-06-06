@@ -59,6 +59,10 @@ func (f *freezeTestModule) shouldCompareExtraDirs(ctx android.EarlyModuleContext
 	return val == "true"
 }
 
+func (f *freezeTestModule) DepsMutator(ctx android.BottomUpMutatorContext) {
+	ctx.AddHostToolDependencies("sepolicy_freeze_test")
+}
+
 func (f *freezeTestModule) GenerateAndroidBuildActions(ctx android.ModuleContext) {
 	if ctx.ModuleName() != "se_freeze_test" || ctx.ModuleDir() != "system/sepolicy" {
 		// two freeze test modules don't make sense.
@@ -102,7 +106,7 @@ func (f *freezeTestModule) GenerateAndroidBuildActions(ctx android.ModuleContext
 		sort.Strings(implicits)
 
 		for idx, _ := range extraDirs {
-			rule.Command().Text("diff").
+			rule.Command().BuiltTool("diff").
 				Flag("-r").
 				Flag("-q").
 				FlagWithArg("-x ", "bug_map"). // exclude
@@ -116,13 +120,14 @@ func (f *freezeTestModule) GenerateAndroidBuildActions(ctx android.ModuleContext
 		}
 	}
 
-	rule.Command().Text("touch").
+	rule.Command().BuiltTool("touch").
 		Output(f.freezeTestTimestamp).
 		Implicits(android.PathsForSource(ctx, implicits))
 
 	rule.Build("sepolicy_freeze_test", "sepolicy_freeze_test")
 
 	ctx.CheckbuildFile(f.freezeTestTimestamp)
+	ctx.SetOutputFiles(android.Paths{f.freezeTestTimestamp}, "")
 
 	moduleInfoJSON := ctx.ModuleInfoJSON()
 	moduleInfoJSON.Class = []string{"FAKE"}

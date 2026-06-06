@@ -187,6 +187,13 @@ inherits file
 class anon_inode
 inherits file
 
+class memfd_file
+inherits file
+{
+	execute_no_trans
+	entrypoint
+}
+
 class lnk_file
 inherits file
 
@@ -403,6 +410,7 @@ inherits socket
 	nlmsg_write
 	nlmsg_readpriv
 	nlmsg_getneigh
+	nlmsg
 }
 
 class netlink_tcpdiag_socket
@@ -410,6 +418,7 @@ inherits socket
 {
 	nlmsg_read
 	nlmsg_write
+	nlmsg
 }
 
 class netlink_nflog_socket
@@ -420,6 +429,7 @@ inherits socket
 {
 	nlmsg_read
 	nlmsg_write
+	nlmsg
 }
 
 class netlink_selinux_socket
@@ -433,6 +443,7 @@ inherits socket
 	nlmsg_relay
 	nlmsg_readpriv
 	nlmsg_tty_audit
+	nlmsg
 }
 
 class netlink_dnrt_socket
@@ -806,6 +817,7 @@ class io_uring
 	override_creds
 	sqpoll
 	cmd
+	allowed
 }
 
 class user_namespace

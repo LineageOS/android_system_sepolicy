@@ -31,6 +31,9 @@ get_prop(coredomain, zygote_config_prop)
 get_prop(coredomain, zygote_wrap_prop)
 get_prop(coredomain, arm64_memtag_bootctl_prop)
 
+# Allow coredomain to read memory_management_native_boot flags.
+get_prop(coredomain, device_config_memory_management_native_boot_prop);
+
 # TODO(b/170590987): remove this after cleaning up default_prop
 get_prop(coredomain, default_prop)
 
@@ -106,6 +109,7 @@ full_treble_only(`
         -traced_perf
         -app_zygote
         -webview_zygote
+        -native_webview_zygote
         -zygote
         -heapprofd
         -prefetch
@@ -127,6 +131,7 @@ full_treble_only(`
         -traced_perf
         -app_zygote
         -webview_zygote
+        -native_webview_zygote
         -zygote
         -heapprofd
         -prefetch
@@ -180,6 +185,7 @@ full_treble_only(`
   neverallow {
     coredomain
     -atrace
+    -bpfloader
     -dumpstate
     -gpuservice
     -init
@@ -228,6 +234,7 @@ full_treble_only(`
     coredomain
     -adbd
     -adbd_tradeinmode
+    -aoad
     -init
     -mediaprovider
     -system_server

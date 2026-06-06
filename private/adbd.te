@@ -8,6 +8,9 @@ init_daemon_domain(adbd)
 
 domain_auto_trans(adbd, shell_exec, shell)
 
+# Allow adbd inside vm to forward vm's vsock.
+allow adbd self:vsock_socket { create_socket_perms_no_ioctl listen accept };
+
 # Allow adb to setcon() to tradeinmode.
 allow adbd self:process setcurrent;
 allow adbd adbd_tradeinmode:process dyntransition;
@@ -102,9 +105,7 @@ binder_use(adbd)
 binder_call(adbd, surfaceflinger)
 binder_call(adbd, gpuservice)
 # b/13188914
-allow adbd gpu_device:chr_file rw_file_perms;
-allow adbd gpu_device:dir r_dir_perms;
-allow adbd ion_device:chr_file rw_file_perms;
+gpu_sphal_use(adbd)
 r_dir_file(adbd, system_file)
 
 # Needed for various screenshots
@@ -204,6 +205,9 @@ r_dir_file(adbd, vendor_apex_file)
 # Allow adb pull of updated apex files in /data/apex/active.
 allow adbd apex_data_file:dir search;
 allow adbd staging_data_file:file r_file_perms;
+# data APEXes are moved to device-mapped block files
+allow adbd apex_dm_device:blk_file r_file_perms;
+allow adbd block_device:dir search;
 
 # Allow adbd to pull /apex/apex-info-list.xml for CTS tests.
 allow adbd apex_info_file:file r_file_perms;
@@ -216,6 +220,10 @@ allow adbd tombstone_data_file:file r_file_perms;
 allow adbd shell_test_data_file:dir create_dir_perms;
 allow adbd shell_test_data_file:file create_file_perms;
 allow adbd shell_test_data_file:lnk_file create_file_perms;
+
+# Allow adbd to pull vm_profiles.json files for testing
+allow adbd vm_profiles_file:file r_file_perms;
+allow adbd vendor_vm_profiles_file:file r_file_perms;
 
 ###
 ### Neverallow rules
@@ -238,3 +246,9 @@ neverallow * adbd:process dyntransition;
 
 # allow adbd to check if an app is frozen
 allow adbd cgroup_v2:file read;
+
+# Allow adbd to receive UDS timeout
+get_prop(adbd, adb_timeout_prop)
+
+# Allow adbd to read the watchdog timeout
+get_prop(adbd, adbd_watchdog_timeout_prop)

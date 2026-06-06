@@ -7,6 +7,7 @@ typeattribute traced_probes bpfdomain;
 # Allow init to exec the daemon.
 init_daemon_domain(traced_probes)
 tmpfs_domain(traced_probes)
+typeattribute traced_probes_tmpfs tmpfs_type;
 
 # Write trace data to the Perfetto traced damon. This requires connecting to its
 # producer socket and obtaining a (per-process) tmpfs fd.
@@ -74,6 +75,9 @@ allow traced_probes update_engine_data_file:dir { getattr open read search };
 allow traced_probes update_engine_log_data_file:dir { getattr open read search };
 allow traced_probes { user_profile_root_file user_profile_data_file}:dir { getattr open read search };
 
+# Allow to read users.list file.
+allow traced_probes user_list_data_file:file r_file_perms;
+
 # Allow traced_probes to run atrace. atrace pokes at system services to enable
 # their userspace TRACE macros.
 domain_auto_trans(traced_probes, atrace_exec, atrace);
@@ -92,6 +96,7 @@ allow traced_probes {
   proc_pressure_cpu
   proc_pressure_io
   proc_pressure_mem
+  proc_slabinfo
 }:file r_file_perms;
 
 # Allow access to read /sys/class/devfreq/ and /$DEVICE/cur_freq files
@@ -136,6 +141,17 @@ neverallow traced_probes self:perf_event ~{ open write cpu kernel };
 # set the initial value for the counter in traces.
 get_prop(traced_probes, debug_tracing_desktop_mode_visible_tasks_prop)
 
+# Allow traced_probes to set AVF VM tracing related properties. The virtmngr processes are watching
+# for changes to the persist.avf_vm.traced_relay.enable.{vm_name} sysprops and start/stop
+# traced_relay service in the VMs based on the value.
+set_prop(traced_probes, avf_vm_traced_relay_enabled_prop)
+
+# Allow traced_probes to run aflags to query flags status.
+domain_auto_trans(traced_probes, aflags_exec, aflags)
+
+# Allow traced_probes to kill aflags on timeout or termination.
+allow traced_probes aflags:process sigkill;
+
 ###
 ### Neverallow rules
 ###
@@ -150,38 +166,6 @@ neverallow traced_probes dev_type:blk_file { read write };
 
 # ptrace any other app
 neverallow traced_probes domain:process ptrace;
-
-# Disallows access to /data files.
-neverallow traced_probes {
-  data_file_type
-  -apex_module_data_file
-  -apex_art_data_file
-  -apk_data_file
-  -dalvikcache_data_file
-  -system_data_file
-  -system_data_root_file
-  -media_userdir_file
-  -system_userdir_file
-  -vendor_userdir_file
-  -system_app_data_file
-  -backup_data_file
-  -bootstat_data_file
-  -update_engine_data_file
-  -update_engine_log_data_file
-  -user_profile_root_file
-  -user_profile_data_file
-  # TODO(b/72998741) Remove vendor_data_file exemption. Further restricted in a
-  # subsequent neverallow. Currently only getattr and search are allowed.
-  -vendor_data_file
-  with_native_coverage(`-method_trace_data_file')
-}:dir *;
-neverallow traced_probes system_data_file:dir ~{ getattr userdebug_or_eng(`open read') search };
-neverallow traced_probes {
-  data_file_type
-  -packages_list_file
-  with_native_coverage(`-method_trace_data_file')
-  -game_mode_intervention_list_file
-}:file *;
 
 # Only init is allowed to enter the traced_probes domain via exec()
 neverallow { domain -init } traced_probes:process transition;

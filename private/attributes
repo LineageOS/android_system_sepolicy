@@ -23,16 +23,12 @@ attribute adbd_common;
 attribute update_provider;
 expandattribute update_provider false;
 
-until_board_api(202604, `
-attribute treble_labeling_violators;
-expandattribute treble_labeling_violators false;
+# Temporary attribute to allow the app-based or native service implementation
+# of the OMAPI services. Remove once the RELEASE_NATIVE_OMAPI flag is cleaned
+# up and the app-based implementation is removed.
+attribute omapi_server;
 
-attribute mapper_sphal_domain;
-expandattribute mapper_sphal_domain false;
-
-attribute opengl_sphal_domain;
-expandattribute opengl_sphal_domain false;
-
-attribute vulkan_sphal_domain;
-expandattribute vulkan_sphal_domain false;
-') # until_board_api(202604)
+# All types used for tmpfs files.
+until_board_api(202704, `
+attribute tmpfs_type;
+')

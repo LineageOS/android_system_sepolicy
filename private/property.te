@@ -1,10 +1,15 @@
 # Properties used only in /system
+system_internal_prop(adb_timeout_prop)
 system_internal_prop(adbd_prop)
 system_internal_prop(adbd_tradeinmode_prop)
+system_internal_prop(adbd_watchdog_timeout_prop)
+system_internal_prop(aiseal_prop)
 system_internal_prop(apexd_payload_metadata_prop)
 system_internal_prop(apexd_private_prop)
 system_internal_prop(appsearch_vm_prop)
 system_internal_prop(bluetooth_lea_prop)
+system_internal_prop(casefolding_status_prop)
+system_internal_prop(casefolding_override_prop)
 system_internal_prop(ctl_snapuserd_prop)
 system_internal_prop(ctl_prefetch_prop)
 system_internal_prop(ctl_uprobestats_prop)
@@ -12,6 +17,7 @@ system_internal_prop(crashrecovery_prop)
 system_internal_prop(debug_tracing_desktop_mode_visible_tasks_prop)
 system_internal_prop(device_config_core_experiments_team_internal_prop)
 system_internal_prop(device_config_lmkd_native_prop)
+system_internal_prop(device_config_memory_management_native_boot_prop)
 system_internal_prop(device_config_mglru_native_prop)
 system_internal_prop(device_config_mmd_native_prop)
 system_internal_prop(device_config_profcollect_native_boot_prop)
@@ -28,6 +34,7 @@ system_internal_prop(device_config_tethering_u_or_later_native_prop)
 system_internal_prop(dmesgd_start_prop)
 system_internal_prop(fastbootd_protocol_prop)
 system_internal_prop(gsid_prop)
+system_internal_prop(hsum_boot_strategy_prop)
 system_internal_prop(init_mnt_ns_prop)
 system_internal_prop(init_perf_lsm_hooks_prop)
 system_internal_prop(init_service_status_private_prop)
@@ -49,10 +56,11 @@ system_internal_prop(odsign_prop)
 system_internal_prop(misctrl_prop)
 system_internal_prop(perf_drop_caches_prop)
 system_internal_prop(pm_prop)
+system_internal_prop(pmgd_prop)
 system_internal_prop(prefetch_service_prop)
+system_internal_prop(profcollectd_enabled_prop)
 system_internal_prop(profcollectd_node_id_prop)
 system_internal_prop(radio_cdma_ecm_prop)
-system_internal_prop(remote_prov_prop)
 system_internal_prop(remote_prov_cert_prop)
 system_internal_prop(rollback_test_prop)
 system_internal_prop(setupwizard_prop)
@@ -67,6 +75,7 @@ system_internal_prop(traced_relay_relay_port_prop)
 system_internal_prop(uprobestats_start_with_config_prop)
 system_internal_prop(tuner_server_ctl_prop)
 system_internal_prop(userspace_reboot_log_prop)
+system_internal_prop(usb_userspace_aoa_disable_prop)
 system_internal_prop(userspace_reboot_test_prop)
 system_internal_prop(verity_status_prop)
 system_internal_prop(zygote_wrap_prop)
@@ -85,6 +94,10 @@ system_internal_prop(ctl_artd_pre_reboot_prop)
 system_internal_prop(trusty_security_vm_sys_prop)
 system_internal_prop(trusty_widevine_vm_sys_prop)
 system_internal_prop(hint_manager_config_prop)
+system_internal_prop(avf_vm_traced_relay_enabled_prop)
+system_internal_prop(zygote_zygote_next_server_status_prop)
+system_internal_prop(zygote_zygote_next_boot_config_prop)
+system_internal_prop(pcc_audit_mode_prop)
 
 # Properties which can't be written outside system
 system_restricted_prop(binder_cache_adservices_server_prop)
@@ -93,28 +106,31 @@ system_restricted_prop(device_config_virtualization_framework_native_prop)
 system_restricted_prop(fstype_prop)
 system_restricted_prop(log_file_logger_prop)
 system_restricted_prop(mmd_shared_status_prop)
-system_restricted_prop(native_binder_stats_prop)
-system_restricted_prop(persist_sysui_builder_extras_prop)
-system_restricted_prop(persist_sysui_ranking_update_prop)
 system_restricted_prop(page_size_prop)
 system_restricted_prop(pm_16kb_app_compat_prop)
 system_restricted_prop(service_sf_present_timestamp_prop)
 system_restricted_prop(statsd_atoms_list_version_prop)
 system_restricted_prop(trusty_coverage_prop)
+system_restricted_prop(pcc_audit_mode_client_prop)
+system_restricted_prop(dumpstate_last_id_prop)
+system_restricted_prop(binary_transparency_prop)
+
+# Device thermal property
+system_restricted_prop(thermal_profile_prop)
 
 # Properties which should only be written by vendor_init
 system_vendor_config_prop(arm64_memtag_bootctl_prop)
 system_vendor_config_prop(avf_virtualizationservice_prop)
+system_vendor_config_prop(context_hub_chipset_prop)
 system_vendor_config_prop(high_barometer_quality_prop)
 system_vendor_config_prop(mmd_prop)
 system_vendor_config_prop(mmd_shared_prop)
 system_vendor_config_prop(prefetch_boot_prop)
 system_vendor_config_prop(sensors_hal_prop)
+system_vendor_config_prop(strongbox_prop)
 system_vendor_config_prop(usb_disable_when_locked_prop)
 system_vendor_config_prop(userdata_alias_remove_prop)
-until_board_api(202604, `
-    system_vendor_config_prop(wallet_prop)
-')
+system_vendor_config_prop(zygote_config_egl_prop)
 
 typeattribute log_prop log_property_type;
 typeattribute log_tag_prop log_property_type;
@@ -605,6 +621,8 @@ neverallow {
   -init
   -shell
   -kcmdlinectrl
+  -aconfigd
+  -aconfigd_mainline
 } {
   kcmdline_prop
 }:property_service set;
@@ -802,6 +820,7 @@ neverallow {
   -shell
   -system_server
   -rkpdapp
+  -vendor_init
 } remote_prov_prop:property_service set;
 
 neverallow {
@@ -843,6 +862,13 @@ neverallow {
   -apexd
   -vendor_init
 } apex_ready_prop:file no_rw_file_perms;
+
+neverallow {
+  # Only allow profcollectd to set profcollectd_enabled_prop
+  domain
+  -init
+  -profcollectd
+} profcollectd_enabled_prop:property_service set;
 
 neverallow {
   # Only allow init and profcollectd to access profcollectd_node_id_prop

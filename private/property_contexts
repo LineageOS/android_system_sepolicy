@@ -36,6 +36,7 @@ debug.db.               u:object_r:debuggerd_prop:s0
 debug.tracing.desktop_mode_visible_tasks u:object_r:debug_tracing_desktop_mode_visible_tasks_prop:s0 exact uint
 dumpstate.              u:object_r:dumpstate_prop:s0
 dumpstate.options       u:object_r:dumpstate_options_prop:s0
+dumpstate.last_id       u:object_r:dumpstate_last_id_prop:s0 exact int
 init.svc_debug_pid.     u:object_r:init_svc_debug_prop:s0
 llk.                    u:object_r:llkd_prop:s0
 khungtask.              u:object_r:llkd_prop:s0
@@ -55,6 +56,8 @@ persist.adb.tradeinmode u:object_r:adbd_tradeinmode_prop:s0
 persist.adb.test_tradeinmode u:object_r:adbd_tradeinmode_prop:s0
 persist.adb.wifi.       u:object_r:adbd_prop:s0
 persist.adb.tls_server.enable  u:object_r:system_adbd_prop:s0
+persist.adb.local_connect_timeout_ms u:object_r:adb_timeout_prop:s0
+persist.adb.watchdog.timeout_secs    u:object_r:adbd_watchdog_timeout_prop:s0 exact int
 
 persist.audio.          u:object_r:audio_prop:s0
 persist.bluetooth.      u:object_r:bluetooth_prop:s0
@@ -62,6 +65,7 @@ persist.nfc.            u:object_r:nfc_prop:s0
 persist.nfc_cfg.        u:object_r:nfc_prop:s0
 persist.debug.          u:object_r:persist_debug_prop:s0
 persist.debug.user_mode_emulation u:object_r:system_user_mode_emulation_prop:s0
+persist.user.hsum_boot_strategy      u:object_r:hsum_boot_strategy_prop:s0
 logd.                   u:object_r:logd_prop:s0
 persist.logd.           u:object_r:logd_prop:s0
 ro.logd.                u:object_r:logd_prop:s0
@@ -73,6 +77,13 @@ persist.log.tag         u:object_r:log_tag_prop:s0
 persist.mmc.            u:object_r:mmc_prop:s0
 persist.netd.stable_secret      u:object_r:netd_stable_secret_prop:s0
 persist.pm.mock-upgrade u:object_r:mock_ota_prop:s0
+persist.pcc.audit_mode.enabled                  u:object_r:pcc_audit_mode_prop:s0 exact bool
+persist.pcc.audit_mode.max_log_files            u:object_r:pcc_audit_mode_prop:s0 exact int
+persist.pcc.audit_mode.log_file_max_size_kb     u:object_r:pcc_audit_mode_prop:s0 exact int
+persist.pcc.audit_mode.batching.enabled         u:object_r:pcc_audit_mode_client_prop:s0 exact bool
+persist.pcc.audit_mode.batching.max_batch_size  u:object_r:pcc_audit_mode_client_prop:s0 exact int
+persist.pcc.audit_mode.batching.flush_time_ms   u:object_r:pcc_audit_mode_client_prop:s0 exact int
+persist.profcollectd.enabled    u:object_r:profcollectd_enabled_prop:s0     exact   bool
 persist.profcollectd.node_id    u:object_r:profcollectd_node_id_prop:s0     exact   string
 persist.sys.            u:object_r:system_prop:s0
 persist.sys.safemode    u:object_r:safemode_prop:s0
@@ -87,6 +98,8 @@ persist.service.        u:object_r:system_prop:s0
 persist.service.bdroid. u:object_r:bluetooth_prop:s0
 persist.security.       u:object_r:system_prop:s0
 persist.traced.enable   u:object_r:traced_enabled_prop:s0
+# Workaround until we can unconditionally enable traced_relay for debuggable VMs
+microdroid.start_traced_relay   u:object_r:avf_vm_traced_relay_enabled_prop:s0
 traced.lazy.            u:object_r:traced_lazy_prop:s0
 traced_relay.relay_port u:object_r:traced_relay_relay_port_prop:s0
 ro.traced.              u:object_r:traced_config_prop:s0
@@ -127,6 +140,7 @@ suspend.sleep_time_scale_factor u:object_r:suspend_prop:s0 exact double
 suspend.failed_suspend_backoff_enabled u:object_r:suspend_prop:s0 exact bool
 suspend.short_suspend_backoff_enabled u:object_r:suspend_prop:s0 exact bool
 suspend.disable_sync_on_suspend u:object_r:suspend_prop:s0 exact bool
+suspend.post_resume_min_stay_awake_time_millis u:object_r:suspend_prop:s0 exact uint
 
 # Suspend service debug properties
 suspend.debug.wakestats_log.enabled u:object_r:suspend_debug_prop:s0 exact bool
@@ -312,10 +326,7 @@ persist.device_config.memory_safety_native_boot.    u:object_r:device_config_mem
 persist.device_config.memory_safety_native.         u:object_r:device_config_memory_safety_native_prop:s0
 persist.device_config.tethering_u_or_later_native.  u:object_r:device_config_tethering_u_or_later_native_prop:s0
 persist.device_config.mmd_native.                   u:object_r:device_config_mmd_native_prop:s0
-
-# Properties for configuring native binder stats
-persist.sys.native_binder_stats.                    u:object_r:native_binder_stats_prop:s0
-
+persist.device_config.memory_management_native_boot.  u:object_r:device_config_memory_management_native_boot_prop:s0
 # Prop indicates the apex that bundles input configuration files (*.idc,*.kl,*.kcm)
 input_device.config_file.apex    u:object_r:input_device_config_prop:s0 exact string
 
@@ -345,6 +356,10 @@ apexd.config.loopback.readahead          u:object_r:apexd_config_prop:s0 exact u
 persist.apexd.          u:object_r:apexd_prop:s0
 persist.vendor.apex.    u:object_r:apexd_select_prop:s0
 ro.boot.vendor.apex.    u:object_r:apexd_select_prop:s0
+
+# Property that indicates if a preinstalled erofs apex can be file-backed mount.
+# The property is set by apexd at runtime after test mounting.
+apexd.config.runtime.erofs_file_backed_mount       u:object_r:apexd_private_prop:s0 exact bool
 
 # Property that indicates if an apex is ready: apex.<apex-name>.ready
 apex.                   u:object_r:apex_ready_prop:s0 prefix bool
@@ -446,6 +461,7 @@ ro.af.client_heap_size_kbyte     u:object_r:audio_config_prop:s0 exact int
 ro.audio.flinger_standbytime_ms  u:object_r:audio_config_prop:s0 exact int
 
 audio.camerasound.force         u:object_r:audio_config_prop:s0 exact bool
+audio.camerasound.locale.enabled  u:object_r:audio_config_prop:s0 exact bool
 audio.deep_buffer.media         u:object_r:audio_config_prop:s0 exact bool
 audio.offload.video             u:object_r:audio_config_prop:s0 exact bool
 audio.offload.min.duration.secs u:object_r:audio_config_prop:s0 exact int
@@ -521,6 +537,7 @@ ro.camera.enableVirtualCamera      u:object_r:camera_config_prop:s0 exact bool
 ro.camera.disableHeicUltraHDR u:object_r:camera_config_prop:s0 exact bool
 ro.camera.enableSWHEVC        u:object_r:camera_config_prop:s0 exact bool
 ro.camera.resultFmqSize             u:object_r:camera_config_prop:s0 exact int
+ro.camera.default_app_social_media_parity_enabled u:object_r:camera_config_prop:s0 exact bool
 
 ro.camerax.extensions.enabled u:object_r:camerax_extensions_prop:s0 exact bool
 
@@ -640,6 +657,7 @@ persist.bluetooth.bluetooth_audio_hal.disabled              u:object_r:bluetooth
 persist.bluetooth.btsnoopenable                             u:object_r:exported_bluetooth_prop:s0 exact bool
 persist.bluetooth.btsnoopdefaultmode                        u:object_r:bluetooth_prop:s0 exact enum empty disabled filtered full
 persist.bluetooth.btsnooplogmode                            u:object_r:bluetooth_prop:s0 exact enum empty disabled filtered full
+persist.bluetooth.btsnoopsocket.enabled                     u:object_r:bluetooth_prop:s0 exact bool
 persist.bluetooth.finder.supported                          u:object_r:bluetooth_finder_prop:s0 exact bool
 persist.bluetooth.sniff_offload.enabled                     u:object_r:bluetooth_config_prop:s0 exact bool
 persist.bluetooth.snooplogfilter.headers.enabled            u:object_r:bluetooth_prop:s0 exact bool
@@ -657,6 +675,7 @@ bluetooth.a2dp.source.aac_priority.config            u:object_r:bluetooth_config
 bluetooth.a2dp.source.aptx_priority.config           u:object_r:bluetooth_config_prop:s0 exact int
 bluetooth.a2dp.source.aptx_hd_priority.config        u:object_r:bluetooth_config_prop:s0 exact int
 bluetooth.a2dp.source.ldac_priority.config           u:object_r:bluetooth_config_prop:s0 exact int
+bluetooth.a2dp.source.lhdcv5_priority.config         u:object_r:bluetooth_config_prop:s0 exact int
 
 bluetooth.hardware.power.operating_voltage_mv        u:object_r:bluetooth_config_prop:s0 exact int
 bluetooth.hardware.power.idle_cur_ma                 u:object_r:bluetooth_config_prop:s0 exact int
@@ -679,6 +698,8 @@ bluetooth.core.le_audio.codec_extension_aidl.enabled u:object_r:bluetooth_config
 
 bluetooth.device.default_name                        u:object_r:bluetooth_config_prop:s0 exact string
 bluetooth.device.class_of_device                     u:object_r:bluetooth_config_prop:s0 exact string
+
+bluetooth.power.suspend.hid_wake_up.enabled          u:object_r:bluetooth_config_prop:s0 exact bool
 
 bluetooth.profile.a2dp.sink.enabled                  u:object_r:bluetooth_config_prop:s0 exact bool
 bluetooth.profile.a2dp.source.enabled                u:object_r:bluetooth_config_prop:s0 exact bool
@@ -820,6 +841,7 @@ ro.config.system_vol_default  u:object_r:systemsound_config_prop:s0 exact int
 ro.config.system_vol_steps    u:object_r:systemsound_config_prop:s0 exact int
 ro.config.vc_call_vol_default u:object_r:systemsound_config_prop:s0 exact int
 
+ro.context_hub.chipset_supported u:object_r:context_hub_chipset_prop:s0 exact bool
 ro.control_privapp_permissions u:object_r:packagemanager_config_prop:s0 exact enum disable enforce log
 ro.cp_system_other_odex        u:object_r:packagemanager_config_prop:s0 exact bool
 
@@ -838,11 +860,18 @@ ro.crypto.volume.metadata.method                u:object_r:vold_config_prop:s0 e
 ro.crypto.volume.options                        u:object_r:vold_config_prop:s0 exact string
 
 external_storage.projid.enabled   u:object_r:storage_config_prop:s0 exact bool
-external_storage.casefold.enabled u:object_r:storage_config_prop:s0 exact bool
 external_storage.sdcardfs.enabled u:object_r:storage_config_prop:s0 exact bool
 external_storage.cross_user.enabled u:object_r:storage_config_prop:s0 exact bool
+external_storage.packedssa.enabled u:object_r:storage_config_prop:s0 exact bool
 ro.fuse.bpf.enabled u:object_r:storage_config_prop:s0 exact bool
 ro.fuse.bpf.is_running u:object_r:vold_status_prop:s0 exact bool
+
+# Control of casefolding
+external_storage.casefold.enabled       u:object_r:storage_config_prop:s0 exact bool
+persist.sys.casefold.enabled.override   u:object_r:casefolding_override_prop:s0 exact bool
+ro.casefolding.adjusted                 u:object_r:casefolding_status_prop:s0 exact bool
+ro.casefolding.original_folder          u:object_r:casefolding_status_prop:s0 exact string
+persist.sys.casefolding.status          u:object_r:casefolding_status_prop:s0 exact string
 
 # Allow the vendor to disable the remote attestation feature at boot-time.
 avf.remote_attestation.enabled u:object_r:avf_virtualizationservice_prop:s0 exact bool
@@ -854,6 +883,7 @@ hypervisor.virtualizationmanager.dump_device_tree u:object_r:hypervisor_virtuali
 # hypervisor.*: configured by the vendor to advertise capabilities of their
 # hypervisor to virtualizationservice.
 hypervisor.memory_reclaim.supported u:object_r:hypervisor_restricted_prop:s0 exact bool
+hypervisor.memory_share.supported u:object_r:hypervisor_restricted_prop:s0 exact bool
 
 ro.config.per_app_memcg         u:object_r:lmkd_config_prop:s0 exact bool
 ro.lmk.critical                 u:object_r:lmkd_config_prop:s0 exact int
@@ -891,9 +921,10 @@ ro.media.xml_variant.codecs             u:object_r:media_variant_prop:s0 exact s
 ro.media.xml_variant.codecs_performance u:object_r:media_variant_prop:s0 exact string
 ro.media.xml_variant.profiles           u:object_r:media_variant_prop:s0 exact string
 
-ro.minui.default_rotation u:object_r:recovery_config_prop:s0 exact string
-ro.minui.overscan_percent u:object_r:recovery_config_prop:s0 exact int
-ro.minui.pixel_format     u:object_r:recovery_config_prop:s0 exact string
+ro.minui.default_rotation        u:object_r:recovery_config_prop:s0 exact string
+ro.minui.overscan_percent        u:object_r:recovery_config_prop:s0 exact int
+ro.minui.pixel_format            u:object_r:recovery_config_prop:s0 exact string
+ro.minui.no_initial_modset_flush u:object_r:recovery_config_prop:s0 exact bool
 
 ro.oem_unlock_supported u:object_r:oem_unlock_prop:s0 exact int
 
@@ -902,6 +933,8 @@ ro.rebootescrow.device u:object_r:rebootescrow_hal_prop:s0 exact string
 ro.recovery.usb.vid          u:object_r:recovery_usb_config_prop:s0 exact string
 ro.recovery.usb.adb.pid      u:object_r:recovery_usb_config_prop:s0 exact string
 ro.recovery.usb.fastboot.pid u:object_r:recovery_usb_config_prop:s0 exact string
+
+ro.recovery.ui.graphics_timeout_ms      u:object_r:recovery_config_prop:s0 exact int
 
 ro.storage_manager.enabled     u:object_r:storagemanager_config_prop:s0 exact bool
 ro.storage_manager.show_opt_in u:object_r:storagemanager_config_prop:s0 exact bool
@@ -919,6 +952,7 @@ persist.sys.zram_enabled        u:object_r:zram_control_prop:s0 exact bool
 sendbug.preferred.domain u:object_r:sendbug_config_prop:s0 exact string
 
 persist.sys.usb.usbradio.config u:object_r:usb_control_prop:s0 exact string
+persist.sys.usb.force_disable_userspace_aoa u:object_r:usb_userspace_aoa_disable_prop:s0 exact bool
 
 sys.usb.config     u:object_r:usb_control_prop:s0 exact string
 sys.usb.configfs   u:object_r:usb_control_prop:s0 exact int
@@ -976,6 +1010,7 @@ drm.64bit.enabled            u:object_r:mediadrm_config_prop:s0 exact bool
 media.mediadrmservice.enable u:object_r:mediadrm_config_prop:s0 exact bool
 persist.drm.forcel3.enabled  u:object_r:drm_forcel3_prop:s0 exact bool
 
+drm.multi_binder.enabled u:object_r:drm_service_config_prop:s0 exact bool
 drm.service.enabled u:object_r:drm_service_config_prop:s0 exact bool
 
 dumpstate.dry_run u:object_r:exported_dumpstate_prop:s0 exact bool
@@ -1018,7 +1053,7 @@ persist.arm64.memtag. u:object_r:arm64_memtag_prop:s0 prefix string
 # kcmdline props for dogfood experiments
 # All kcmdline properties share the kcmdline_prop context
 kcmdline.loaded     u:object_r:kcmdline_prop:s0 exact bool
-kcmdline.binder     u:object_r:kcmdline_prop:s0 exact enum c rust
+kcmdline.binder     u:object_r:kcmdline_prop:s0 exact enum c rust unset
 
 net.redirect_socket_calls.hooked u:object_r:socket_hook_prop:s0 exact bool
 
@@ -1092,6 +1127,7 @@ ro.build.characteristics                  u:object_r:build_prop:s0 exact string
 ro.build.date                             u:object_r:build_prop:s0 exact string
 ro.build.date.utc                         u:object_r:build_prop:s0 exact int
 ro.build.description                      u:object_r:build_prop:s0 exact string
+ro.build.device_family                    u:object_r:build_prop:s0 exact string
 ro.build.display.id                       u:object_r:build_prop:s0 exact string
 ro.build.flavor                           u:object_r:build_prop:s0 exact string
 ro.build.host                             u:object_r:build_prop:s0 exact string
@@ -1104,6 +1140,7 @@ ro.build.user                             u:object_r:build_prop:s0 exact string
 ro.build.version.all_codenames            u:object_r:build_prop:s0 exact string
 ro.build.version.base_os                  u:object_r:build_prop:s0 exact string
 ro.build.version.codename                 u:object_r:build_prop:s0 exact string
+ro.build.version.emergency_base_os        u:object_r:build_prop:s0 exact string
 ro.build.version.incremental              u:object_r:build_prop:s0 exact string
 ro.build.version.min_supported_target_sdk u:object_r:build_prop:s0 exact int
 ro.build.version.preview_sdk              u:object_r:build_prop:s0 exact int
@@ -1432,6 +1469,8 @@ ro.hardware.vehicle              u:object_r:exported_default_prop:s0 exact strin
 ro.hardware.vibrator             u:object_r:exported_default_prop:s0 exact string
 ro.hardware.virtual_device       u:object_r:exported_default_prop:s0 exact string
 ro.hardware.vulkan               u:object_r:exported_default_prop:s0 exact string
+ro.hardware.16kb_cpu_unsupported u:object_r:exported_default_prop:s0 exact bool
+ro.hardware.16kb_hardware_unsupported u:object_r:exported_default_prop:s0 exact bool
 
 ro.hw_timeout_multiplier u:object_r:hw_timeout_multiplier_prop:s0 exact int
 
@@ -1530,6 +1569,10 @@ ro.surface_flinger.ignore_hdr_camera_layers               u:object_r:surfaceflin
 ro.surface_flinger.clear_slots_with_set_layer_buffer      u:object_r:surfaceflinger_prop:s0 exact bool
 ro.surface_flinger.prime_shader_cache.ultrahdr            u:object_r:surfaceflinger_prop:s0 exact bool
 ro.surface_flinger.game_default_frame_rate_override       u:object_r:surfaceflinger_prop:s0 exact int
+ro.surface_flinger.resync_on_tx_timeout                   u:object_r:surfaceflinger_prop:s0 exact int
+ro.surface_flinger.resync_on_choreographer_timeout        u:object_r:surfaceflinger_prop:s0 exact int
+ro.surface_flinger.force_hole_punch                       u:object_r:surfaceflinger_prop:s0 exact bool
+ro.surface_flinger.protected_context_recovery             u:object_r:surfaceflinger_prop:s0 exact bool
 
 ro.sf.disable_triple_buffer u:object_r:surfaceflinger_prop:s0 exact bool
 ro.sf.lcd_density           u:object_r:surfaceflinger_prop:s0 exact int
@@ -1603,19 +1646,31 @@ ro.opengles.version u:object_r:graphics_config_prop:s0 exact int
 
 ro.egl.blobcache.multifile       u:object_r:graphics_config_prop:s0 exact bool
 ro.egl.blobcache.multifile_limit u:object_r:graphics_config_prop:s0 exact int
+ro.egl.blobcache.multifile_entry_limit u:object_r:graphics_config_prop:s0 exact int
+ro.egl.blobcache.multifile_dir_suffix u:object_r:graphics_config_prop:s0 exact string
 
 ro.gfx.driver.0          u:object_r:graphics_config_prop:s0 exact string
 ro.gfx.driver.1          u:object_r:graphics_config_prop:s0 exact string
 ro.gfx.angle.supported   u:object_r:graphics_config_prop:s0 exact bool
 ro.gfx.driver_build_time u:object_r:graphics_config_prop:s0 exact int
 
-graphics.gpu.profiler.support          u:object_r:graphics_config_prop:s0 exact bool
-graphics.gpu.profiler.vulkan_layer_apk u:object_r:graphics_config_prop:s0 exact string
+graphics.gpu.profiler.support                                  u:object_r:graphics_config_prop:s0 exact bool
+graphics.gpu.profiler.support.gpu_counters                     u:object_r:graphics_config_prop:s0 exact bool
+graphics.gpu.profiler.support.gpu_counters.period              u:object_r:graphics_config_prop:s0 exact bool
+graphics.gpu.profiler.support.gpu_counters.groups              u:object_r:graphics_config_prop:s0 exact bool
+graphics.gpu.profiler.support.gpu_counters.zeroes_optimization u:object_r:graphics_config_prop:s0 exact bool
+graphics.gpu.profiler.support.gpu_frequency                    u:object_r:graphics_config_prop:s0 exact bool
+graphics.gpu.profiler.support.render_stages                    u:object_r:graphics_config_prop:s0 exact bool
+graphics.gpu.profiler.support.render_stages.queue_submit       u:object_r:graphics_config_prop:s0 exact bool
+
+graphics.gpu.profiler.vulkan_layer_apk     u:object_r:graphics_config_prop:s0 exact string
+graphics.gpu.profiler.counter_producer_lib u:object_r:graphics_config_prop:s0 exact string
 persist.graphics.egl             u:object_r:graphics_config_writable_prop:s0 exact string
 
 ro.cpuvulkan.version u:object_r:graphics_config_prop:s0 exact int
 
 ro.vulkan.apex          u:object_r:graphics_config_prop:s0 exact string
+ro.egl.apex             u:object_r:graphics_config_prop:s0 exact string
 
 # surfaceflinger-settable
 graphics.display.kernel_idle_timer.enabled u:object_r:surfaceflinger_display_prop:s0 exact bool
@@ -1626,7 +1681,13 @@ power.battery_input.suspended u:object_r:power_debug_prop:s0 exact bool
 # zygote config property
 zygote.critical_window.minute u:object_r:zygote_config_prop:s0 exact int
 
-ro.zygote.disable_gl_preload u:object_r:zygote_config_prop:s0 exact bool
+# accessed by EGL loader, which may be used by vendor processes
+ro.zygote.disable_gl_preload u:object_r:zygote_config_egl_prop:s0 exact bool
+
+# zygote_next config property
+zygote.zygote_next.server_ready u:object_r:zygote_zygote_next_server_status_prop:s0 exact bool
+
+persist.zygote.zygote_next.start_on_boot u:object_r:zygote_zygote_next_boot_config_prop:s0 exact bool
 
 # Allows a device to run without batch attestation keys
 remote_provisioning.strongbox.rkp_only u:object_r:remote_prov_prop:s0 exact bool
@@ -1708,8 +1769,13 @@ db.log.slow_query_threshold  u:object_r:sqlite_log_prop:s0 exact int
 db.log.slow_query_threshold. u:object_r:sqlite_log_prop:s0 prefix int
 
 # SOC related props
+ro.soc.et           u:object_r:soc_prop:s0 exact bool
 ro.soc.manufacturer u:object_r:soc_prop:s0 exact string
 ro.soc.model        u:object_r:soc_prop:s0 exact string
+
+# StrongBox properties
+ro.strongbox.manufacturer u:object_r:strongbox_prop:s0 exact string
+ro.strongbox.model        u:object_r:strongbox_prop:s0 exact string
 
 # set to true when running rollback tests to disable fallback-to-copy when enabling rollbacks
 # to detect failures where hard linking should work otherwise
@@ -1792,9 +1858,8 @@ vibrator.adaptive_haptics.enabled u:object_r:adaptive_haptics_prop:s0 exact stri
 # UVC Gadget property
 ro.usb.uvc.enabled      u:object_r:usb_uvc_enabled_prop:s0 exact bool
 
-# System UI notification properties
-persist.sysui.notification.ranking_update_ashmem u:object_r:persist_sysui_ranking_update_prop:s0 exact bool
-persist.sysui.notification.builder_extras_override u:object_r:persist_sysui_builder_extras_prop:s0 exact bool
+# Userspace AOA property
+ro.usb.userspace.aoa.enabled      u:object_r:usb_userspace_aoa_enabled_prop:s0 exact bool
 
 # Properties for Quick Start setup.
 ro.quick_start.oem_id u:object_r:quick_start_prop:s0 exact string
@@ -1863,12 +1928,20 @@ trusty.widevine_vm.enabled           u:object_r:drm_config_prop:s0 exact bool
 # Sets the path used by Widevine HALs to find correct library for the widevine
 # service provider location
 widevine.liboemcrypto.path          u:object_r:drm_config_prop:s0 exact string
+# Indicates that content decryption will be done on the VM
+trusty.widevine_vm_with_decrypt.enabled u:object_r:drm_config_prop:s0 exact bool
 
 # Properties for mmd
 mmd. u:object_r:mmd_prop:s0
 mmd.zram.enabled u:object_r:mmd_shared_prop:s0 exact bool
 mmd.enabled_aconfig u:object_r:mmd_shared_status_prop:s0 exact bool
+mmd.setup_complete u:object_r:mmd_shared_status_prop:s0 exact bool
 mmd.status. u:object_r:mmd_status_prop:s0
+mmd.zram.writeback.nr_tags u:object_r:mmd_config_prop:s0
+
+# Properties for pmgd
+pmgd. u:object_r:pmgd_prop:s0
+pmgd.configured u:object_r:pmgd_prop:s0 exact bool
 
 # Properties for USB data protection features
 ro.usb.data_protection.disable_when_locked.supported u:object_r:usb_disable_when_locked_prop:s0 exact bool
@@ -1889,3 +1962,13 @@ ro.arm64.memtag.bootctl_supported u:object_r:arm64_memtag_bootctl_prop:s0 exact 
 
 # Wallet properties
 ro.gms.wallet.se_capability u:object_r:wallet_prop:s0 exact int
+
+# AiSeal properties
+service.aiseal. u:object_r:aiseal_prop:s0
+
+# Wear dynamic thermal profile property
+thermal.dynamic_config_profile    u:object_r:thermal_profile_prop:s0 exact enum default setup kids_setup kids
+
+# Binary Transparency properties
+android.transparency.enabled u:object_r:binary_transparency_prop:s0 exact bool
+android.transparency.roots_url u:object_r:binary_transparency_prop:s0 exact string

@@ -106,6 +106,7 @@ func (n *neverallowTestModule) loadHook(ctx android.LoadHookContext) {
 func (n *neverallowTestModule) DepsMutator(ctx android.BottomUpMutatorContext) {
 	ctx.AddDependency(n, checkpolicyTag, n.checkpolicyConfModuleName())
 	ctx.AddDependency(n, sepolicyAnalyzeTag, n.sepolicyAnalyzeConfModuleName())
+	ctx.AddHostToolDependencies("checkpolicy", "sepolicy-analyze")
 }
 
 func (n *neverallowTestModule) GenerateAndroidBuildActions(ctx android.ModuleContext) {
@@ -119,7 +120,7 @@ func (n *neverallowTestModule) GenerateAndroidBuildActions(ctx android.ModuleCon
 	var checkpolicyConfPaths android.Paths
 	var sepolicyAnalyzeConfPaths android.Paths
 
-	ctx.VisitDirectDeps(func(child android.Module) {
+	ctx.VisitDirectDepsProxy(func(child android.ModuleProxy) {
 		depTag := ctx.OtherModuleDependencyTag(child)
 		if depTag != checkpolicyTag && depTag != sepolicyAnalyzeTag {
 			return
@@ -169,12 +170,12 @@ func (n *neverallowTestModule) GenerateAndroidBuildActions(ctx android.ModuleCon
 		Text("neverallow").
 		Flag("-w").
 		FlagWithInput("-f ", sepolicyAnalyzeConfPath).
-		Text("|| (echo").
+		Text("|| (").BuiltTool("echo").
 		Flag("-e").
 		Text(`"` + msg + `"`).
 		Text("; exit 1)")
 
-	rule.Command().Text("touch").Output(n.testTimestamp)
+	rule.Command().BuiltTool("touch").Output(n.testTimestamp)
 	rule.Build("neverallow_sepolicy-analyze", "Neverallow check: "+ctx.ModuleName())
 
 	ctx.CheckbuildFile(n.testTimestamp)

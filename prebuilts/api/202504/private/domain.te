@@ -1179,7 +1179,7 @@ full_treble_only(`
         -shell_exec
         -toolbox_exec
         -virtualizationmanager_exec
-        is_flag_enabled(RELEASE_AVF_ENABLE_EARLY_VM, `-early_virtmgr_exec')
+        -early_virtmgr_exec
     }:file { entrypoint execute execute_no_trans };
 ')
 
@@ -1267,7 +1267,7 @@ full_treble_only(`
     -shell_exec
     -toolbox_exec
     -virtualizationmanager_exec
-    is_flag_enabled(RELEASE_AVF_ENABLE_EARLY_VM, `-early_virtmgr_exec')
+    -early_virtmgr_exec
   }:file *;
 ')
 

@@ -4,6 +4,7 @@ type traced_exec, system_file_type, exec_type, file_type;
 # Allow init to exec the daemon.
 init_daemon_domain(traced)
 tmpfs_domain(traced)
+typeattribute traced_tmpfs tmpfs_type;
 
 # Allow apps in other MLS contexts (for multi-user) to access
 # share memory buffers created by traced.
@@ -20,15 +21,25 @@ allow traced self:global_capability_class_set { sys_nice };
 allow traced perfetto:fd use;
 allow traced shell:fd use;
 allow traced shell:fifo_file { read write };
+allow traced system_server:fifo_file {read write};
+allow traced adbd:fd use;
 
 # Allow the service to create new files within /data/misc/perfetto-traces.
 allow traced perfetto_traces_data_file:file create_file_perms;
 allow traced perfetto_traces_data_file:dir rw_dir_perms;
 
+# Allow the service to create new files within /data/misc/perfetto-traces/bugreport*
+allow traced perfetto_traces_bugreport_data_file:file create_file_perms;
+allow traced perfetto_traces_bugreport_data_file:dir rw_dir_perms;
+
+# Allow the service to create new files within /data/misc/perfetto-traces/profiling
+allow traced perfetto_traces_profiling_data_file:file create_file_perms;
+allow traced perfetto_traces_profiling_data_file:dir rw_dir_perms;
+
 # Allow traceur to pass open file descriptors to traced, so traced can directly
 # write into the output file without doing roundtrips over IPC.
 allow traced traceur_app:fd use;
-allow traced platform_app:fd use;
+allow traced platform_app_all:fd use;
 allow traced trace_data_file:file { read write };
 
 # Allow perfetto to access the proxy service for notifying Traceur.
@@ -52,9 +63,16 @@ allow traced  {
   traced_probes_tmpfs
   userdebug_or_eng(`system_server_tmpfs')
 }:file { getattr map read write };
+allow traced  {
+  appdomain
+  heapprofd
+  surfaceflinger
+  traced_probes
+  userdebug_or_eng(`system_server')
+}:memfd_file { getattr map read write };
 
 # Allow traced to detect if a process is frozen (b/381089063).
-allow traced cgroup_v2:file r_file_perms;
+allow traced { cgroup_v2 cgroup_app }:file r_file_perms;
 
 # Allow traced/traced_relay to read the traced config properties.
 get_prop(traced, traced_config_prop)
@@ -80,6 +98,14 @@ set_prop(traced, traced_oome_heap_session_count_prop)
 # Allow traced to talk to statsd for logging metrics.
 unix_socket_send(traced, statsdw, statsd)
 
+# Allow traced to collect traces from AVF managed VMs.
+# In case of pVMs the guest pVM should ensure that tracing collection is only enabled if the
+# pVM is debuggable.
+# For Microdroid pVMs this is ensured via the following measures:
+#   1. Microdroid sepolicy only defines tracing rules for debuggable VMs.
+#   2. The microdroid_manager implements tracing-related IGuestAgent APIs only for debuggable VMs.
+allow traced self:vsock_socket { accept bind create getopt listen read setopt shutdown write };
+
 ###
 ### Neverallow rules
 ###
@@ -95,29 +121,6 @@ neverallow traced dev_type:blk_file { read write };
 # ptrace any other process
 neverallow traced domain:process ptrace;
 
-# Disallows access to /data files, still allowing to write to file descriptors
-# passed through the socket.
-neverallow traced {
-  data_file_type
-  -perfetto_traces_data_file
-  -system_data_file
-  -system_data_root_file
-  -media_userdir_file
-  -system_userdir_file
-  -vendor_userdir_file
-  # TODO(b/72998741) Remove vendor_data_file exemption. Further restricted in a
-  # subsequent neverallow. Currently only getattr and search are allowed.
-  -vendor_data_file
-  with_native_coverage(`-method_trace_data_file')
-}:dir *;
-neverallow traced { system_data_file }:dir ~{ getattr search };
-neverallow traced {
-  data_file_type
-  -perfetto_traces_data_file
-  -trace_data_file
-  with_native_coverage(`-method_trace_data_file')
-}:file ~write;
-
 # Only init is allowed to enter the traced domain via exec()
 neverallow { domain -init } traced:process transition;
 neverallow * traced:process dyntransition;
@@ -128,7 +131,7 @@ neverallow {
   -traced
   -dumpstate
   -traceur_app
-  -platform_app
+  -platform_app_all
   -shell
   -system_server
   -perfetto

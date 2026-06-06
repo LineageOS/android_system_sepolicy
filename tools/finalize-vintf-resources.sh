@@ -64,6 +64,12 @@ ver=$2 # the version that we're now finalizing
 # Step 1. Snapshots $ver files to system/sepolicy/prebuilts/api/$ver
 ################################################################################
 prebuilt_dir=$top/system/sepolicy/prebuilts/api/$ver
+
+if [ -d $prebuild_dir ]; then
+  echo "$prebuilt_dir exists already, so nothing to do"
+  exit 0
+fi
+
 mkdir -p "$prebuilt_dir"
 cp -r "$top/system/sepolicy/public/" "$prebuilt_dir"
 cp -r "$top/system/sepolicy/private/" "$prebuilt_dir"
@@ -72,7 +78,10 @@ cat > "$prebuilt_dir/Android.bp" <<EOF
 // Automatically generated file, do not edit!
 se_policy_conf {
     name: "${ver}_reqd_policy_mask.conf",
-    defaults: ["se_policy_conf_flags_defaults"],
+    defaults: [
+        "se_policy_conf_flags_defaults",
+        "se_policy_conf_plat_private_defaults",
+    ],
     srcs: reqd_mask_policy,
     installable: false,
     build_variant: "user",
@@ -88,7 +97,10 @@ se_policy_cil {
 
 se_policy_conf {
     name: "${ver}_plat_pub_policy.conf",
-    defaults: ["se_policy_conf_flags_defaults"],
+    defaults: [
+        "se_policy_conf_flags_defaults",
+        "se_policy_conf_plat_private_defaults",
+    ],
     srcs: [
         ":se_build_files{.plat_public_${ver}}",
         ":se_build_files{.reqd_mask}",
@@ -108,7 +120,10 @@ se_policy_cil {
 
 se_policy_conf {
     name: "${ver}_product_pub_policy.conf",
-    defaults: ["se_policy_conf_flags_defaults"],
+    defaults: [
+        "se_policy_conf_flags_defaults",
+        "se_policy_conf_plat_private_defaults",
+    ],
     srcs: [
         ":se_build_files{.plat_public_${ver}}",
         ":se_build_files{.system_ext_public_${ver}}",
@@ -232,7 +247,7 @@ prebuilt_etc {
 }
 EOF
 
-sed -i 's/^\("plat_sepolicy_genfs_'$ver'.cil",\)/\1"plat_sepolicy_genfs_'$next_ver'.cil",/g' \
+sed -i 's/\("plat_sepolicy_genfs_'$ver'.cil",\)/\1"plat_sepolicy_genfs_'$next_ver'.cil",/g' \
     $top/system/sepolicy/Android.bp
 
 

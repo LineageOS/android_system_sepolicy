@@ -10,3 +10,16 @@
 
 (allow system_server vendor_hidraw_device (dir (open getattr read search ioctl lock watch watch_reads)))
 (allow system_server vendor_hidraw_device (chr_file (getattr open read ioctl lock map watch watch_reads append write)))
+
+(allow hal_wifi_supplicant self (capability (setuid)))
+(allow hal_wifi_supplicant self (cap_userns (setuid)))
+(allow hal_wifi_supplicant self (capability (setgid)))
+(allow hal_wifi_supplicant self (cap_userns (setgid)))
+
+;; New system images do not allow open() to work on ashmem for all domains,
+;; so add it for compatibility with older vendor images.
+(allow domain ashmem_libcutils_device (chr_file (open)))
+
+;; Suppress benign audit violations from mmd's zram writeback/prefetch due to
+;; vendor tmpfs_domain files mapped into app processes.
+(dontaudit mmd fs_type (file (write)))

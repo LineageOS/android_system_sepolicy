@@ -28,6 +28,8 @@ get_prop(vold, vold_config_prop)
 get_prop(vold, storage_config_prop);
 get_prop(vold, incremental_prop);
 get_prop(vold, gsid_prop);
+get_prop(vold, casefolding_status_prop);
+get_prop(vold, mmd_prop);
 
 set_prop(vold, vold_prop)
 set_prop(vold, vold_status_prop)
@@ -57,6 +59,9 @@ allow vold keystore:binder call;
 # vold needs to find keystore2 services
 allow vold keystore_service:service_manager find;
 allow vold keystore_maintenance_service:service_manager find;
+
+allow vold casefolding_remover_service:service_manager find;
+allow vold casefolding_remover:binder call;
 
 # vold needs to be able to call earlyBootEnded() and deleteAllKeys()
 allow vold keystore:keystore2 early_boot_ended;
@@ -152,6 +157,7 @@ allowxperm vold data_file_type:dir ioctl {
 allowxperm vold {
   vold_data_file
   vold_metadata_file
+  unencrypted_data_file
   is_flag_enabled(RELEASE_UNLOCKED_STORAGE_API, `storage_area_key_file')
 }:file ioctl {
   F2FS_IOC_SEC_TRIM_FILE
@@ -309,7 +315,11 @@ full_treble_only(`hal_client_domain(vold, hal_bootctl)')
 
 # Access userdata block device.
 allow vold userdata_block_device:blk_file rw_file_perms;
-allowxperm vold userdata_block_device:blk_file ioctl BLKSECDISCARD;
+allowxperm vold userdata_block_device:blk_file ioctl {
+    BLKCRYPTOGENERATEKEY
+    BLKCRYPTOPREPAREKEY
+    BLKSECDISCARD
+};
 
 # Access zoned block device.
 allow vold zoned_block_device:blk_file rw_file_perms;
@@ -395,6 +405,7 @@ neverallow {
 neverallow {
     domain
     -vold
+    -casefolding_remover
 } {
     media_userdir_file
     system_userdir_file
@@ -435,6 +446,7 @@ neverallow {
 
 neverallow {
     domain
+    -apexd
     -init
     -vold
 } vold_metadata_file:dir *;
@@ -448,6 +460,7 @@ neverallow {
 
 neverallow {
     domain
+    -apexd
     -init
     -vold
     -vold_prepare_subdirs
@@ -455,6 +468,7 @@ neverallow {
 
 neverallow {
     domain
+    -apexd
     -init
     -kernel
     -vold
@@ -465,6 +479,7 @@ neverallow { domain -vold -init } restorecon_prop:property_service set;
 
 neverallow vold {
   domain
+  -casefolding_remover
   -hal_health_storage_server
   -hal_keymaster_server
   -system_suspend_server

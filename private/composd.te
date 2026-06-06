@@ -8,6 +8,18 @@ add_service(composd, compos_service)
 
 # Call back into system server
 binder_call(composd, system_server)
+# Call back into artd
+binder_call(composd, artd)
+
+# Only allow artd and system server to call into composd
+# This is to enforce a policy where only ARTd is allowed to use the native stable API
+# `libcom_android_compos_ffi_c`. Anything other than ARTd trying to start a dex2oat
+# using this library will fail. This is because the API is only considered stable
+# when the caller is in the ART module; for any other caller the API is
+# considered unstable.
+# Adding another domain to this list likely means that the verified dex2oat API is being
+# used in an unstable fashion; think very carefully before adding a new domain to this list.
+neverallow { domain -artd -composd -system_server -servicemanager} composd:binder call;
 
 # Start a VM
 virtualizationservice_use(composd)
@@ -21,6 +33,16 @@ allow composd apex_art_staging_data_file:file { getattr unlink };
 allow composd apex_art_data_file:file { open ioctl read unlink write };
 allowxperm composd apex_art_data_file:file ioctl FS_IOC_ENABLE_VERITY;
 
+# Allow composd to measure fs-verity on target APKs.
+allow composd { apk_data_file apk_tmp_file }:file { read ioctl };
+allowxperm composd { apk_data_file apk_tmp_file }:file ioctl FS_IOC_MEASURE_VERITY;
+
+# Allow composd to use dalvikcache_data_file fds passed by artd.
+# composd receives the fds via Binder, which requires it to have the same
+# permissions as the open modes of the fds, but it doesn't actually read/write
+# them. compos_fd_server is the one that does the actual work.
+allow composd dalvikcache_data_file:file { getattr read write };
+
 # Access our APEX data files
 allow composd apex_module_data_file:dir search;
 allow composd apex_compos_data_file:dir create_dir_perms;
@@ -28,7 +50,7 @@ allow composd apex_compos_data_file:file create_file_perms;
 
 # Run fd_server in its own domain, and send SIGTERM when finished.
 domain_auto_trans(composd, fd_server_exec, compos_fd_server)
-allow composd compos_fd_server:process signal;
+allow composd compos_fd_server:process { signal sigkill };
 
 # Read properties used to configure the CompOS VM
 get_prop(composd, composd_vm_art_prop)

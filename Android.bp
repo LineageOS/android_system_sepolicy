@@ -95,7 +95,6 @@ phony {
     // TODO(b/329208946): migrate selinux_policy_system to Soong
     name: "selinux_policy_system_soong",
     required: [
-        "ashmem_compat_memfd_context.txt",
         "plat_bug_map",
         "plat_file_contexts",
         "plat_hwservice_contexts",
@@ -107,27 +106,26 @@ phony {
         "plat_sepolicy.cil",
         "plat_sepolicy_genfs_202504.cil",
         "plat_sepolicy_genfs_202604.cil",
+        "plat_sepolicy_genfs_202704.cil",
         "plat_service_contexts",
         "secilc",
-        "plat_29.0.cil",
-        "plat_30.0.cil",
         "plat_31.0.cil",
         "plat_32.0.cil",
         "plat_33.0.cil",
         "plat_34.0.cil",
         "plat_202404.cil",
-        "29.0.compat.cil",
-        "30.0.compat.cil",
+        "plat_202504.cil",
         "31.0.compat.cil",
         "32.0.compat.cil",
         "33.0.compat.cil",
         "34.0.compat.cil",
         "202404.compat.cil",
+        "202504.compat.cil",
     ] + select(soong_config_variable("ANDROID", "PLATFORM_SEPOLICY_VERSION"), {
-        "202504": [],
+        "202604": [],
         default: [
-            "plat_202504.cil",
-            "202504.compat.cil",
+            "plat_202604.cil",
+            "202604.compat.cil",
         ],
     }) + select(soong_config_variable("ANDROID", "PRODUCT_PRECOMPILED_SEPOLICY"), {
         true: ["plat_sepolicy_and_mapping.sha256"],
@@ -138,6 +136,11 @@ phony {
     }),
 }
 
+se_policy_conf_defaults {
+    name: "se_policy_conf_plat_private_defaults",
+    compile_data: [":se_build_files{.plat_private}"],
+}
+
 reqd_mask_policy = [":se_build_files{.reqd_mask}"]
 plat_public_policy = [":se_build_files{.plat_public}"]
 plat_private_policy = [":se_build_files{.plat_private}"]
@@ -145,6 +148,11 @@ system_ext_public_policy = [":se_build_files{.system_ext_public}"]
 system_ext_private_policy = [":se_build_files{.system_ext_private}"]
 product_public_policy = [":se_build_files{.product_public}"]
 product_private_policy = [":se_build_files{.product_private}"]
+vendor_policy = [
+    ":se_build_files{.plat_vendor}",
+    ":se_build_files{.vendor}",
+    ":ashmem_build_file",
+]
 
 // reqd_policy_mask - a policy.conf file which contains only the bare minimum
 // policy necessary to use checkpolicy.
@@ -156,7 +164,10 @@ product_private_policy = [":se_build_files{.product_private}"]
 // policy and subsequent removal of CIL policy that should not be exported.
 se_policy_conf {
     name: "reqd_policy_mask.conf",
-    defaults: ["se_policy_conf_flags_defaults"],
+    defaults: [
+        "se_policy_conf_flags_defaults",
+        "se_policy_conf_plat_private_defaults",
+    ],
     srcs: reqd_mask_policy,
     installable: false,
 }
@@ -192,7 +203,10 @@ se_policy_cil {
 //
 se_policy_conf {
     name: "pub_policy.conf",
-    defaults: ["se_policy_conf_flags_defaults"],
+    defaults: [
+        "se_policy_conf_flags_defaults",
+        "se_policy_conf_plat_private_defaults",
+    ],
     srcs: plat_public_policy +
         system_ext_public_policy +
         product_public_policy +
@@ -212,7 +226,10 @@ se_policy_cil {
 
 se_policy_conf {
     name: "system_ext_pub_policy.conf",
-    defaults: ["se_policy_conf_flags_defaults"],
+    defaults: [
+        "se_policy_conf_flags_defaults",
+        "se_policy_conf_plat_private_defaults",
+    ],
     srcs: plat_public_policy +
         system_ext_public_policy +
         reqd_mask_policy,
@@ -231,7 +248,10 @@ se_policy_cil {
 
 se_policy_conf {
     name: "plat_pub_policy.conf",
-    defaults: ["se_policy_conf_flags_defaults"],
+    defaults: [
+        "se_policy_conf_flags_defaults",
+        "se_policy_conf_plat_private_defaults",
+    ],
     srcs: plat_public_policy +
         reqd_mask_policy,
     installable: false,
@@ -349,14 +369,71 @@ se_policy_conf {
     installable: false,
 }
 
+// product_sepolicy.cil.bundled is the standard product policy that filters out
+// platform and system_ext policies. It is used in normal builds where /system
+// and /system_ext are built from the source.
 se_policy_cil {
-    name: "product_sepolicy.cil",
+    name: "product_sepolicy.cil.bundled",
     src: ":product_sepolicy.conf",
     product_specific: true,
+    installable: false,
     filter_out: [
         ":plat_sepolicy.cil",
         ":system_ext_sepolicy.cil",
     ],
+}
+
+// product_sepolicy.cil containing both plat_sepolicy.cil and system_ext_sepolicy.cil
+se_policy_cil {
+    name: "product_sepolicy.cil.unfiltered",
+    src: ":product_sepolicy.conf",
+    product_specific: true,
+    installable: false,
+}
+
+// product_sepolicy.cil.unbundled is the unbundled product policy used on builds
+// with prebuilt system and prebuilt system_ext images.
+// When building with prebuilt system images, the automatically generated
+// `base_typeattr_NNN` attributes in the product policy may conflict with the
+// ones in the prebuilt platform policy because they are generated independently.
+// Renaming these conflicting attributes to `product_typeattr_NNN` in the product
+// policy solves this collision problem, allowing the policies to be combined safely.
+// Here, `java_genrule` is a deliberate choice to make the arch variant of this
+// module identical to `product_sepolicy.cil.bundled` below. This helps simplify
+// select statement below.
+java_genrule {
+    name: "product_sepolicy.cil.unbundled.gen",
+    srcs: [
+        ":plat_sepolicy.cil",
+        ":system_ext_sepolicy.cil",
+        ":product_sepolicy.cil.unfiltered",
+    ],
+    out: ["product_sepolicy.cil"],
+    tools: ["unbundle_product_sepolicy"],
+    cmd: "$(location unbundle_product_sepolicy) " +
+        "--plat $(location :plat_sepolicy.cil) " +
+        "--system_ext $(location :system_ext_sepolicy.cil) " +
+        "--product $(location :product_sepolicy.cil.unfiltered) " +
+        "--output $(out)",
+}
+
+// product_sepolicy.cil.gen selects either unbundled or bundled product policy.
+genrule {
+    name: "product_sepolicy.cil.gen",
+    device_common_srcs: select(soong_config_variable("ANDROID", "TARGET_USES_SYSTEM_PREBUILT_MODULE"), {
+        true: [":product_sepolicy.cil.unbundled.gen"],
+        default: [":product_sepolicy.cil.bundled"],
+    }),
+    out: ["product_sepolicy.cil"],
+    cmd: "cp -f $(in) $(out)",
+}
+
+prebuilt_etc {
+    name: "product_sepolicy.cil",
+    src: ":product_sepolicy.cil.gen",
+    filename: "product_sepolicy.cil",
+    relative_install_path: "selinux",
+    product_specific: true,
 }
 
 // policy mapping files
@@ -410,25 +487,34 @@ se_versioned_policy {
     vendor: true,
 }
 
+filegroup {
+    name: "ashmem_build_file",
+    srcs: select(soong_config_variable("ANDROID", "TARGET_RESTRICTS_ASHMEM_USAGE"), {
+        false: ["vendor/ashmem/ashmem_allow.te"],
+        default: [],
+    }),
+}
+
 // vendor_policy.cil - the vendor sepolicy. This needs attributization and to be combined
 // with the platform-provided policy.  It makes use of the reqd_policy_mask files from private
 // policy and the platform public policy files in order to use checkpolicy.
 se_policy_conf {
     name: "vendor_sepolicy.conf",
-    defaults: ["se_policy_conf_flags_defaults"],
+    defaults: [
+        "se_policy_conf_flags_defaults",
+        "se_policy_conf_plat_private_defaults",
+    ],
     srcs: plat_public_policy +
         system_ext_public_policy +
         product_public_policy +
-        reqd_mask_policy + [
-            ":se_build_files{.plat_vendor}",
-            ":se_build_files{.vendor}",
-        ],
+        reqd_mask_policy +
+        vendor_policy,
     vendor: true,
     installable: false,
 }
 
 se_policy_cil {
-    name: "vendor_sepolicy.cil.raw",
+    name: "vendor_sepolicy.unversioned.cil",
     src: ":vendor_sepolicy.conf",
     filter_out: [":reqd_policy_mask.cil"],
     secilc_check: false, // will be done in se_versioned_policy module
@@ -439,12 +525,12 @@ se_policy_cil {
 se_versioned_policy {
     name: "vendor_sepolicy.cil",
     base: ":pub_policy.cil",
-    target_policy: ":vendor_sepolicy.cil.raw",
+    target_policy: ":vendor_sepolicy.unversioned.cil",
     version: "vendor",
     dependent_cils: [
         ":plat_sepolicy.cil",
         ":system_ext_sepolicy.cil",
-        ":product_sepolicy.cil",
+        ":product_sepolicy.cil.bundled",
         ":plat_pub_versioned.cil",
         ":plat_mapping_file",
     ],
@@ -457,25 +543,26 @@ se_versioned_policy {
 // policy and the platform public policy files in order to use checkpolicy.
 se_policy_conf {
     name: "odm_sepolicy.conf",
-    defaults: ["se_policy_conf_flags_defaults"],
+    defaults: [
+        "se_policy_conf_flags_defaults",
+        "se_policy_conf_plat_private_defaults",
+    ],
     srcs: plat_public_policy +
         system_ext_public_policy +
         product_public_policy +
-        reqd_mask_policy + [
-            ":se_build_files{.plat_vendor}",
-            ":se_build_files{.vendor}",
-            ":se_build_files{.odm}",
-        ],
+        reqd_mask_policy +
+        vendor_policy +
+        [":se_build_files{.odm}"],
     device_specific: true,
     installable: false,
 }
 
 se_policy_cil {
-    name: "odm_sepolicy.cil.raw",
+    name: "odm_sepolicy.unversioned.cil",
     src: ":odm_sepolicy.conf",
     filter_out: [
         ":reqd_policy_mask.cil",
-        ":vendor_sepolicy.cil.raw",
+        ":vendor_sepolicy.unversioned.cil",
     ],
     secilc_check: false, // will be done in se_versioned_policy module
     device_specific: true,
@@ -485,12 +572,12 @@ se_policy_cil {
 se_versioned_policy {
     name: "odm_sepolicy.cil",
     base: ":pub_policy.cil",
-    target_policy: ":odm_sepolicy.cil.raw",
+    target_policy: ":odm_sepolicy.unversioned.cil",
     version: "vendor",
     dependent_cils: [
         ":plat_sepolicy.cil",
         ":system_ext_sepolicy.cil",
-        ":product_sepolicy.cil",
+        ":product_sepolicy.cil.bundled",
         ":plat_pub_versioned.cil",
         ":plat_mapping_file",
         ":vendor_sepolicy.cil",
@@ -548,12 +635,15 @@ prebuilt_etc {
 
 java_genrule {
     name: "product_sepolicy_and_mapping.sha256_gen",
-    srcs: [
+    device_first_srcs: [
         ":product_sepolicy.cil",
+    ],
+    srcs: [
         ":product_mapping_file",
     ],
     out: ["product_sepolicy_and_mapping.sha256"],
-    cmd: "cat $(in) | sha256sum | cut -d' ' -f1 > $(out)",
+    // explicitly list two files manually here, to avoid any probability that the order of `device_first_srcs` and `srcs` may change
+    cmd: "cat $(location :product_sepolicy.cil) $(location :product_mapping_file) | sha256sum | cut -d' ' -f1 > $(out)",
 }
 
 prebuilt_etc {
@@ -568,14 +658,6 @@ sepolicy_vers {
     name: "plat_sepolicy_vers.txt",
     version: "vendor",
     vendor: true,
-}
-
-// We output the ashmem compat memfd context here, so that libcutils can read
-// it when assigning contexts to memfds.
-prebuilt_etc {
-    name: "ashmem_compat_memfd_context.txt",
-    src: "ashmem_compat_memfd_context.txt",
-    relative_install_path: "selinux",
 }
 
 genrule {
@@ -669,7 +751,7 @@ filegroup {
     device_common_srcs: [
         ":plat_sepolicy.cil",
         ":system_ext_sepolicy.cil",
-        ":product_sepolicy.cil",
+        ":product_sepolicy.cil.bundled",
     ],
     device_first_srcs: select(soong_config_variable("ANDROID", "BOARD_GENFS_LABELS_VERSION"), {
         any @ ver: [":plat_sepolicy_genfs_" + ver + ".cil"],
@@ -726,11 +808,9 @@ se_policy_conf {
         system_ext_public_policy +
         system_ext_private_policy +
         product_public_policy +
-        product_private_policy + [
-            ":se_build_files{.plat_vendor}",
-            ":se_build_files{.vendor}",
-            ":se_build_files{.odm}",
-        ],
+        product_private_policy +
+        vendor_policy +
+        [":se_build_files{.odm}"],
     target_recovery: true,
     installable: false,
     recovery: true,
@@ -837,7 +917,10 @@ se_policy_binary {
 
 se_policy_conf {
     name: "base_plat_pub_policy.conf",
-    defaults: ["se_policy_conf_flags_defaults"],
+    defaults: [
+        "se_policy_conf_flags_defaults",
+        "se_policy_conf_plat_private_defaults",
+    ],
     srcs: plat_public_policy +
         reqd_mask_policy,
     build_variant: "user",
@@ -870,7 +953,10 @@ se_versioned_policy {
 
 se_policy_conf {
     name: "base_product_pub_policy.conf",
-    defaults: ["se_policy_conf_flags_defaults"],
+    defaults: [
+        "se_policy_conf_flags_defaults",
+        "se_policy_conf_plat_private_defaults",
+    ],
     srcs: plat_public_policy +
         system_ext_public_policy +
         product_public_policy +
@@ -927,11 +1013,9 @@ se_neverallow_test {
         system_ext_public_policy +
         system_ext_private_policy +
         product_public_policy +
-        product_private_policy + [
-            ":se_build_files{.plat_vendor}",
-            ":se_build_files{.vendor}",
-            ":se_build_files{.odm}",
-        ],
+        product_private_policy +
+        vendor_policy +
+        [":se_build_files{.odm}"],
 }
 
 //////////////////////////////////
@@ -940,11 +1024,14 @@ se_neverallow_test {
 // SEPOLICY_FREEZE_TEST_EXTRA_DIRS and SEPOLICY_FREEZE_TEST_EXTRA_PREBUILT_DIRS.
 //////////////////////////////////
 
-FREEZE_TEST_BOARD_API_LEVEL = "202504"
+FREEZE_TEST_BOARD_API_LEVEL = "202604"
 
 se_policy_conf {
     name: "base_plat_pub_policy_for_freeze_test.conf",
-    defaults: ["se_policy_conf_flags_defaults"],
+    defaults: [
+        "se_policy_conf_flags_defaults",
+        "se_policy_conf_plat_private_defaults",
+    ],
     srcs: plat_public_policy +
         reqd_mask_policy,
     build_variant: "user",
@@ -1044,17 +1131,16 @@ phony {
         "system_ext_sepolicy.cil",
     ] + [
         //"ifdef HAS_SYSTEM_EXT_SEPOLICY" check included in .cil
-        "system_ext_29.0.cil",
-        "system_ext_30.0.cil",
         "system_ext_31.0.cil",
         "system_ext_32.0.cil",
         "system_ext_33.0.cil",
         "system_ext_34.0.cil",
         "system_ext_202404.cil",
+        "system_ext_202504.cil",
     ] + select(soong_config_variable("ANDROID", "PLATFORM_SEPOLICY_VERSION"), {
-        "202504": [],
+        "202604": [],
         default: [
-            "system_ext_202504.cil",
+            "system_ext_202604.cil",
         ],
     }) +
     select(soong_config_variable("ANDROID", "PRODUCT_PRECOMPILED_SEPOLICY"), {
@@ -1073,17 +1159,16 @@ phony {
         "system_ext_service_contexts_test",
         "system_ext_mac_permissions.xml",
         "system_ext_bug_map",
-        "system_ext_29.0.compat.cil",
-        "system_ext_30.0.compat.cil",
         "system_ext_31.0.compat.cil",
         "system_ext_32.0.compat.cil",
         "system_ext_33.0.compat.cil",
         "system_ext_34.0.compat.cil",
         "system_ext_202404.compat.cil",
+        "system_ext_202504.compat.cil",
     ] + select(soong_config_variable("ANDROID", "PLATFORM_SEPOLICY_VERSION"), {
-        "202504": [],
+        "202604": [],
         default: [
-            "system_ext_202504.compat.cil",
+            "system_ext_202604.compat.cil",
         ],
     }) + select(release_flag("RELEASE_AVF_ENABLE_VM_TO_TEE_SERVICES_ALLOWLIST"), {
         true: ["system_ext_tee_service_contexts"],
@@ -1098,13 +1183,12 @@ phony {
         "product_mapping_file",
         "product_sepolicy.cil",
         // "ifdef HAS_PRODUCT_PUBLIC_SEPOLICY" check included in .cil
-        "product_29.0.cil",
-        "product_30.0.cil",
         "product_31.0.cil",
         "product_32.0.cil",
         "product_33.0.cil",
         "product_34.0.cil",
         "product_202404.cil",
+        "product_202504.cil",
         "product_file_contexts",
         // "ifdef HAS_PRODUCT_SEPOLICY_DIR" in Android.mk can be ignored.
         "product_file_contexts_test",
@@ -1121,9 +1205,9 @@ phony {
         true: ["product_sepolicy_and_mapping.sha256"],
         default: [],
     }) + select(soong_config_variable("ANDROID", "PLATFORM_SEPOLICY_VERSION"), {
-        "202504": [],
+        "202604": [],
         default: [
-            "product_202504.cil",
+            "product_202604.cil",
         ],
     }) + select(release_flag("RELEASE_AVF_ENABLE_VM_TO_TEE_SERVICES_ALLOWLIST"), {
         true: ["product_tee_service_contexts"],
@@ -1201,23 +1285,20 @@ phony {
 phony {
     name: "selinux_policy_system",
     required: [
-        "29.0.compat.cil",
-        "30.0.compat.cil",
         "31.0.compat.cil",
         "32.0.compat.cil",
         "33.0.compat.cil",
         "34.0.compat.cil",
         "202404.compat.cil",
-        "ashmem_compat_memfd_context.txt",
+        "202504.compat.cil",
         "build_sepolicy",
         "fuzzer_bindings_test",
-        "plat_29.0.cil",
-        "plat_30.0.cil",
         "plat_31.0.cil",
         "plat_32.0.cil",
         "plat_33.0.cil",
         "plat_34.0.cil",
         "plat_202404.cil",
+        "plat_202504.cil",
         "plat_bug_map",
         "plat_file_contexts",
         "plat_file_contexts_data_test",
@@ -1233,15 +1314,16 @@ phony {
         "plat_sepolicy.cil",
         "plat_sepolicy_genfs_202504.cil",
         "plat_sepolicy_genfs_202604.cil",
+        "plat_sepolicy_genfs_202704.cil",
         "plat_service_contexts",
         "plat_service_contexts_test",
         "searchpolicy",
         "secilc",
     ] + select(soong_config_variable("ANDROID", "PLATFORM_SEPOLICY_VERSION"), {
-        "202504": [],
+        "202604": [],
         default: [
-            "202504.compat.cil",
-            "plat_202504.cil",
+            "202604.compat.cil",
+            "plat_202604.cil",
         ],
     }) + select(soong_config_variable("ANDROID", "PRODUCT_PRECOMPILED_SEPOLICY"), {
         true: ["plat_sepolicy_and_mapping.sha256"],
@@ -1256,23 +1338,22 @@ phony {
             "sepolicy_compat_test",
             "sepolicy_test",
             "sepolicy_dev_type_test",
-            "treble_sepolicy_tests_29.0",
-            "treble_sepolicy_tests_30.0",
             "treble_sepolicy_tests_31.0",
             "treble_sepolicy_tests_32.0",
             "treble_sepolicy_tests_33.0",
             "treble_sepolicy_tests_34.0",
             "treble_sepolicy_tests_202404",
+            "treble_sepolicy_tests_202504",
         ],
     }) + select((
         soong_config_variable("ANDROID", "PLATFORM_SEPOLICY_VERSION"),
         soong_config_variable("ANDROID", "ASAN_ENABLED"),
         product_variable("selinux_ignore_neverallows"),
     ), {
-        ("202504", true, true): [],
+        ("202604", true, true): [],
         (default, true, true): [],
         (default, default, default): [
-            "treble_sepolicy_tests_202504",
+            "treble_sepolicy_tests_202604",
         ],
     }) + select(soong_config_variable("ANDROID", "RELEASE_BOARD_API_LEVEL_FROZEN"), {
         true: ["se_freeze_test"],
@@ -1420,4 +1501,81 @@ java_genrule {
 prebuilt_etc {
     name: "file_contexts.bin",
     src: ":file_contexts_bin_gen",
+}
+
+filegroup {
+    name: "ioctl_defines",
+    srcs: [
+        "public/ioctl_defines",
+    ],
+}
+
+filegroup {
+    name: "security_classes",
+    srcs: [
+        "private/security_classes",
+    ],
+}
+
+filegroup {
+    name: "access_vectors",
+    srcs: [
+        "private/access_vectors",
+    ],
+}
+
+filegroup {
+    name: "ioctl_macros",
+    srcs: [
+        "public/ioctl_macros",
+    ],
+}
+
+filegroup {
+    name: "roles",
+    srcs: [
+        "public/roles",
+    ],
+}
+
+filegroup {
+    name: "initial_sids",
+    srcs: [
+        "private/initial_sids",
+    ],
+}
+
+filegroup {
+    name: "policy_capabilities",
+    srcs: [
+        "private/policy_capabilities",
+    ],
+}
+
+filegroup {
+    name: "roles_decl",
+    srcs: [
+        "private/roles_decl",
+    ],
+}
+
+filegroup {
+    name: "users",
+    srcs: [
+        "private/users",
+    ],
+}
+
+filegroup {
+    name: "initial_sid_contexts",
+    srcs: [
+        "private/initial_sid_contexts",
+    ],
+}
+
+filegroup {
+    name: "fs_use",
+    srcs: [
+        "private/fs_use",
+    ],
 }

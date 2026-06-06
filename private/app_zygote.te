@@ -7,6 +7,7 @@ typeattribute app_zygote coredomain;
 # Allow access to temporary files, which is normally permitted through
 # a domain macro.
 tmpfs_domain(app_zygote);
+typeattribute app_zygote_tmpfs tmpfs_type;
 
 # Set the UID/GID of the process.
 # This will be further limited to a range of isolated UIDs with seccomp.
@@ -22,6 +23,7 @@ allow app_zygote self:process execmem;
 
 # Allow exec mapping from tmpfs (memfds) for binary translation
 allow app_zygote app_zygote_tmpfs:file execute;
+allow app_zygote app_zygote:memfd_file execute;
 
 # Allow app_zygote to stat the files that it opens. It must
 # be able to inspect them so that it can reopen them on fork
@@ -46,6 +48,7 @@ selinux_check_access(app_zygote)
 
 # Read and inspect temporary files managed by zygote.
 allow app_zygote zygote_tmpfs:file { read getattr };
+allow app_zygote zygote:memfd_file { read getattr };
 
 ######
 ###### Policy below is shared with regular zygote-spawned apps
@@ -96,6 +99,9 @@ get_prop(app_zygote, odsign_prop)
 # /data/resource-cache
 allow app_zygote resourcecache_data_file:file r_file_perms;
 allow app_zygote resourcecache_data_file:dir r_dir_perms;
+
+# Allow crashes to generate tombstones.
+crash_dump_fallback(app_zygote)
 
 #####
 ##### Neverallow
@@ -166,6 +172,7 @@ neverallow app_zygote {
   domain
   -app_zygote
   -prng_seeder
+  -tombstoned # for crash_dump_fallback
   userdebug_or_eng(`-su')
 }:unix_stream_socket *;
 

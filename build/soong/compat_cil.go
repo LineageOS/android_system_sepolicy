@@ -83,7 +83,7 @@ func (c *compatCil) GenerateAndroidBuildActions(ctx android.ModuleContext) {
 	srcPaths := c.expandSeSources(ctx)
 	out := android.PathForModuleGen(ctx, c.Name())
 	ctx.Build(pctx, android.BuildParams{
-		Rule:        android.Cat,
+		Rule:        android.CatRule,
 		Inputs:      srcPaths,
 		Output:      out,
 		Description: "Combining compat cil for " + c.Name(),
@@ -143,7 +143,7 @@ func (f *compatTestModule) createCompatTestModule(ctx android.LoadHookContext, v
 	srcs := []string{
 		":plat_sepolicy.cil",
 		":system_ext_sepolicy.cil",
-		":product_sepolicy.cil",
+		":product_sepolicy.cil.bundled",
 		fmt.Sprintf(":plat_%s.cil", ver),
 		fmt.Sprintf(":%s.compat.cil", ver),
 		fmt.Sprintf(":system_ext_%s.cil", ver),
@@ -189,7 +189,7 @@ func (f *compatTestModule) GenerateAndroidBuildActions(ctx android.ModuleContext
 		ctx.ModuleErrorf("There can only be 1 se_compat_test module named sepolicy_compat_test in system/sepolicy/compat")
 	}
 	var inputs android.Paths
-	ctx.VisitDirectDepsWithTag(compatTestDepTag, func(child android.Module) {
+	ctx.VisitDirectDepsProxyWithTag(compatTestDepTag, func(child android.ModuleProxy) {
 		outputs := android.OutputFilesForModule(ctx, child, "")
 		if len(outputs) != 1 {
 			panic(fmt.Errorf("Module %q should produce exactly one output, but did %q", ctx.OtherModuleName(child), outputs.Strings()))

@@ -5,7 +5,9 @@ typeattribute mediatranscoding coredomain;
 
 init_daemon_domain(mediatranscoding)
 tmpfs_domain(mediatranscoding)
+typeattribute mediatranscoding_tmpfs tmpfs_type;
 allow mediatranscoding appdomain_tmpfs:file { getattr map read write };
+allow mediatranscoding appdomain:memfd_file { getattr map read write };
 
 binder_use(mediatranscoding)
 binder_call(mediatranscoding, binderservicedomain)
@@ -35,6 +37,8 @@ allow mediatranscoding media_rw_data_file:file { getattr read write };
 allow mediatranscoding apk_data_file:file { getattr read };
 allow mediatranscoding app_data_file:file { getattr read write };
 allow mediatranscoding shell_data_file:file { getattr read write };
+allow mediatranscoding mediaextractor:memfd_file { getattr map read write };
+
 
 # allow mediatranscoding service write permission to statsd socket
 unix_socket_send(mediatranscoding, statsdw, statsd)
@@ -42,8 +46,7 @@ unix_socket_send(mediatranscoding, statsdw, statsd)
 # Allow mediatranscoding to access the DMA-BUF system heap
 allow mediatranscoding dmabuf_system_heap_device:chr_file r_file_perms;
 
-allow mediatranscoding gpu_device:chr_file rw_file_perms;
-allow mediatranscoding gpu_device:dir r_dir_perms;
+gpu_sphal_use(mediatranscoding)
 
 # Allow mediatranscoding service to access media-related system properties
 get_prop(mediatranscoding, media_config_prop)

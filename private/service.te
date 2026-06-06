@@ -1,21 +1,35 @@
 type activity_structured_service,    system_api_service, system_server_service, service_manager_type;
+type allowlist_service,              app_api_service, system_server_service, service_manager_type;
 type ambient_context_service,        app_api_service, system_server_service, service_manager_type;
+type aoad_service,                   service_manager_type;
+type app_interaction_service,        app_api_service, system_server_service, service_manager_type;
 type authentication_policy_service,  app_api_service, system_api_service, system_server_service, service_manager_type;
 
-type attention_service,              system_server_service, service_manager_type;
+type casefolding_remover_service,    service_manager_type;
+type contextual_mode_service,        app_api_service, system_server_service, service_manager_type;
+type attention_service,              app_api_service, system_server_service, service_manager_type;
 type bg_install_control_service,     system_api_service, system_server_service, service_manager_type;
+type binder_stats_consumer_service,  system_server_service, service_manager_type;
 type compos_service,                 service_manager_type;
 type communal_service,               app_api_service, system_server_service, service_manager_type;
+type content_restriction_service,    app_api_service, ephemeral_app_api_service, system_server_service, service_manager_type;
+type d2d_connectivity_service,       system_api_service, system_server_service, service_manager_type;
 type dynamic_system_service,         system_api_service, system_server_service, service_manager_type;
 type feature_flags_service,          app_api_service, system_server_service, service_manager_type;
+type file_service,                   app_api_service, ephemeral_app_api_service, system_server_service, service_manager_type;
 type fwk_devicestate_service, system_server_service, service_manager_type;
 type gsi_service,                    service_manager_type;
 type incidentcompanion_service,      app_api_service, system_api_service, system_server_service, service_manager_type;
 type logcat_service,                 system_server_service, service_manager_type;
 type logd_service,                   service_manager_type;
+type mediacodeclist_generator_service,  service_manager_type;
 type mediatuner_service,             app_api_service, service_manager_type;
 type mmd_service,                    service_manager_type;
 type on_device_intelligence_service, app_api_service, system_server_service, service_manager_type, isolated_compute_allowed_service;
+type content_safety_service,         app_api_service, system_server_service, service_manager_type, isolated_compute_allowed_service;
+type pcc_sandbox_native_service,     app_api_service, system_server_service, service_manager_type;
+type pcc_sandbox_service,            app_api_service, system_server_service, service_manager_type;
+type personal_context_service,       app_api_service, ephemeral_app_api_service, system_server_service, service_manager_type;
 type profcollectd_service,           service_manager_type;
 type protolog_configuration_service, app_api_service, system_api_service, system_server_service, service_manager_type, ephemeral_app_api_service;
 type resolver_service,               system_server_service, service_manager_type;
@@ -30,12 +44,25 @@ type statsmanager_service,           system_api_service, system_server_service, 
 is_flag_enabled(RELEASE_SUPERVISION_SERVICE, `
     type supervision_service, app_api_service, ephemeral_app_api_service, system_server_service, service_manager_type;
 ')
+type task_continuity_service,       app_api_service, system_server_service, service_manager_type;
 type tracingproxy_service,          system_server_service, service_manager_type;
 type tradeinmode_service,           system_server_service, service_manager_type;
 type transparency_service,          system_server_service, service_manager_type;
-
+type trust_token_service,           system_api_service, system_server_service, service_manager_type;
 type accessor_trusty_keymint_comm_service, service_manager_type;
 type trusty_keymint_comm_service, service_manager_type;
+type accessor_trusty_gatekeeper_service, service_manager_type;
+type accessor_trusty_hwcrypto_sharedsecret_service, service_manager_type;
+type accessor_trusty_widevine_comm_service, service_manager_type;
+type trusty_widevine_comm_service, service_manager_type;
+type accessor_trusty_keymint_provisioning_service, service_manager_type;
+type accessor_trusty_keymint_provisioning_thal_service, service_manager_type;
+type trusty_keymint_provisioning_thal_service, service_manager_type;
+
+type accessor_trusty_keymint_device_service, service_manager_type;
+type accessor_trusty_keymint_remotelyprovisionedcomponent_service, service_manager_type;
+type accessor_trusty_keymint_secureclock_service, service_manager_type;
+
 is_flag_enabled(RELEASE_AVF_ENABLE_DEVICE_ASSIGNMENT, `
     type vfio_handler_service,          service_manager_type;
 ')
@@ -51,16 +78,31 @@ is_flag_enabled(RELEASE_AVF_ENABLE_MICROFUCHSIA, `
 ')
 
 type uce_service,                      service_manager_type;
+type ui_latency_stats_service,         system_api_service, system_server_service, service_manager_type;
 type wearable_sensing_service,         app_api_service, system_server_service, service_manager_type;
 type wifi_mainline_supplicant_service, service_manager_type;
 type dynamic_instrumentation_service,  app_api_service, system_server_service, service_manager_type;
+type uprobestats_service,              service_manager_type;
+type uprobestats_bridge_service,       app_api_service, system_server_service, service_manager_type;
 type advanced_protection_service,      app_api_service, system_server_service, service_manager_type;
+type multisensory_manager_service,             app_api_service, ephemeral_app_api_service, system_server_service, service_manager_type;
 
 is_flag_enabled(RELEASE_RANGING_STACK, `
     type ranging_service, app_api_service, system_server_service, service_manager_type;
 ')
 
-type theme_service,                     system_server_service, service_manager_type;
+is_flag_enabled(RELEASE_AISEAL_FRAMEWORK, `
+    type aiseal_host_service, service_manager_type;
+    type aiseal_internal_service, service_manager_type;
+')
+
+type multiuser_compliance_logger_service, system_server_service, service_manager_type;
+type clock_manager_service,             system_api_service, system_server_service, service_manager_type;
+type theme_service,                     app_api_service, system_server_service, service_manager_type;
+
+type usb_auth_service,        service_manager_type;
+type hid_service,        app_api_service, service_manager_type;
+type hid_permission_service, system_server_service, service_manager_type;
 
 ###
 ### Neverallow rules

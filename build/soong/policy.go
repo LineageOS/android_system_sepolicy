@@ -72,6 +72,10 @@ type policyConfProperties struct {
 	// Policy files to be compiled to cil file.
 	Srcs []string `android:"path"`
 
+	// Policy files that are added as implicit dependencies when compiled to the cil file but are not
+	// actually passed as arguments.
+	Compile_data []string `android:"path"`
+
 	// Target build variant (user / userdebug / eng). Default follows the current lunch target
 	Build_variant *string
 
@@ -171,7 +175,7 @@ func (c *policyConf) cts() bool {
 }
 
 func (c *policyConf) isTargetRecovery() bool {
-	return proptools.Bool(c.properties.Target_recovery)
+	return proptools.Bool(c.properties.Target_recovery) || c.InOtaRecoveryRamdisk()
 }
 
 func (c *policyConf) withAsan(ctx android.ModuleContext) string {
@@ -226,6 +230,13 @@ func (c *policyConf) enforceDebugfsRestrictions(ctx android.ModuleContext) strin
 	return strconv.FormatBool(ctx.DeviceConfig().BuildDebugfsRestrictionsEnabled())
 }
 
+func (c *policyConf) restrictAshmemUsage(ctx android.ModuleContext) string {
+	if c.cts() {
+		return "cts"
+	}
+	return strconv.FormatBool(ctx.DeviceConfig().RestrictsAshmemUsage())
+}
+
 func (c *policyConf) mlsCats() int {
 	return proptools.IntDefault(c.properties.Mls_cats, MlsCats)
 }
@@ -252,8 +263,21 @@ func (c *policyConf) transformPolicyToConf(ctx android.ModuleContext) android.Ou
 		return findPolicyConfOrder(srcs[x].Base()) < findPolicyConfOrder(srcs[y].Base())
 	})
 
+	// Policy files may not all end with a new line. This will be an issue
+	// when concatenating them in the next step. Create a "newline" file
+	// and insert it between each source file.
+	newlineFile := android.PathForModuleOut(ctx, "newline")
+	rule.Command().BuiltTool("echo").FlagWithOutput("> ", newlineFile)
+	rule.Temporary(newlineFile)
+	var srcsWithNewline android.Paths
+	for _, src := range srcs {
+		srcsWithNewline = append(srcsWithNewline, src, newlineFile)
+	}
+
+	compileData := android.PathsForModuleSrc(ctx, c.properties.Compile_data)
+
 	flags := c.getBuildFlags(ctx)
-	rule.Command().Tool(ctx.Config().PrebuiltBuildTool(ctx, "m4")).
+	rule.Command().PrebuiltBuildTool(ctx, "m4").
 		Flag("--fatal-warnings").
 		FlagForEachArg("-D ", ctx.DeviceConfig().SepolicyM4Defs()).
 		FlagWithArg("-D mls_num_sens=", strconv.Itoa(MlsSens)).
@@ -271,10 +295,12 @@ func (c *policyConf) transformPolicyToConf(ctx android.ModuleContext) android.Ou
 		FlagWithArg("-D target_requires_insecure_execmem_for_swiftshader=", strconv.FormatBool(ctx.DeviceConfig().RequiresInsecureExecmemForSwiftshader())).
 		FlagWithArg("-D target_enforce_debugfs_restriction=", c.enforceDebugfsRestrictions(ctx)).
 		FlagWithArg("-D target_recovery=", strconv.FormatBool(c.isTargetRecovery())).
+		FlagWithArg("-D target_restricts_ashmem_usage=", c.restrictAshmemUsage(ctx)).
 		Flag(boardApiLevelToM4Macro(ctx, c.properties.Board_api_level)).
 		Flags(flagsToM4Macros(flags)).
 		Flag("-s").
-		Inputs(srcs).
+		Inputs(srcsWithNewline).
+		Implicits(compileData).
 		Text("> ").Output(conf)
 
 	if proptools.Bool(c.properties.Only_neverallow_rules) {
@@ -283,12 +309,14 @@ func (c *policyConf) transformPolicyToConf(ctx android.ModuleContext) android.Ou
 			Text(conf.String())  // output (in-place filtering)
 	}
 
+	rule.DeleteTemporaryFiles()
 	rule.Build("conf", "Transform policy to conf: "+ctx.ModuleName())
 	return conf
 }
 
 func (c *policyConf) DepsMutator(ctx android.BottomUpMutatorContext) {
 	c.flagDeps(ctx)
+	ctx.AddHostToolDependencies("sepolicy_filter_neverallow")
 }
 
 func (c *policyConf) GenerateAndroidBuildActions(ctx android.ModuleContext) {
@@ -308,9 +336,14 @@ func (c *policyConf) GenerateAndroidBuildActions(ctx android.ModuleContext) {
 }
 
 func (c *policyConf) AndroidMkEntries() []android.AndroidMkEntries {
+	nameSuffix := ""
+	if c.InOtaRecoveryRamdisk() {
+		nameSuffix = ".ota_recovery"
+	}
 	return []android.AndroidMkEntries{android.AndroidMkEntries{
 		OutputFile: android.OptionalPathForPath(c.installSource),
 		Class:      "ETC",
+		SubName:    nameSuffix,
 		ExtraEntries: []android.AndroidMkExtraEntriesFunc{
 			func(ctx android.AndroidMkExtraEntriesContext, entries *android.AndroidMkEntries) {
 				entries.SetBool("LOCAL_UNINSTALLABLE_MODULE", !c.installable())
@@ -401,7 +434,7 @@ func (c *policyCil) compileConfToCil(ctx android.ModuleContext, conf android.Pat
 	}
 
 	if len(c.properties.Additional_cil_files) > 0 {
-		rule.Command().Text("cat").
+		rule.Command().BuiltTool("cat").
 			Inputs(android.PathsForModuleSrc(ctx, c.properties.Additional_cil_files)).
 			Text(">> ").Output(cil)
 	}
@@ -415,7 +448,8 @@ func (c *policyCil) compileConfToCil(ctx android.ModuleContext, conf android.Pat
 			Inputs(android.PathsForModuleSrc(ctx, c.properties.Filter_out)). // Also add cil files which are filtered out
 			Text(cil.String()).
 			FlagWithArg("-o ", os.DevNull).
-			FlagWithArg("-f ", os.DevNull)
+			FlagWithArg("-f ", os.DevNull).
+			Flag("-v")
 
 		if proptools.BoolDefault(c.properties.Ignore_neverallow, ctx.Config().SelinuxIgnoreNeverallows()) {
 			secilcCmd.Flag("-N")
@@ -424,6 +458,10 @@ func (c *policyCil) compileConfToCil(ctx android.ModuleContext, conf android.Pat
 
 	rule.Build("cil", "Building cil for "+ctx.ModuleName())
 	return cil
+}
+
+func (c *policyCil) DepsMutator(ctx android.BottomUpMutatorContext) {
+	ctx.AddHostToolDependencies("checkpolicy", "build_sepolicy", "secilc")
 }
 
 func (c *policyCil) GenerateAndroidBuildActions(ctx android.ModuleContext) {
@@ -455,9 +493,14 @@ func (c *policyCil) GenerateAndroidBuildActions(ctx android.ModuleContext) {
 }
 
 func (c *policyCil) AndroidMkEntries() []android.AndroidMkEntries {
+	nameSuffix := ""
+	if c.InOtaRecoveryRamdisk() {
+		nameSuffix = ".ota_recovery"
+	}
 	return []android.AndroidMkEntries{android.AndroidMkEntries{
 		OutputFile: android.OptionalPathForPath(c.installSource),
 		Class:      "ETC",
+		SubName:    nameSuffix,
 		ExtraEntries: []android.AndroidMkExtraEntriesFunc{
 			func(ctx android.AndroidMkExtraEntriesContext, entries *android.AndroidMkEntries) {
 				entries.SetBool("LOCAL_UNINSTALLABLE_MODULE", !c.Installable())
@@ -505,7 +548,7 @@ func policyBinaryFactory() android.Module {
 }
 
 func (c *policyBinary) InstallInRoot() bool {
-	return c.InstallInRecovery()
+	return c.InstallInRecovery() || c.InOtaRecoveryRamdisk()
 }
 
 func (c *policyBinary) Installable() bool {
@@ -514,6 +557,10 @@ func (c *policyBinary) Installable() bool {
 
 func (c *policyBinary) stem() string {
 	return proptools.StringDefault(c.properties.Stem, c.Name())
+}
+
+func (c *policyBinary) DepsMutator(ctx android.BottomUpMutatorContext) {
+	ctx.AddHostToolDependencies("secilc", "sepolicy-analyze")
 }
 
 func (c *policyBinary) GenerateAndroidBuildActions(ctx android.ModuleContext) {
@@ -527,6 +574,7 @@ func (c *policyBinary) GenerateAndroidBuildActions(ctx android.ModuleContext) {
 		Flag("-m").                 // Multiple decls
 		FlagWithArg("-M ", "true"). // Enable MLS
 		Flag("-G").                 // expand and remove auto generated attributes
+		Flag("-O").                 // optimize
 		FlagWithArg("-c ", strconv.Itoa(PolicyVers)).
 		Inputs(android.PathsForModuleSrc(ctx, c.properties.Srcs)).
 		FlagWithOutput("-o ", bin).
@@ -546,7 +594,7 @@ func (c *policyBinary) GenerateAndroidBuildActions(ctx android.ModuleContext) {
 		// Filter-out domains listed in permissive_domains_on_user_builds
 		allowedDomains := c.properties.Permissive_domains_on_user_builds
 		if len(allowedDomains) != 0 {
-			cmd.Text("| { grep -Fxv")
+			cmd.Text("| {").BuiltTool("grep").Text("-Fxv")
 			for _, d := range allowedDomains {
 				cmd.FlagWithArg("-e ", proptools.ShellEscape(d))
 			}
@@ -559,18 +607,18 @@ func (c *policyBinary) GenerateAndroidBuildActions(ctx android.ModuleContext) {
 			`ERROR: permissive domains not allowed in user builds\n` +
 			`List of invalid domains:`
 
-		rule.Command().Text("if test").
+		rule.Command().Text("if").BuiltTool("test").
 			FlagWithInput("-s ", permissiveDomains).
-			Text("; then echo").
+			Text("; then").BuiltTool("echo").
 			Flag("-e").
 			Text(`"` + msg + `"`).
-			Text("&& cat ").
+			Text("&&").BuiltTool("cat").
 			Input(permissiveDomains).
 			Text("; exit 1; fi")
 	}
 
 	out := pathForModuleOut(ctx, c.stem())
-	rule.Command().Text("cp").
+	rule.Command().BuiltTool("cp").
 		Flag("-f").
 		Input(bin).
 		Output(out)
@@ -582,7 +630,7 @@ func (c *policyBinary) GenerateAndroidBuildActions(ctx android.ModuleContext) {
 		c.SkipInstall()
 	}
 
-	if c.InstallInRecovery() {
+	if c.InstallInRoot() {
 		// install in root
 		c.installPath = android.PathForModuleInstall(ctx)
 	} else {
@@ -599,9 +647,14 @@ func (c *policyBinary) GenerateAndroidBuildActions(ctx android.ModuleContext) {
 }
 
 func (c *policyBinary) AndroidMkEntries() []android.AndroidMkEntries {
+	nameSuffix := ""
+	if c.InOtaRecoveryRamdisk() {
+		nameSuffix = ".ota_recovery"
+	}
 	return []android.AndroidMkEntries{android.AndroidMkEntries{
 		OutputFile: android.OptionalPathForPath(c.installSource),
 		Class:      "ETC",
+		SubName:    nameSuffix,
 		ExtraEntries: []android.AndroidMkExtraEntriesFunc{
 			func(ctx android.AndroidMkExtraEntriesContext, entries *android.AndroidMkEntries) {
 				entries.SetBool("LOCAL_UNINSTALLABLE_MODULE", !c.Installable())

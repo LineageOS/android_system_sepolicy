@@ -37,9 +37,7 @@ allow bluetooth efs_file:dir search;
 # allow Bluetooth to access uhid device for HID profile
 allow bluetooth uhid_device:chr_file rw_file_perms;
 
-allow bluetooth gpu_device:chr_file rw_file_perms;
-allow bluetooth gpu_device:dir r_dir_perms;
-
+gpu_sphal_use(bluetooth)
 # proc access.
 allow bluetooth proc_bluetooth_writable:file rw_file_perms;
 
@@ -64,6 +62,7 @@ set_prop(bluetooth, pan_result_prop)
 allow bluetooth audioserver_service:service_manager find;
 allow bluetooth bluetooth_service:service_manager find;
 allow bluetooth drmserver_service:service_manager find;
+allow bluetooth mediametrics_service:service_manager find;
 allow bluetooth mediaserver_service:service_manager find;
 allow bluetooth radio_service:service_manager find;
 allow bluetooth app_api_service:service_manager find;
@@ -81,6 +80,7 @@ allow bluetooth shell_data_file:file read;
 allow bluetooth self:global_capability_class_set sys_nice;
 
 hal_client_domain(bluetooth, hal_bluetooth)
+hal_client_domain(bluetooth, hal_bluetooth_lpp)
 hal_client_domain(bluetooth, hal_telephony)
 
 # Bluetooth A2DP offload requires binding with audio HAL

@@ -42,6 +42,10 @@ allow statsd uprobestats_configs_data_file:file create_file_perms;
 # Allow statsd to trigger uprobestats via property.
 set_prop(statsd, uprobestats_start_with_config_prop);
 
+# Allow statsd to trigger uprobestats via binder call.
+allow statsd uprobestats_service:service_manager find;
+binder_call(statsd, uprobestats)
+
 # Allow statsd to use io_uring
 io_uring_use(statsd)
 
@@ -98,13 +102,18 @@ allow {
 } statsd_atoms_list_file:file r_file_perms;
 
 set_prop(statsd, statsd_atoms_list_version_prop)
-get_prop(coredomain, statsd_atoms_list_version_prop)
+get_prop(domain, statsd_atoms_list_version_prop)
 
 # Allow statsd to make binder calls to any binder service.
 binder_call(statsd, appdomain)
 binder_call(statsd, incidentd)
 binder_call(statsd, system_server)
 binder_call(statsd, traced_probes)
+
+# Allow statsd to interact with the suspend control service
+allow statsd system_suspend_control_service:service_manager find;
+binder_call(statsd, system_suspend)
+binder_call(system_suspend, statsd)
 
 # Allow statsd to interact with gpuservice
 allow statsd gpu_service:service_manager find;
@@ -157,6 +166,10 @@ allow statsd adbd:unix_stream_socket { getattr read write };
 allow statsd shell:fifo_file { getattr read write };
 
 unix_socket_send(statsd, statsdw, statsd)
+
+# Allow statsd to trigger perfetto
+allow statsd traced:unix_stream_socket connectto;
+allow statsd traced_producer_socket:sock_file write;
 
 ###
 ### neverallow rules

@@ -18,6 +18,8 @@ bluetooth_domain(untrusted_app_29)
 # allow sending RTM_GETNEIGH{TBL} messages.
 allow untrusted_app_29 self:netlink_route_socket nlmsg_getneigh;
 auditallow untrusted_app_29 self:netlink_route_socket nlmsg_getneigh;
+allowxperm untrusted_app_29 self:netlink_route_socket nlmsg { RTM_GETNEIGH RTM_GETNEIGHTBL };
+auditallowxperm untrusted_app_29 self:netlink_route_socket nlmsg { RTM_GETNEIGH RTM_GETNEIGHTBL };
 
 # Connect to mdnsd via mdnsd socket.
 unix_socket_connect(untrusted_app_29, mdnsd, mdnsd)
@@ -34,3 +36,7 @@ userdebug_or_eng(`
   auditallow untrusted_app_29 apk_data_file:dir { watch watch_reads };
   auditallow untrusted_app_29 apk_data_file:file { watch watch_reads };
 ')
+
+allow untrusted_app_29 domain:memfd_file ioctl;
+allowxperm untrusted_app_29 domain:memfd_file ioctl ashmem_ioctls;
+allow untrusted_app_29 ashmem_libcutils_device:chr_file open;

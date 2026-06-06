@@ -4,6 +4,7 @@ type heapprofd_tmpfs, file_type;
 
 init_daemon_domain(heapprofd)
 tmpfs_domain(heapprofd)
+typeattribute heapprofd_tmpfs tmpfs_type;
 
 # Allow apps in other MLS contexts (for multi-user) to access
 # shared memory buffers created by heapprofd.
@@ -66,6 +67,7 @@ never_profile_heap(`{
   vendor_init
   vold
   webview_zygote
+  native_webview_zygote
   zygote
 }')
 
