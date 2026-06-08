@@ -59,3 +59,6 @@ allow mmd_setup self:capability sys_admin;
 allow mmd_setup self:capability chown;
 allow mmd_setup sysfs_zram:file { getattr setattr};
 allow mmd_setup { ram_device swap_block_device }:blk_file { getattr setattr };
+
+# Allow mmd_setup to access pre-created dm-default-key writeback device
+allow mmd_setup dm_device:blk_file rw_file_perms;

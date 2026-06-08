@@ -564,6 +564,7 @@ func (c *policyBinary) GenerateAndroidBuildActions(ctx android.ModuleContext) {
 		Flag("-m").                 // Multiple decls
 		FlagWithArg("-M ", "true"). // Enable MLS
 		Flag("-G").                 // expand and remove auto generated attributes
+		Flag("-O").                 // optimize
 		FlagWithArg("-c ", strconv.Itoa(PolicyVers)).
 		Inputs(android.PathsForModuleSrc(ctx, c.properties.Srcs)).
 		FlagWithOutput("-o ", bin).
