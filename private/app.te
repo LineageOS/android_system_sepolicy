@@ -545,8 +545,10 @@ allow appdomain dropbox_data_file:file { getattr read };
 
 # Read tmpfs/memfd types from these processes.
 allow appdomain audioserver_tmpfs:file { getattr map read write };
+allow appdomain hidservice_tmpfs:file { getattr map read write };
 allow appdomain system_server_tmpfs:file { getattr map read write };
 allow appdomain audioserver:memfd_file { getattr map read write };
+allow appdomain hidservice:memfd_file { getattr map read write };
 allow appdomain system_server:memfd_file { getattr map read write };
 allow appdomain zygote_tmpfs:file { map read };
 allow appdomain zygote:memfd_file { map read };
