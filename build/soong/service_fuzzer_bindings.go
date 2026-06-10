@@ -371,6 +371,7 @@ var (
 		"isms":                                   EXCEPTION_NO_FUZZER,
 		"isub":                                   EXCEPTION_NO_FUZZER,
 		"jobscheduler":                           EXCEPTION_NO_FUZZER,
+		"keychain_manager":                       EXCEPTION_NO_FUZZER,
 		"launcherapps":                           EXCEPTION_NO_FUZZER,
 		"legacy_permission":                      EXCEPTION_NO_FUZZER,
 		"lights":                                 EXCEPTION_NO_FUZZER,
