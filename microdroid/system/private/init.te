@@ -332,6 +332,7 @@ allow init {
 # allow init to create loop devices with /dev/loop-control
 allow init loop_control_device:chr_file rw_file_perms;
 allow init loop_device:blk_file rw_file_perms;
+allow init ram_device:blk_file rw_file_perms;
 allowxperm init loop_device:blk_file ioctl {
   LOOP_SET_FD
   LOOP_CLR_FD

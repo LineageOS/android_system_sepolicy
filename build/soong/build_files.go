@@ -95,7 +95,7 @@ func (b *buildFiles) GenerateAndroidBuildActions(ctx android.ModuleContext) {
 	// No system-partition sepolicy module depends on vendor_policy; all consumers
 	// (vendor_sepolicy.cil, odm_sepolicy.cil, precompiled_sepolicy,
 	// recovery_sepolicy, sepolicy_neverallows) target vendor, odm, or recovery.
-	if ctx.DeviceConfig().BuildingVendorImage() {
+	if ctx.DeviceConfig().BuildingVendorImage() || ctx.DeviceConfig().VendorPath() == "system/vendor" {
 		b.srcs[".plat_vendor"] = b.findSrcsInDirs(ctx, filepath.Join("system", "sepolicy", "vendor"))
 		b.srcs[".vendor"] = b.findSrcsInDirs(ctx, ctx.DeviceConfig().VendorSepolicyDirs()...)
 	} else {
