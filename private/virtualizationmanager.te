@@ -48,6 +48,9 @@ domain_auto_trans(virtualizationmanager_domain,  crosvm_vu_snd_exec, crosvm_vu_s
 allow virtualizationmanager_domain crosvm_domain:process sigkill;
 allow virtualizationmanager_domain crosvm_vu_fs:process sigkill;
 
+# Allow virtualizationmanager to connect to crosvm_vu_fs allowlist socket
+allow virtualizationmanager_domain crosvm_vu_fs:unix_stream_socket connectto;
+
 # Let virtualizationmanager_domain create files inside virtualizationservice's temporary directories.
 allow virtualizationmanager_domain virtualizationservice_data_file:dir rw_dir_perms;
 allow virtualizationmanager_domain virtualizationservice_data_file:{ file sock_file } create_file_perms;
