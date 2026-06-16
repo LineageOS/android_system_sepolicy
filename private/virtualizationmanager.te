@@ -63,7 +63,12 @@ allow virtualizationmanager_domain {
   apex_compos_data_file
   apex_virt_data_file
   privapp_data_file
+  vmlauncher_app_data_file
 }:file { getattr read write };
+
+# Allow interacting with Wayland socket passed by TerminalApp (privapp) without open permission
+allow virtualizationmanager_domain vmlauncher_app_data_file:sock_file { getattr ioctl };
+allowxperm virtualizationmanager_domain vmlauncher_app_data_file:sock_file ioctl unpriv_unix_sock_ioctls;
 
 # TODO(b/407079334): standardize
 # allow to read appsearch VM state

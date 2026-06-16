@@ -9,7 +9,7 @@
 ###
 
 # Access already open app data files received over Binder or local socket IPC.
-allow isolated_app_all { app_data_file privapp_data_file sdk_sandbox_data_file}:file { append read write getattr lock map };
+allow isolated_app_all { app_data_file privapp_data_file sdk_sandbox_data_file vmlauncher_app_data_file }:file { append read write getattr lock map };
 
 allow isolated_app_all activity_service:service_manager find;
 allow isolated_app_all activity_structured_service:service_manager find;
