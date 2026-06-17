@@ -18,6 +18,8 @@ import (
 	"path"
 	"path/filepath"
 
+	"github.com/google/blueprint/pathtools"
+
 	"android/soong/android"
 )
 
@@ -58,7 +60,7 @@ func (b *buildFiles) findSrcsInDirs(ctx android.ModuleContext, dirs ...string) a
 	for _, file := range b.properties.Srcs {
 		for _, dir := range dirs {
 			path := filepath.Join(dir, file)
-			files, err := ctx.GlobWithDeps(path, nil)
+			files, err := ctx.Glob(pathtools.GlobArgs{Pattern: path})
 			if err != nil {
 				ctx.ModuleErrorf("glob: %s", err.Error())
 			}
@@ -108,7 +110,7 @@ func (b *buildFiles) GenerateAndroidBuildActions(ctx android.ModuleContext) {
 		b.srcs[".odm"] = android.Paths{}
 	}
 
-	prebuilt_directories, err := ctx.GlobWithDeps("system/sepolicy/prebuilts/api/*", nil)
+	prebuilt_directories, err := ctx.Glob(pathtools.GlobArgs{Pattern: "system/sepolicy/prebuilts/api/*"})
 	if err != nil {
 		ctx.ModuleErrorf("error while globbing: %w", err)
 		return
