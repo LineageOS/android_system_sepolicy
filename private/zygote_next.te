@@ -23,8 +23,8 @@ allow zygote_next native_webview_zygote:process dyntransition;
 # Control cgroups.
 allow zygote_next cgroup:dir create_dir_perms;
 allow zygote_next cgroup:{ file lnk_file } { r_file_perms setattr };
-allow zygote_next cgroup_v2:dir create_dir_perms;
-allow zygote_next cgroup_v2:{ file lnk_file } { r_file_perms setattr };
+allow zygote_next { cgroup_v2 cgroup_app }:dir create_dir_perms;
+allow zygote_next { cgroup_v2 cgroup_app }:{ file lnk_file } { r_file_perms setattr };
 allow zygote_next self:global_capability_class_set sys_admin;
 
 # Allow zygote_next to stat the files that it opens. The Native Zygote must be

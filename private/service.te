@@ -2,6 +2,7 @@ type activity_structured_service,    system_api_service, system_server_service, 
 type allowlist_service,              app_api_service, system_server_service, service_manager_type;
 type ambient_context_service,        app_api_service, system_server_service, service_manager_type;
 type aoad_service,                   service_manager_type;
+type app_interaction_service,        app_api_service, system_server_service, service_manager_type;
 type authentication_policy_service,  app_api_service, system_api_service, system_server_service, service_manager_type;
 
 type casefolding_remover_service,    service_manager_type;
@@ -19,6 +20,7 @@ type file_service,                   app_api_service, ephemeral_app_api_service,
 type fwk_devicestate_service, system_server_service, service_manager_type;
 type gsi_service,                    service_manager_type;
 type incidentcompanion_service,      app_api_service, system_api_service, system_server_service, service_manager_type;
+type keychain_manager_service,       app_api_service, system_server_service, service_manager_type;
 type logcat_service,                 system_server_service, service_manager_type;
 type logd_service,                   service_manager_type;
 type mediacodeclist_generator_service,  service_manager_type;
@@ -101,6 +103,7 @@ type theme_service,                     app_api_service, system_server_service, 
 
 type usb_auth_service,        service_manager_type;
 type hid_service,        app_api_service, service_manager_type;
+type hid_permission_service, system_server_service, service_manager_type;
 
 ###
 ### Neverallow rules

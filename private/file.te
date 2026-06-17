@@ -22,6 +22,7 @@ type fs_bpf_memevents, fs_type, bpffs_type;
 type fs_bpf_cputimeinstate, fs_type, bpffs_type;
 type fs_bpf_kernelwakelockduration, fs_type, bpffs_type;
 type fs_bpf_dmabuf, fs_type, bpffs_type;
+type fs_bpf_wakeupsources, fs_type, bpffs_type;
 
 # /data/system/mediadrm
 type mediadrm_system_data_file, file_type, data_file_type, core_data_file_type;
@@ -236,6 +237,7 @@ type microdroid_managed_socket_file, file_type, coredomain_socket,  mlstrustedob
 allow fs_type self:filesystem associate;
 allow cgroup tmpfs:filesystem associate;
 allow cgroup_v2 tmpfs:filesystem associate;
+allow cgroup_app cgroup_v2:filesystem associate;
 allow cgroup_rc_file tmpfs:filesystem associate;
 allow sysfs_type sysfs:filesystem associate;
 allow debugfs_type { debugfs debugfs_tracing debugfs_tracing_debug }:filesystem associate;
@@ -271,9 +273,6 @@ type tradeinmode_metadata_file, file_type;
 # /metadata/prefetch files
 type prefetch_metadata_file, file_type;
 
-# /metadata/libprocessgroup files
-type libprocessgroup_metadata_file, file_type;
-
 type exp_partition_data_file, file_type, data_file_type, core_data_file_type;
 
 # statsd service stores list of atoms in use
@@ -304,3 +303,14 @@ type vendor_vm_profiles_file, vendor_file_type, file_type;
 
 # Directory for audioserver debug sockets
 type audioserver_socket, file_type, coredomain_socket;
+
+# type for /mnt/persist_system
+type mnt_persist_system_file, file_type;
+
+# type for /mnt/persist_system/uds_certs
+type persist_uds_certs_file, file_type;
+
+# HID service data files
+type hidservice_data_file, file_type, data_file_type, core_data_file_type;
+
+until_board_api(202704, `type cgroup_app, fs_type;')

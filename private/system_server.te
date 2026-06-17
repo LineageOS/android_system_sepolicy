@@ -686,6 +686,10 @@ allow system_server backup_data_file:file create_file_perms;
 allow system_server appsearch_data_file:dir create_dir_perms;
 allow system_server appsearch_data_file:file create_file_perms;
 
+# Cleanup /data/system_ce/ID/hid during user teardown.
+allow system_server hidservice_data_file:dir { getattr open read search write remove_name rmdir };
+allow system_server hidservice_data_file:file { getattr unlink };
+
 # Manage /data/misc_ce/ID/auditlogs.
 allow system_server pcc_auditlogs_data_file:dir rw_dir_perms;
 allow system_server pcc_auditlogs_data_file:file create_file_perms;
@@ -792,8 +796,8 @@ allow system_server { staging_data_file }:{ dir file } { relabelfrom relabelto }
 
 # Relabel wallpaper.
 allow system_server system_data_file:file relabelfrom;
-allow system_server wallpaper_file:file relabelto;
-allow system_server wallpaper_file:file { rw_file_perms rename unlink };
+allow system_server wallpaper_file:dir { create_dir_perms relabelto };
+allow system_server wallpaper_file:file { create_file_perms relabelto };
 
 # Backup of wallpaper imagery uses temporary hard links to avoid data churn
 allow system_server { system_data_file wallpaper_file }:file link;
@@ -1204,8 +1208,8 @@ allowxperm system_server frp_block_device:blk_file ioctl { BLKSECDISCARD BLKDISC
 # Create new process groups and clean up old cgroups
 allow system_server cgroup:dir create_dir_perms;
 allow system_server cgroup:file setattr;
-allow system_server cgroup_v2:dir create_dir_perms;
-allow system_server cgroup_v2:file { r_file_perms setattr };
+allow system_server { cgroup_v2 cgroup_app }:dir create_dir_perms;
+allow system_server { cgroup_v2 cgroup_app }:file { r_file_perms setattr };
 
 # /oem access
 r_dir_file(system_server, oemfs)

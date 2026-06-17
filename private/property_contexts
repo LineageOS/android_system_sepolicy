@@ -57,6 +57,7 @@ persist.adb.test_tradeinmode u:object_r:adbd_tradeinmode_prop:s0
 persist.adb.wifi.       u:object_r:adbd_prop:s0
 persist.adb.tls_server.enable  u:object_r:system_adbd_prop:s0
 persist.adb.local_connect_timeout_ms u:object_r:adb_timeout_prop:s0
+persist.adb.watchdog.timeout_secs    u:object_r:adbd_watchdog_timeout_prop:s0 exact int
 
 persist.audio.          u:object_r:audio_prop:s0
 persist.bluetooth.      u:object_r:bluetooth_prop:s0
@@ -1571,6 +1572,7 @@ ro.surface_flinger.game_default_frame_rate_override       u:object_r:surfaceflin
 ro.surface_flinger.resync_on_tx_timeout                   u:object_r:surfaceflinger_prop:s0 exact int
 ro.surface_flinger.resync_on_choreographer_timeout        u:object_r:surfaceflinger_prop:s0 exact int
 ro.surface_flinger.force_hole_punch                       u:object_r:surfaceflinger_prop:s0 exact bool
+ro.surface_flinger.protected_context_recovery             u:object_r:surfaceflinger_prop:s0 exact bool
 
 ro.sf.disable_triple_buffer u:object_r:surfaceflinger_prop:s0 exact bool
 ro.sf.lcd_density           u:object_r:surfaceflinger_prop:s0 exact int
@@ -1966,3 +1968,8 @@ service.aiseal. u:object_r:aiseal_prop:s0
 
 # Wear dynamic thermal profile property
 thermal.dynamic_config_profile    u:object_r:thermal_profile_prop:s0 exact enum default setup kids_setup kids
+
+# Binary Transparency properties
+android.transparency.enabled u:object_r:binary_transparency_prop:s0 exact bool
+android.transparency.roots_url u:object_r:binary_transparency_prop:s0 exact string
+android.transparency.prevalence_url u:object_r:binary_transparency_prop:s0 exact string

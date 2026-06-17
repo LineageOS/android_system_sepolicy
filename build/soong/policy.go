@@ -175,7 +175,7 @@ func (c *policyConf) cts() bool {
 }
 
 func (c *policyConf) isTargetRecovery() bool {
-	return proptools.Bool(c.properties.Target_recovery)
+	return proptools.Bool(c.properties.Target_recovery) || c.InOtaRecoveryRamdisk()
 }
 
 func (c *policyConf) withAsan(ctx android.ModuleContext) string {
@@ -336,9 +336,14 @@ func (c *policyConf) GenerateAndroidBuildActions(ctx android.ModuleContext) {
 }
 
 func (c *policyConf) AndroidMkEntries() []android.AndroidMkEntries {
+	nameSuffix := ""
+	if c.InOtaRecoveryRamdisk() {
+		nameSuffix = ".ota_recovery"
+	}
 	return []android.AndroidMkEntries{android.AndroidMkEntries{
 		OutputFile: android.OptionalPathForPath(c.installSource),
 		Class:      "ETC",
+		SubName:    nameSuffix,
 		ExtraEntries: []android.AndroidMkExtraEntriesFunc{
 			func(ctx android.AndroidMkExtraEntriesContext, entries *android.AndroidMkEntries) {
 				entries.SetBool("LOCAL_UNINSTALLABLE_MODULE", !c.installable())
@@ -488,9 +493,14 @@ func (c *policyCil) GenerateAndroidBuildActions(ctx android.ModuleContext) {
 }
 
 func (c *policyCil) AndroidMkEntries() []android.AndroidMkEntries {
+	nameSuffix := ""
+	if c.InOtaRecoveryRamdisk() {
+		nameSuffix = ".ota_recovery"
+	}
 	return []android.AndroidMkEntries{android.AndroidMkEntries{
 		OutputFile: android.OptionalPathForPath(c.installSource),
 		Class:      "ETC",
+		SubName:    nameSuffix,
 		ExtraEntries: []android.AndroidMkExtraEntriesFunc{
 			func(ctx android.AndroidMkExtraEntriesContext, entries *android.AndroidMkEntries) {
 				entries.SetBool("LOCAL_UNINSTALLABLE_MODULE", !c.Installable())
@@ -538,7 +548,7 @@ func policyBinaryFactory() android.Module {
 }
 
 func (c *policyBinary) InstallInRoot() bool {
-	return c.InstallInRecovery()
+	return c.InstallInRecovery() || c.InOtaRecoveryRamdisk()
 }
 
 func (c *policyBinary) Installable() bool {
@@ -564,6 +574,7 @@ func (c *policyBinary) GenerateAndroidBuildActions(ctx android.ModuleContext) {
 		Flag("-m").                 // Multiple decls
 		FlagWithArg("-M ", "true"). // Enable MLS
 		Flag("-G").                 // expand and remove auto generated attributes
+		Flag("-O").                 // optimize
 		FlagWithArg("-c ", strconv.Itoa(PolicyVers)).
 		Inputs(android.PathsForModuleSrc(ctx, c.properties.Srcs)).
 		FlagWithOutput("-o ", bin).
@@ -619,7 +630,7 @@ func (c *policyBinary) GenerateAndroidBuildActions(ctx android.ModuleContext) {
 		c.SkipInstall()
 	}
 
-	if c.InstallInRecovery() {
+	if c.InstallInRoot() {
 		// install in root
 		c.installPath = android.PathForModuleInstall(ctx)
 	} else {
@@ -636,9 +647,14 @@ func (c *policyBinary) GenerateAndroidBuildActions(ctx android.ModuleContext) {
 }
 
 func (c *policyBinary) AndroidMkEntries() []android.AndroidMkEntries {
+	nameSuffix := ""
+	if c.InOtaRecoveryRamdisk() {
+		nameSuffix = ".ota_recovery"
+	}
 	return []android.AndroidMkEntries{android.AndroidMkEntries{
 		OutputFile: android.OptionalPathForPath(c.installSource),
 		Class:      "ETC",
+		SubName:    nameSuffix,
 		ExtraEntries: []android.AndroidMkExtraEntriesFunc{
 			func(ctx android.AndroidMkExtraEntriesContext, entries *android.AndroidMkEntries) {
 				entries.SetBool("LOCAL_UNINSTALLABLE_MODULE", !c.Installable())

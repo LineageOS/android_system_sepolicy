@@ -377,7 +377,6 @@
 /system/bin/virtual_camera          u:object_r:virtual_camera_exec:s0
 /system/bin/hw/android\.frameworks\.bufferhub@1\.0-service    u:object_r:fwk_bufferhub_exec:s0
 /system/bin/hw/android\.system\.suspend-service               u:object_r:system_suspend_exec:s0
-/system/bin/memcgv2_activation_depth\.sh u:object_r:memcgv2_activation_depth_exec:s0
 /system/bin/omapi                       u:object_r:omapi_exec:s0
 /system/etc/aconfig(/.*)?               u:object_r:system_aconfig_storage_file:s0
 /system/etc/cgroups\.json               u:object_r:cgroup_desc_file:s0
@@ -859,10 +858,11 @@
 /cores(/.*)?                    u:object_r:coredump_file:s0
 
 # Wallpaper files
-/data/system/users/[0-9]+/wallpaper_lock_orig	u:object_r:wallpaper_file:s0
-/data/system/users/[0-9]+/wallpaper_lock	u:object_r:wallpaper_file:s0
-/data/system/users/[0-9]+/wallpaper_orig	u:object_r:wallpaper_file:s0
-/data/system/users/[0-9]+/wallpaper		u:object_r:wallpaper_file:s0
+/data/system/users/[0-9]+/wallpaper_lock_orig    u:object_r:wallpaper_file:s0
+/data/system/users/[0-9]+/wallpaper_lock         u:object_r:wallpaper_file:s0
+/data/system/users/[0-9]+/wallpaper_orig         u:object_r:wallpaper_file:s0
+/data/system/users/[0-9]+/wallpaper              u:object_r:wallpaper_file:s0
+/data/system/wallpapers(/.*)?                    u:object_r:wallpaper_file:s0
 
 # Ringtone files
 /data/system_de/[0-9]+/ringtones(/.*)?          u:object_r:ringtone_file:s0
@@ -897,6 +897,9 @@
 
 # AiSeal files
 /data/system_ce/[0-9]+/AiSeal(/.*)?          u:object_r:aiseal_data_file:s0
+
+# HID service data files
+/data/system_ce/[0-9]+/hid(/.*)?             u:object_r:hidservice_data_file:s0
 
 # Private Compute audit logs
 /data/misc_ce/[0-9]+/auditlogs(/.*)?    u:object_r:pcc_auditlogs_data_file:s0
@@ -951,7 +954,6 @@
 /metadata/aconfig/flags(/.*)?    u:object_r:aconfig_storage_flags_metadata_file:s0
 /metadata/tradeinmode(/.*)?    u:object_r:tradeinmode_metadata_file:s0
 /metadata/prefetch(/.*)?    u:object_r:prefetch_metadata_file:s0
-/metadata/libprocessgroup(/.*)?    u:object_r:libprocessgroup_metadata_file:s0
 
 ############################
 # mount point for ota metadata
@@ -982,6 +984,11 @@
 #############################
 # mount point for read-write product partitions
 /mnt/product(/.*)?          u:object_r:mnt_product_file:s0
+
+#############################
+# mount point for read-write persist_system partitions
+/mnt/persist_system(/.*)?       u:object_r:mnt_persist_system_file:s0
+/mnt/persist_system/uds_certs   u:object_r:persist_uds_certs_file:s0
 
 #############################
 # /postinstall file contexts
