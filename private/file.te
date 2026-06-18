@@ -314,3 +314,6 @@ type persist_uds_certs_file, file_type;
 type hidservice_data_file, file_type, data_file_type, core_data_file_type;
 
 until_board_api(202704, `type cgroup_app, fs_type;')
+
+# App data file type for VmTerminalApp (vmlauncher_app)
+type vmlauncher_app_data_file, file_type, data_file_type, core_data_file_type, app_data_file_type;
