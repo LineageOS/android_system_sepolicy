@@ -673,6 +673,7 @@ persist.bluetooth.factoryreset                              u:object_r:bluetooth
 persist.bluetooth.leaudio.allow_list                        u:object_r:bluetooth_lea_prop:s0 exact string
 persist.bluetooth.leaudio.bypass_allow_list                 u:object_r:bluetooth_lea_prop:s0 exact bool
 persist.bluetooth.leaudio_dynamic_switcher.mode             u:object_r:bluetooth_lea_prop:s0 exact string
+persist.bluetooth.avrcpversion                              u:object_r:bluetooth_config_prop:s0 exact string
 
 bluetooth.a2dp.source.sbc_priority.config            u:object_r:bluetooth_config_prop:s0 exact int
 bluetooth.a2dp.source.aac_priority.config            u:object_r:bluetooth_config_prop:s0 exact int
@@ -766,16 +767,26 @@ bluetooth.core.le.connection_scan_interval_slow      u:object_r:bluetooth_config
 bluetooth.core.le.connection_scan_window_slow        u:object_r:bluetooth_config_prop:s0 exact uint
 bluetooth.core.le.inquiry_scan_interval              u:object_r:bluetooth_config_prop:s0 exact uint
 bluetooth.core.le.inquiry_scan_window                u:object_r:bluetooth_config_prop:s0 exact uint
+bluetooth.bta_fts_ops_idle_to_sniff_delay_ms.config  u:object_r:bluetooth_config_prop:s0 exact uint
+bluetooth.bta_ftc_idle_to_sniff_delay_ms.config      u:object_r:bluetooth_config_prop:s0 exact uint
+bluetooth.hfp.version.config                         u:object_r:bluetooth_config_prop:s0 exact uint
+bluetooth.gd.start_timeout                           u:object_r:bluetooth_config_prop:s0 exact uint
+bluetooth.hci.timeout_milliseconds                   u:object_r:bluetooth_config_prop:s0 exact uint
+bluetooth.hci.restart_timeout_milliseconds           u:object_r:bluetooth_config_prop:s0 exact uint
+bluetooth.device_id.product_id                       u:object_r:bluetooth_config_prop:s0 exact uint
 
 bluetooth.core.le.vendor_capabilities.enabled        u:object_r:bluetooth_config_prop:s0 exact bool
 bluetooth.hfp.software_datapath.enabled              u:object_r:bluetooth_config_prop:s0 exact bool
 bluetooth.hfp.codec_aptx_voice.enabled               u:object_r:bluetooth_config_prop:s0 exact bool
 bluetooth.hfp.swb.aptx.power_management.enabled      u:object_r:bluetooth_config_prop:s0 exact bool
+bluetooth.hfp.swb.supported                          u:object_r:bluetooth_config_prop:s0 exact bool
 bluetooth.sco.disable_enhanced_connection            u:object_r:bluetooth_config_prop:s0 exact bool
 bluetooth.sco.managed_by_audio                       u:object_r:bluetooth_config_prop:s0 exact bool
 bluetooth.core.le.dsa_transport_preference           u:object_r:bluetooth_config_prop:s0 exact string
 
 settings.bluetooth.top_level_bluetooth.enabled       u:object_r:settings_config_prop:s0 exact bool
+
+persist.display_le_audio_toggle                      u:object_r:bluetooth_config_prop:s0 exact bool
 
 persist.nfc.debug_enabled                      u:object_r:nfc_prop:s0 exact bool
 persist.nfc.vendor_debug_enabled               u:object_r:nfc_prop:s0 exact bool
