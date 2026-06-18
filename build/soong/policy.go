@@ -319,13 +319,21 @@ func (c *policyConf) DepsMutator(ctx android.BottomUpMutatorContext) {
 	ctx.AddHostToolDependencies("sepolicy_filter_neverallow")
 }
 
+func (c *policyConf) InstallInRoot() bool {
+	return proptools.Bool(c.properties.Target_recovery) || c.InOtaRecoveryRamdisk() || c.InstallInOtaRecoveryRamdisk()
+}
+
 func (c *policyConf) GenerateAndroidBuildActions(ctx android.ModuleContext) {
 	if !c.installable() {
 		c.SkipInstall()
 	}
 
 	c.installSource = c.transformPolicyToConf(ctx)
-	c.installPath = android.PathForModuleInstall(ctx, "etc")
+	if c.InstallInRoot() {
+		c.installPath = android.PathForModuleInstall(ctx)
+	} else {
+		c.installPath = android.PathForModuleInstall(ctx, "etc")
+	}
 	ctx.InstallFile(c.installPath, c.stem(), c.installSource)
 
 	ctx.SetOutputFiles(android.Paths{c.installSource}, "")
@@ -464,6 +472,10 @@ func (c *policyCil) DepsMutator(ctx android.BottomUpMutatorContext) {
 	ctx.AddHostToolDependencies("checkpolicy", "build_sepolicy", "secilc")
 }
 
+func (c *policyCil) InstallInRoot() bool {
+	return c.InstallInRecovery() || c.InOtaRecoveryRamdisk() || c.InstallInOtaRecoveryRamdisk()
+}
+
 func (c *policyCil) GenerateAndroidBuildActions(ctx android.ModuleContext) {
 	if proptools.String(c.properties.Src) == "" {
 		ctx.PropertyErrorf("src", "must be specified")
@@ -476,8 +488,8 @@ func (c *policyCil) GenerateAndroidBuildActions(ctx android.ModuleContext) {
 		c.SkipInstall()
 	}
 
-	if c.InstallInDebugRamdisk() {
-		// for userdebug_plat_sepolicy.cil
+	if c.InstallInDebugRamdisk() || c.InstallInRoot() {
+		// for userdebug_plat_sepolicy.cil and recovery/ota_recovery ramdisk
 		c.installPath = android.PathForModuleInstall(ctx)
 	} else {
 		c.installPath = android.PathForModuleInstall(ctx, "etc", "selinux")
@@ -548,7 +560,7 @@ func policyBinaryFactory() android.Module {
 }
 
 func (c *policyBinary) InstallInRoot() bool {
-	return c.InstallInRecovery() || c.InOtaRecoveryRamdisk()
+	return c.InstallInRecovery() || c.InOtaRecoveryRamdisk() || c.InstallInOtaRecoveryRamdisk()
 }
 
 func (c *policyBinary) Installable() bool {

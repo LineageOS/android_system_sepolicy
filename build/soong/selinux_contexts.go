@@ -101,7 +101,7 @@ func init() {
 }
 
 func (m *selinuxContextsModule) InstallInRoot() bool {
-	return m.InRecovery() || m.InOtaRecoveryRamdisk()
+	return m.InRecovery() || m.InOtaRecoveryRamdisk() || m.InstallInOtaRecoveryRamdisk()
 }
 
 func (m *selinuxContextsModule) InstallInRecovery() bool {
@@ -114,9 +114,9 @@ func (m *selinuxContextsModule) onlyInRecovery() bool {
 	return m.ModuleBase.InstallInRecovery()
 }
 
-func (m *selinuxContextsModule) InstallInOtaRecoveryRamdisk() bool {
-	// ModuleBase.InRecovery() checks the image variant
-	return m.InOtaRecoveryRamdisk()
+func (m *selinuxContextsModule) onlyInOtaRecovery() bool {
+	// ModuleBase.InstallInOtaRecoveryRamdisk() checks commonProperties.Ota_recovery_ramdisk property
+	return m.ModuleBase.InstallInOtaRecoveryRamdisk()
 }
 
 func (m *selinuxContextsModule) DepsMutator(ctx android.BottomUpMutatorContext) {
@@ -126,7 +126,8 @@ func (m *selinuxContextsModule) DepsMutator(ctx android.BottomUpMutatorContext) 
 		m.deps(ctx)
 	}
 
-	if m.InRecovery() && !m.onlyInRecovery() {
+	reusesCore := (m.InRecovery() && !m.onlyInRecovery()) || (m.InOtaRecoveryRamdisk() && !m.onlyInOtaRecovery())
+	if reusesCore {
 		ctx.AddFarVariationDependencies([]blueprint.Variation{
 			{Mutator: "image", Variation: android.CoreVariation},
 		}, reuseContextsDepTag, ctx.ModuleName())
@@ -146,14 +147,16 @@ func (m *selinuxContextsModule) stem() string {
 }
 
 func (m *selinuxContextsModule) GenerateAndroidBuildActions(ctx android.ModuleContext) {
-	if m.InRecovery() || m.InOtaRecoveryRamdisk() {
-		// Installing context files at the root of the recovery partition
+
+	if m.InstallInRoot() {
+		// Installing context files at the root of the recovery or ota_recovery partition
 		m.installPath = android.PathForModuleInstall(ctx)
 	} else {
 		m.installPath = android.PathForModuleInstall(ctx, "etc", "selinux")
 	}
 
-	if m.InRecovery() && !m.onlyInRecovery() {
+	reusesCore := (m.InRecovery() && !m.onlyInRecovery()) || (m.InOtaRecoveryRamdisk() && !m.onlyInOtaRecovery())
+	if reusesCore {
 		dep := ctx.GetDirectDepProxyWithTag(m.Name(), reuseContextsDepTag)
 		m.outputPath = android.OutputFileForModule(ctx, dep, "")
 		ctx.InstallFile(m.installPath, m.stem(), m.outputPath)
@@ -241,9 +244,6 @@ func (m *selinuxContextsModule) AndroidMk() android.AndroidMkData {
 }
 
 func (m *selinuxContextsModule) ImageMutatorBegin(ctx android.ImageInterfaceContext) {
-	if m.ModuleBase.InstallInOtaRecoveryRamdisk() && !ctx.Config().DeviceConfig().BuildingOtaRecoveryImage() {
-		m.Disable()
-	}
 	if proptools.Bool(m.properties.Recovery_available) && m.ModuleBase.InstallInRecovery() {
 		ctx.PropertyErrorf("recovery_available",
 			"doesn't make sense at the same time as `recovery: true`")
@@ -278,10 +278,6 @@ func (m *selinuxContextsModule) VendorRamdiskVariantNeeded(ctx android.ImageInte
 
 func (m *selinuxContextsModule) OtaRecoveryRamdiskVariantNeeded(ctx android.ImageInterfaceContext) bool {
 	return m.ModuleBase.InstallInOtaRecoveryRamdisk()
-}
-
-func (m *selinuxContextsModule) ShouldPiggybackOnRecovery(variant string) bool {
-	return variant == android.OtaRecoveryRamdiskVariation
 }
 
 func (m *selinuxContextsModule) DebugRamdiskVariantNeeded(ctx android.ImageInterfaceContext) bool {
@@ -785,10 +781,6 @@ func (m *contextsTestModule) VendorRamdiskVariantNeeded(ctx android.ImageInterfa
 }
 
 func (m *contextsTestModule) OtaRecoveryRamdiskVariantNeeded(ctx android.ImageInterfaceContext) bool {
-	return false
-}
-
-func (m *contextsTestModule) ShouldPiggybackOnRecovery(variant string) bool {
 	return false
 }
 

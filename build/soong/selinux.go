@@ -35,7 +35,8 @@ var (
 // target change. Contents of system modules (core sepolicy) should be identical across devices, so
 // they falls back to android.PathForModuleOut.
 func pathForModuleOut(ctx android.ModuleContext, paths ...string) android.OutputPath {
-	if ctx.Platform() && !ctx.InstallInRecovery() {
+	if ctx.Platform() && !ctx.InstallInRecovery() &&
+		!ctx.InstallInOtaRecoveryRamdisk() {
 		return android.PathForModuleOut(ctx, paths...).OutputPath
 	}
 
