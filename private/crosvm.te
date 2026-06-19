@@ -111,6 +111,9 @@ allow crosvm_domain adbd:fd use;
 allow crosvm_domain adbd:unix_stream_socket { read write };
 allow crosvm_domain devpts:chr_file { read write getattr ioctl };
 
+# Allow crosvm to use FDs from UsbDeviceConnection created by UsbManagerService in system_server.
+allow crosvm_domain system_server:fd use;
+
 is_flag_enabled(RELEASE_AVF_SUPPORT_CUSTOM_VM_WITH_PARAVIRTUALIZED_DEVICES, `
   # Allow crosvm to draw screen in the surface
   allow crosvm_domain device:dir { read open };
