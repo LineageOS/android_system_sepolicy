@@ -51,6 +51,12 @@ is_flag_enabled(RELEASE_AISEAL_FRAMEWORK, `
     allow aisealhostservice vendor_microdroid_file:dir r_dir_perms;
     allow aisealhostservice vendor_microdroid_file:file r_file_perms;
 
+    # Allow to access DMA buffers created with AHardwareBuffer API for memory
+    # donation to the VM.
+    allow aisealhostservice hal_graphics_allocator:fd use;
+    allow aisealhostservice_virtualizationmanager hal_graphics_allocator:fd use;
+    hal_client_domain(aisealhostservice, hal_graphics_allocator)
+
     neverallow {
         domain
         -system_server
