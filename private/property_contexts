@@ -1155,6 +1155,7 @@ ro.actionable_compatible_property.enabled u:object_r:build_prop:s0 exact bool
 
 # Property for enabling 16k pages developer option.
 ro.product.build.16k_page.enabled u:object_r:enable_16k_pages_prop:s0 exact bool
+ro.config.16k.require_oem_unlock u:object_r:enable_16k_pages_prop:s0 exact bool
 
 # Property that indicates which page size the device boots by default.
 ro.product.page_size u:object_r:page_size_prop:s0 exact int
@@ -1573,6 +1574,7 @@ ro.surface_flinger.resync_on_tx_timeout                   u:object_r:surfaceflin
 ro.surface_flinger.resync_on_choreographer_timeout        u:object_r:surfaceflinger_prop:s0 exact int
 ro.surface_flinger.force_hole_punch                       u:object_r:surfaceflinger_prop:s0 exact bool
 ro.surface_flinger.protected_context_recovery             u:object_r:surfaceflinger_prop:s0 exact bool
+ro.surface_flinger.allow_external_formats_in_precompilation u:object_r:surfaceflinger_prop:s0 exact bool
 
 ro.sf.disable_triple_buffer u:object_r:surfaceflinger_prop:s0 exact bool
 ro.sf.lcd_density           u:object_r:surfaceflinger_prop:s0 exact int
