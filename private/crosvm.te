@@ -146,6 +146,7 @@ is_flag_enabled(RELEASE_AVF_SUPPORT_CUSTOM_VM_WITH_PARAVIRTUALIZED_DEVICES, `
 
   # For Wayland socket connection (FD passing method)
   allow crosvm_domain vmlauncher_app_data_file:sock_file { getattr read write ioctl };
+  allow crosvm_domain vmlauncher_app_data_file:file { read write map };
   allow crosvm_domain vmlauncher_app:unix_stream_socket connectto;
   allow crosvm_domain appdomain_tmpfs:file { getattr read write map };
 ')
