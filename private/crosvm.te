@@ -141,7 +141,7 @@ is_flag_enabled(RELEASE_AVF_SUPPORT_CUSTOM_VM_WITH_PARAVIRTUALIZED_DEVICES, `
   allow crosvm_domain virtualizationservice_data_file:sock_file { create write unlink };
 
   # for gfxstream with udmabuf
-  allow crosvm_domain udmabuf_device:chr_file { open read write ioctl };
+  allow crosvm_domain udmabuf_device:chr_file { open read ioctl };
 
   # ASurfaceTransaction_setBuffer for gfxstream
   binder_call(crosvm_domain, surfaceflinger)
