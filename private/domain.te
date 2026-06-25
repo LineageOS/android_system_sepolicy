@@ -1603,6 +1603,9 @@ neverallow * same_process_hwservice:hwservice_manager add;
 neverallow domain {
   proc_type
   sysfs_type
+  # some partners mistakenly mark files in tracefs with both tracefs_type
+  # and sysfs_type attributes. Exempt tracefs_type from this test.
+  -tracefs_type
 }:dir { add_name create link remove_name rename reparent rmdir write };
 
 # cgroupfs directories can be created, but not files within them.
