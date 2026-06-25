@@ -17,6 +17,8 @@ package selinux
 import (
 	"sort"
 
+	"github.com/google/blueprint/pathtools"
+
 	"android/soong/android"
 )
 
@@ -96,7 +98,10 @@ func (f *freezeTestModule) GenerateAndroidBuildActions(ctx android.ModuleContext
 		}
 
 		for _, dir := range append(extraDirs, extraPrebuiltDirs...) {
-			glob, err := ctx.GlobWithDeps(dir+"/**/*", []string{"bug_map"} /* exclude */)
+			glob, err := ctx.Glob(pathtools.GlobArgs{
+				Pattern:  dir + "/**/*",
+				Excludes: []string{"bug_map"},
+			})
 			if err != nil {
 				ctx.ModuleErrorf("failed to glob sepolicy dir %q: %s", dir, err.Error())
 				return

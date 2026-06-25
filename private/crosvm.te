@@ -45,6 +45,7 @@ allow crosvm_domain {
   apk_data_file
   app_data_file
   privapp_data_file
+  vmlauncher_app_data_file
   apex_compos_data_file
   apex_virt_data_file
   shell_data_file
@@ -98,6 +99,7 @@ allow crosvm_domain {
   aiseal_data_file
   app_data_file
   privapp_data_file
+  vmlauncher_app_data_file
   apex_compos_data_file
   apex_virt_data_file
   vendor_vm_data_file
@@ -141,6 +143,12 @@ is_flag_enabled(RELEASE_AVF_SUPPORT_CUSTOM_VM_WITH_PARAVIRTUALIZED_DEVICES, `
   # ASurfaceTransaction_setBuffer for gfxstream
   binder_call(crosvm_domain, surfaceflinger)
   allow crosvm_domain surfaceflinger_service:service_manager find;
+
+  # For Wayland socket connection (FD passing method)
+  allow crosvm_domain vmlauncher_app_data_file:sock_file { getattr read write ioctl };
+  allow crosvm_domain vmlauncher_app_data_file:file { read write map };
+  allow crosvm_domain vmlauncher_app:unix_stream_socket connectto;
+  allow crosvm_domain appdomain_tmpfs:file { getattr read write map };
 ')
 
 # crosvm tries to use netlink sockets as part its APCI implementation, but we don't need it for AVF (b/228077254)
@@ -189,6 +197,8 @@ allow crosvm_domain kmsg_debug_device:chr_file w_file_perms;
 # Allow crosvm to read /data/nativetest for VTS
 r_dir_file(crosvm_domain, nativetest_data_file)
 
+allowxperm crosvm_domain vmlauncher_app_data_file:sock_file ioctl unpriv_unix_sock_ioctls;
+
 # Don't allow crosvm to open files that it doesn't own.
 # This is important because a malicious application could try to start a VM with a composite disk
 # image referring by name to files which it doesn't have permission to open, trying to get crosvm to
@@ -201,6 +211,7 @@ neverallow crosvm_domain {
   apk_data_file
   app_data_file
   privapp_data_file
+  vmlauncher_app_data_file
   is_flag_enabled(RELEASE_UNLOCKED_STORAGE_API, `storage_area_content_file')
   vm_data_file
   userdebug_or_eng(`-shell_data_file')
@@ -231,6 +242,7 @@ neverallow crosvm_domain {
   app_data_file_type
   -app_data_file
   -privapp_data_file
+  -vmlauncher_app_data_file
   -shell_data_file
 }:file read;
 
