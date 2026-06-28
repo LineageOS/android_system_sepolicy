@@ -56,6 +56,7 @@ neverallow { domain -bpfloader } { bpffs_type -fs_bpf_dmabuf }:file { open };
 neverallow { domain -bpfloader -dumpstate -system_server } bpffs_type:file { open };
 neverallow { domain -bpfloader -gpuservice -lmkd -mediaprovider_app -netd -netutils_wrapper                -system_server                             } fs_bpf:file                { getattr read };
 neverallow { domain -bpfloader                                                                             -system_server -traced_probes              } fs_bpf_cputimeinstate:file { getattr read write };
+neverallow { domain -bpfloader -system_server } fs_bpf_wattson:file no_rw_file_perms;
 neverallow { domain -bpfloader -system_suspend } { fs_bpf_kernelwakelockduration fs_bpf_wakeupsources }:file { getattr read write };
 
 neverallow { domain -bpfloader                                                                                                                        } fs_bpf_loader:file         { getattr read };

@@ -191,6 +191,7 @@ genfscon sysfs /kernel/notes u:object_r:sysfs_kernel_notes:s0
 genfscon sysfs /kernel/uevent_helper u:object_r:sysfs_usermodehelper:s0
 genfscon sysfs /kernel/wakeup_reasons u:object_r:sysfs_wakeup_reasons:s0
 genfscon sysfs /kernel/dmabuf/buffers u:object_r:sysfs_dmabuf_stats:s0
+genfscon sysfs /kernel/sched_proxy_exec/enable u:object_r:sysfs_sched_proxy_exec:s0
 genfscon sysfs /module/dm_bufio/parameters/max_age_seconds u:object_r:sysfs_dm_verity:s0
 genfscon sysfs /module/dm_verity/parameters/prefetch_cluster u:object_r:sysfs_dm_verity:s0
 genfscon sysfs /module/lowmemorykiller u:object_r:sysfs_lowmemorykiller:s0
@@ -372,4 +373,5 @@ genfscon bpf /netd_shared u:object_r:fs_bpf_netd_shared:s0
 genfscon bpf /tethering u:object_r:fs_bpf_tethering:s0
 genfscon bpf /uprobestats u:object_r:fs_bpf_uprobestats:s0
 genfscon bpf /wakeupsources u:object_r:fs_bpf_wakeupsources:s0
+genfscon bpf /wattson u:object_r:fs_bpf_wattson:s0
 genfscon bpf /vendor u:object_r:fs_bpf_vendor:s0
