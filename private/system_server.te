@@ -480,7 +480,12 @@ allow system_server audioserver:udp_socket rw_socket_perms;
 allow system_server mediaserver:tcp_socket rw_socket_perms;
 allow system_server mediaserver:udp_socket rw_socket_perms;
 
+# Binder transactions which exceed 16 kB use memfd to transfer the data.
+# Allow system_server to send oversized data to the services below.
+# TODO(524280390): Investigate reducting the size of CameraCharacteristics
+# on Pixel and removing remove cameraserver from this list.
 allow system_server audioserver:memfd_file { getattr read write map };
+allow system_server cameraserver:memfd_file { getattr read write map };
 
 # Use sockets received over binder from various services.
 allow system_server mediadrmserver:tcp_socket rw_socket_perms;
