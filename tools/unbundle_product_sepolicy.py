@@ -14,12 +14,11 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 #
-"""A tool to post-process CIL files.
+"""A tool to unbundle product SEPolicy from system and system_ext policies.
 
-It includes filtering and renaming typeattributes.
-It can filter out statements that are already present in platform or system_ext
+It filters out statements that are already present in platform or system_ext
 policies, except for specific exception statements (like type declarations).
-It also renames `base_typeattr_NNN` attributes to `{prefix}_typeattr_NNN` to
+It also renames `base_typeattr_NNN` attributes to `product_typeattr_NNN` to
 avoid collisions.
 """
 
@@ -52,42 +51,33 @@ def is_exception_statement(line):
     return False
 
 
-def process_cil_files(input_path, output_path, prefix, filter_paths=None):
+def process_cil_files(plat_path, system_ext_path, product_path, output_path):
     exclusion_set = set()
 
-    if filter_paths:
-        for path in filter_paths:
-            if path:
-                lines = read_file_lines(path)
-                for line in lines:
-                    stripped = line.strip()
-                    if stripped and not stripped.startswith(";"):
-                        exclusion_set.add(stripped)
+    for path in [plat_path, system_ext_path]:
+        lines = read_file_lines(path)
+        for line in lines:
+            stripped = line.strip()
+            if stripped and not stripped.startswith(";"):
+                exclusion_set.add(stripped)
 
-    input_lines = read_file_lines(input_path)
+    product_lines = read_file_lines(product_path)
     processed_lines = []
 
     typeattr_counts = Counter()
     typeattr_pattern = re.compile(r"base_typeattr_(\d+)")
 
-    for line in input_lines:
+    for line in product_lines:
         stripped = line.strip()
 
-        if not stripped or stripped.startswith(";"):
+        if stripped.startswith(";"):
             continue
 
-        # Check if the statement is a declaration or mapping that we must keep
-        # (an exception).
         is_exception = is_exception_statement(stripped)
 
-        # Filter out statements already defined in the base CIL files (e.g.
-        # plat/system_ext) to unbundle the policy, except for exception
-        # declarations which must be retained.
-        if filter_paths and not is_exception and stripped in exclusion_set:
+        if not stripped or (not is_exception and stripped in exclusion_set):
             continue
 
-        # Count occurrences of base_typeattr_XXX to detect if they become
-        # unused.
         for match in typeattr_pattern.finditer(stripped):
             typeattr_counts[match.group(1)] += 1
 
@@ -98,15 +88,9 @@ def process_cil_files(input_path, output_path, prefix, filter_paths=None):
     for line in processed_lines:
         matches = list(typeattr_pattern.finditer(line))
         if matches:
-            # A typeattribute with 2 or fewer references (only declared and set,
-            # but never used in rules) has no active rules remaining because
-            # they were filtered out. We skip writing these "dead"
-            # typeattributes to prevent bloating the output.
             if all(typeattr_counts[m.group(1)] <= 2 for m in matches):
                 continue
-        output_lines.append(
-            typeattr_pattern.sub(f"{prefix}_typeattr_\\1", line)
-        )
+        output_lines.append(typeattr_pattern.sub(r"product_typeattr_\1", line))
 
     try:
         with open(output_path, "w", encoding="utf-8") as f:
@@ -116,30 +100,24 @@ def process_cil_files(input_path, output_path, prefix, filter_paths=None):
 
 
 if __name__ == "__main__":
+    # Simple argument parsing
     parser = argparse.ArgumentParser(
         description=(
-            "Post-process SEPolicy CIL files by filtering out common "
-            "statements and renaming typeattributes."
+            "Unbundle product SEPolicy by filtering out common statements and"
+            " renaming typeattributes."
         )
     )
     parser.add_argument(
-        "--input",
-        required=True,
-        help="Path to input CIL file to process",
+        "--plat", required=True, help="Path to plat_sepolicy.cil"
     )
     parser.add_argument(
-        "--base",
-        action="append",
-        help=(
-            "Path to base CIL file to filter against (can be specified "
-            "multiple times)"
-        ),
+        "--system_ext", required=True, help="Path to system_ext_sepolicy.cil"
+    )
+    parser.add_argument(
+        "--product", required=True, help="Path to product_sepolicy.cil"
     )
     parser.add_argument("--output", required=True, help="Output path")
-    parser.add_argument(
-        "--prefix", required=True, help="Prefix for typeattributes"
-    )
 
     args = parser.parse_args()
 
-    process_cil_files(args.input, args.output, args.prefix, args.base)
+    process_cil_files(args.plat, args.system_ext, args.product, args.output)
