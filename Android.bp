@@ -295,9 +295,29 @@ se_policy_conf {
 }
 
 se_policy_cil {
-    name: "userdebug_plat_sepolicy.cil",
+    name: "userdebug_plat_sepolicy.cil.unfiltered",
     src: ":userdebug_plat_sepolicy.conf",
     additional_cil_files: [":sepolicy_technical_debt{.plat_private}"],
+    installable: false,
+}
+
+java_genrule {
+    name: "userdebug_plat_sepolicy.cil.gen",
+    srcs: [
+        ":userdebug_plat_sepolicy.cil.unfiltered",
+    ],
+    out: ["userdebug_plat_sepolicy.cil"],
+    tools: ["rename_base_typeattr"],
+    cmd: "$(location rename_base_typeattr) " +
+        "--input $(location :userdebug_plat_sepolicy.cil.unfiltered) " +
+        "--prefix userdebug_plat " +
+        "--output $(out)",
+}
+
+prebuilt_root {
+    name: "userdebug_plat_sepolicy.cil",
+    src: ":userdebug_plat_sepolicy.cil.gen",
+    filename: "userdebug_plat_sepolicy.cil",
     debug_ramdisk: true,
     dist: {
         targets: ["droidcore"],
@@ -318,11 +338,44 @@ soong_config_module_type {
     ],
 }
 
-gsi_se_policy_cil {
-    name: "system_ext_userdebug_plat_sepolicy.cil",
-    stem: "userdebug_plat_sepolicy.cil",
+soong_config_module_type {
+    name: "gsi_prebuilt_etc",
+    module_type: "prebuilt_etc",
+    config_namespace: "ANDROID",
+    bool_variables: [
+        "PRODUCT_INSTALL_DEBUG_POLICY_TO_SYSTEM_EXT",
+    ],
+    properties: [
+        "enabled",
+        "installable",
+    ],
+}
+
+se_policy_cil {
+    name: "system_ext_userdebug_plat_sepolicy.cil.unfiltered",
     src: ":userdebug_plat_sepolicy.conf",
     additional_cil_files: [":sepolicy_technical_debt{.plat_private}"],
+    installable: false,
+}
+
+java_genrule {
+    name: "system_ext_userdebug_plat_sepolicy.cil.gen",
+    srcs: [
+        ":system_ext_userdebug_plat_sepolicy.cil.unfiltered",
+    ],
+    out: ["system_ext_userdebug_plat_sepolicy.cil"],
+    tools: ["rename_base_typeattr"],
+    cmd: "$(location rename_base_typeattr) " +
+        "--input $(location :system_ext_userdebug_plat_sepolicy.cil.unfiltered) " +
+        "--prefix system_ext_userdebug_plat " +
+        "--output $(out)",
+}
+
+gsi_prebuilt_etc {
+    name: "system_ext_userdebug_plat_sepolicy.cil",
+    filename: "userdebug_plat_sepolicy.cil",
+    relative_install_path: "selinux",
+    src: ":system_ext_userdebug_plat_sepolicy.cil.gen",
     system_ext_specific: true,
     enabled: false,
     installable: false,
@@ -409,11 +462,12 @@ java_genrule {
         ":product_sepolicy.cil.unfiltered",
     ],
     out: ["product_sepolicy.cil"],
-    tools: ["unbundle_product_sepolicy"],
-    cmd: "$(location unbundle_product_sepolicy) " +
-        "--plat $(location :plat_sepolicy.cil) " +
-        "--system_ext $(location :system_ext_sepolicy.cil) " +
-        "--product $(location :product_sepolicy.cil.unfiltered) " +
+    tools: ["rename_base_typeattr"],
+    cmd: "$(location rename_base_typeattr) " +
+        "--base $(location :plat_sepolicy.cil) " +
+        "--base $(location :system_ext_sepolicy.cil) " +
+        "--input $(location :product_sepolicy.cil.unfiltered) " +
+        "--prefix product " +
         "--output $(out)",
 }
 
