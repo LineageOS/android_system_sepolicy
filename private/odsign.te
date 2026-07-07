@@ -48,6 +48,10 @@ allow odsign apex_module_data_file:dir { getattr search };
 allow odsign apex_art_data_file:dir { rw_dir_perms rmdir rename };
 allow odsign apex_art_data_file:file { rw_file_perms unlink };
 
+# For CompOS apex data dir access (to read instance_id)
+allow odsign apex_compos_data_file:dir { getattr search };
+allow odsign apex_compos_data_file:file r_file_perms;
+
 # Run odrefresh to refresh ART artifacts
 domain_auto_trans(odsign, odrefresh_exec, odrefresh)
 
@@ -60,6 +64,17 @@ neverallow { domain -odsign -init } odsign_prop:property_service set;
 
 # Allow odsign to stop itself
 set_prop(odsign, ctl_odsign_prop)
+
+# Allow odsign to manage its own CompOS key cache directory and files
+allow odsign odsign_key_cache_file:dir create_dir_perms;
+allow odsign odsign_key_cache_file:file create_file_perms;
+
+# Name-based type transition to automatically label the CompOS key cache directory
+# when created by odsign in its data directory
+type_transition odsign odsign_data_file:dir odsign_key_cache_file "key_cache";
+
+# Allow odsign to read apex-info-list.xml
+allow odsign apex_info_file:file r_file_perms;
 
 # Neverallows
 neverallow { domain -odsign -init} odsign_data_file:dir ~search;
