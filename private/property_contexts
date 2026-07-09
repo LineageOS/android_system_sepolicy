@@ -775,6 +775,8 @@ bluetooth.sco.disable_enhanced_connection            u:object_r:bluetooth_config
 bluetooth.sco.managed_by_audio                       u:object_r:bluetooth_config_prop:s0 exact bool
 bluetooth.core.le.dsa_transport_preference           u:object_r:bluetooth_config_prop:s0 exact string
 
+settings.bluetooth.top_level_bluetooth.enabled       u:object_r:settings_config_prop:s0 exact bool
+
 persist.nfc.debug_enabled                      u:object_r:nfc_prop:s0 exact bool
 persist.nfc.vendor_debug_enabled               u:object_r:nfc_prop:s0 exact bool
 persist.nfc.snoop_log_mode                     u:object_r:nfc_prop:s0 exact enum full filtered
