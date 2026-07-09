@@ -1693,6 +1693,10 @@ zygote.zygote_next.server_ready u:object_r:zygote_zygote_next_server_status_prop
 
 persist.zygote.zygote_next.start_on_boot u:object_r:zygote_zygote_next_boot_config_prop:s0 exact bool
 
+# ZAPTS properties
+ro.zapts.bundles        u:object_r:zapts_prop:s0 exact bool
+ro.zapts.ptshare        u:object_r:zapts_prop:s0 exact bool
+
 # Allows a device to run without batch attestation keys
 remote_provisioning.strongbox.rkp_only u:object_r:remote_prov_prop:s0 exact bool
 remote_provisioning.tee.rkp_only u:object_r:remote_prov_prop:s0 exact bool
