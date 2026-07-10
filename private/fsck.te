@@ -33,6 +33,9 @@ allow fsck metadata_file:dir getattr;
 allow fsck block_device:dir search;
 allow fsck mirror_data_file:dir search;
 
+# ioctl BLKFLSBUF requires CAP_SYS_ADMIN
+allow fsck self:capability sys_admin;
+
 # For the block devices where we have ioctl access,
 # allow at a minimum the following common fsck ioctls.
 allowxperm fsck dev_type:blk_file ioctl {
@@ -40,6 +43,8 @@ allowxperm fsck dev_type:blk_file ioctl {
   BLKROGET
   BLKREPORTZONE
   BLKFINISHZONE
+  BLKFLSBUF
+  HDIO_GETGEO
 };
 
 # To determine if it is safe to run fsck on a filesystem, e2fsck
