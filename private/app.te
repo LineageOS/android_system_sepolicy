@@ -310,7 +310,8 @@ allow { appdomain -isolated_app_all -pcc_component -sdk_sandbox_all } {
   privapp_data_file
   system_app_data_file
   is_flag_enabled(RELEASE_UNLOCKED_STORAGE_API, `storage_area_content_file')
-}:file { getattr map read write };
+  vmlauncher_app_data_file
+}:file { getattr map read write append };
 
 # Access open fds from SDK sandbox
 allow appdomain sdk_sandbox_data_file:file { getattr read };
