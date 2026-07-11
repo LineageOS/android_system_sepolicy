@@ -15,6 +15,9 @@ userdebug_or_eng(`
   # Allow profcollectd to scan through /proc/pid for all processes.
   r_dir_file(profcollectd, domain)
 
+  # Allow profcollectd to read packages.list to map package to UID.
+  allow profcollectd packages_list_file:file r_file_perms;
+
   # Allow profcollectd to read executable binaries.
   allow profcollectd system_file_type:file r_file_perms;
   allow profcollectd vendor_file_type:file r_file_perms;
@@ -42,7 +45,8 @@ userdebug_or_eng(`
   # Allow profcollectd to access cs_etm sysfs.
   r_dir_file(profcollectd, sysfs_devices_cs_etm)
 
-  # Allow profcollectd to ptrace.
+  # Allow profcollectd to call perf_event_open() for an app process, and read
+  # /proc/<pid>/maps to convert ip addresses to file offsets.
   allow profcollectd self:global_capability_class_set sys_ptrace;
 
   # Allow profcollectd to read/write its system properties.
@@ -76,3 +80,6 @@ userdebug_or_eng(`
   allow profcollectd device_config_service:service_manager find;
   allow system_server profcollectd:fifo_file write;
 ')
+
+# Never allow profcollectd to attach to a process.
+neverallow profcollectd *:process ptrace;
