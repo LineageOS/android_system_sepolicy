@@ -41,8 +41,8 @@ se_flags_collector {
     name: "all_selinux_flags",
 }
 
-se_policy_conf_defaults {
-    name: "se_policy_conf_flags_defaults",
+se_policy_defaults {
+    name: "se_policy_flags_defaults",
     srcs: [":sepolicy_flagging_macros"],
     build_flags: ["all_selinux_flags"],
 }

@@ -147,51 +147,33 @@ vendor_policy_files_symlink_srcs = [
     ":roles",
 ]
 
-se_policy_conf {
-    name: "microdroid_reqd_policy_mask.conf",
-    defaults: ["se_policy_conf_flags_defaults"],
-    srcs: reqd_mask_files,
-    compile_data: reqd_mask_files_symlink_srcs,
-    installable: false,
-    mls_cats: 1,
-}
-
 se_policy_cil {
     name: "microdroid_reqd_policy_mask.cil",
-    src: ":microdroid_reqd_policy_mask.conf",
+    defaults: ["se_policy_flags_defaults"],
+    srcs: reqd_mask_files,
+    compile_data: reqd_mask_files_symlink_srcs,
+    mls_cats: 1,
     secilc_check: false,
     installable: false,
 }
 
-se_policy_conf {
-    name: "microdroid_plat_sepolicy.conf",
-    defaults: ["se_policy_conf_flags_defaults"],
-    srcs: system_policy_files,
-    compile_data: system_policy_files_symlink_srcs,
-    installable: false,
-    mls_cats: 1,
-}
-
 se_policy_cil {
     name: "microdroid_plat_sepolicy.cil",
+    defaults: ["se_policy_flags_defaults"],
+    srcs: system_policy_files,
+    compile_data: system_policy_files_symlink_srcs,
     stem: "plat_sepolicy.cil",
-    src: ":microdroid_plat_sepolicy.conf",
-    installable: false,
-}
-
-se_policy_conf {
-    name: "microdroid_plat_pub_policy.conf",
-    defaults: ["se_policy_conf_flags_defaults"],
-    srcs: system_public_policy_files,
-    compile_data: system_public_policy_files_symlink_srcs,
-    installable: false,
     mls_cats: 1,
+    installable: false,
 }
 
 se_policy_cil {
     name: "microdroid_plat_pub_policy.cil",
-    src: ":microdroid_plat_pub_policy.conf",
+    defaults: ["se_policy_flags_defaults"],
+    srcs: system_public_policy_files,
+    compile_data: system_public_policy_files_symlink_srcs,
     filter_out: [":microdroid_reqd_policy_mask.cil"],
+    mls_cats: 1,
     secilc_check: false,
     installable: false,
 }
@@ -218,19 +200,13 @@ se_versioned_policy {
     installable: false,
 }
 
-se_policy_conf {
-    name: "microdroid_vendor_sepolicy.conf",
-    defaults: ["se_policy_conf_flags_defaults"],
-    srcs: vendor_policy_files,
-    compile_data: vendor_policy_files_symlink_srcs,
-    installable: false,
-    mls_cats: 1,
-}
-
 se_policy_cil {
     name: "microdroid_vendor_sepolicy.unversioned.cil",
-    src: ":microdroid_vendor_sepolicy.conf",
+    defaults: ["se_policy_flags_defaults"],
+    srcs: vendor_policy_files,
+    compile_data: vendor_policy_files_symlink_srcs,
     filter_out: [":microdroid_reqd_policy_mask.cil"],
+    mls_cats: 1,
     secilc_check: false, // will be done in se_versioned_policy module
     installable: false,
 }
