@@ -28,6 +28,11 @@ get_prop(artd, device_config_runtime_native_boot_prop)
 # the ART APEX data directory.
 get_prop(artd, odsign_prop)
 
+# Allow reading CompOS key cache files
+allow artd odsign_data_file:dir search;
+allow artd odsign_key_cache_file:dir { search getattr };
+allow artd odsign_key_cache_file:file r_file_perms;
+
 # Reading an APK opens a ZipArchive, which unpack to tmpfs.
 # Use tmpfs_domain() which will give tmpfs files created by artd their
 # own label, which differs from other labels created by other processes.

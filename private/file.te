@@ -23,6 +23,7 @@ type fs_bpf_cputimeinstate, fs_type, bpffs_type;
 type fs_bpf_kernelwakelockduration, fs_type, bpffs_type;
 type fs_bpf_dmabuf, fs_type, bpffs_type;
 type fs_bpf_wakeupsources, fs_type, bpffs_type;
+type fs_bpf_wattson, fs_type, bpffs_type;
 
 # /data/system/mediadrm
 type mediadrm_system_data_file, file_type, data_file_type, core_data_file_type;
@@ -140,6 +141,12 @@ type odsign_data_file, file_type, data_file_type, core_data_file_type;
 
 # /data/misc/odsign_metrics
 type odsign_metrics_file, file_type, data_file_type, core_data_file_type;
+
+# /data/misc/odsign/key_cache
+type odsign_key_cache_file, file_type, data_file_type, core_data_file_type;
+
+# /data/misc/carrier_sim_pin_db
+type carrier_sim_pin_db_file, file_type, data_file_type, core_data_file_type;
 
 # /mnt/vm
 type vm_data_file, file_type, core_data_file_type;
@@ -291,6 +298,9 @@ type uid_allowlist_policy, file_type;
 
 # /sys/module/binder/parameters/impl
 type sysfs_binder_impl, fs_type, sysfs_type;
+
+# /sys/kernel/sched_proxy_exec/enable
+type sysfs_sched_proxy_exec, fs_type, sysfs_type;
 
 typeattribute tmpfs tmpfs_type;
 

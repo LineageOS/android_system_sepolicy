@@ -483,7 +483,12 @@ allow system_server audioserver:udp_socket rw_socket_perms;
 allow system_server mediaserver:tcp_socket rw_socket_perms;
 allow system_server mediaserver:udp_socket rw_socket_perms;
 
+# Binder transactions which exceed 16 kB use memfd to transfer the data.
+# Allow system_server to send oversized data to the services below.
+# TODO(524280390): Investigate reducting the size of CameraCharacteristics
+# on Pixel and removing remove cameraserver from this list.
 allow system_server audioserver:memfd_file { getattr read write map };
+allow system_server cameraserver:memfd_file { getattr read write map };
 
 # Use sockets received over binder from various services.
 allow system_server mediadrmserver:tcp_socket rw_socket_perms;
@@ -673,8 +678,10 @@ allow system_server perfetto_traces_data_file:dir search;
 
 # Allow system server to exec the trace redactor cmdline client and kill the process for
 # ProfilingService.
+# Also allow setting scheduling policies to move it to background cpusets.
 domain_auto_trans(system_server, trace_redactor_exec, trace_redactor);
 allow system_server trace_redactor:process signal;
+allow system_server trace_redactor:process setsched;
 
 # Allow system server to kill perfetto processes for ProfilingService.
 allow system_server perfetto:process signal;
@@ -755,6 +762,10 @@ allow system_server staging_data_file:file create_file_perms;
 
 # Manage /data/rollback.
 allow system_server staging_data_file:{ file lnk_file } { create_file_perms link };
+
+# Manage /data/misc/carrier_sim_pin_db
+allow system_server carrier_sim_pin_db_file:dir create_dir_perms;
+allow system_server carrier_sim_pin_db_file:file create_file_perms;
 
 # Walk /data/data subdirectories.
 allow system_server app_data_file_type:dir { getattr read search };
@@ -1366,6 +1377,7 @@ allow system_server {
   fs_bpf_net_shared
   fs_bpf_netd_readonly
   fs_bpf_netd_shared
+  fs_bpf_wattson
 }:dir search;
 allow system_server {
   fs_bpf
@@ -1373,6 +1385,7 @@ allow system_server {
   fs_bpf_net_shared
   fs_bpf_netd_readonly
   fs_bpf_netd_shared
+  fs_bpf_wattson
 }:file { getattr read write };
 allow system_server bpfloader:bpf prog_run;
 allow system_server self:bpf map_create;

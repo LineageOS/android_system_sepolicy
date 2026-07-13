@@ -653,6 +653,7 @@ persist.sys.media.avsync                     u:object_r:media_config_prop:s0 exa
 persist.bluetooth.a2dp_offload.cap                          u:object_r:bluetooth_a2dp_offload_prop:s0 exact string
 persist.bluetooth.a2dp_offload.disabled                     u:object_r:bluetooth_a2dp_offload_prop:s0 exact bool
 persist.bluetooth.leaudio_offload.disabled                  u:object_r:bluetooth_a2dp_offload_prop:s0 exact bool
+persist.bluetooth.leaudio_sw_offload.lc3.enabled            u:object_r:bluetooth_a2dp_offload_prop:s0 exact bool
 persist.bluetooth.bluetooth_audio_hal.disabled              u:object_r:bluetooth_audio_hal_prop:s0 exact bool
 persist.bluetooth.btsnoopenable                             u:object_r:exported_bluetooth_prop:s0 exact bool
 persist.bluetooth.btsnoopdefaultmode                        u:object_r:bluetooth_prop:s0 exact enum empty disabled filtered full
@@ -985,6 +986,7 @@ dmesgd.start u:object_r:dmesgd_start_prop:s0 exact bool
 odsign.key.done u:object_r:odsign_prop:s0 exact bool
 odsign.verification.done u:object_r:odsign_prop:s0 exact bool
 odsign.verification.success u:object_r:odsign_prop:s0 exact bool
+odsign.compos-app-public-key.done u:object_r:odsign_prop:s0 exact bool
 
 dev.bootcomplete   u:object_r:boot_status_prop:s0 exact bool
 sys.boot_completed u:object_r:boot_status_prop:s0 exact bool
@@ -1952,6 +1954,7 @@ ro.usb.data_protection.disable_when_locked.data_required_for_high_power_charge u
 ro.usb.data_protection.disable_when_locked.no_usb_event_notification u:object_r:usb_disable_when_locked_prop:s0 exact bool
 ro.usb.data_protection.disable_when_locked.power_brick_connection_check_timeout u:object_r:usb_disable_when_locked_prop:s0 exact int
 ro.usb.data_protection.disable_when_locked.pd_compliance_check_timeout u:object_r:usb_disable_when_locked_prop:s0 exact int
+ro.usb.data_protection.disable_when_locked.early_boot u:object_r:usb_disable_when_locked_prop:s0 exact bool
 
 # Properties for userdata device aliasing file control
 userdata.alias.remove u:object_r:userdata_alias_remove_prop:s0 exact string

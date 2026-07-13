@@ -193,6 +193,9 @@ is_flag_enabled(RELEASE_AVF_ENABLE_NETWORK, `
     allow virtualizationmanager_domain vmnic:fd use;
 ')
 
+# Allow virtualizationmanager to handle USB device fds from virtualizationservice.
+allow virtualizationmanager_domain usb_device:chr_file { read write getattr };
+
 # virtualizationmanager_domain reads tee_service_contexts_file to determine if VM is allowed
 # to access requested tee services
 allow virtualizationmanager_domain tee_service_contexts_file:file r_file_perms;
@@ -208,6 +211,10 @@ allow virtualizationmanager_domain crosvm_domain:fd use;
 
 allow virtualizationmanager_domain vm_profiles_file:file r_file_perms;
 allow virtualizationmanager_domain vendor_vm_profiles_file:file r_file_perms;
+
+# Allow virtualizationmanager to search parent directories for shared folders
+allow virtualizationmanager_domain mnt_user_file:dir search;
+allow virtualizationmanager_domain fuse:dir search;
 
 # don't let virtmgr give root privileges to itself
 neverallow virtualizationmanager_domain self:global_capability_class_set *;
