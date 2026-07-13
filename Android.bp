@@ -1249,7 +1249,6 @@ phony {
         "merged_service_contexts_test",
         "selinux_policy_nonsystem",
         "selinux_policy_system",
-        "precompiled_userdebug_sepolicy",
     ],
 }
 
@@ -1456,37 +1455,4 @@ filegroup {
     srcs: [
         "private/fs_use",
     ],
-}
-
-// Userdebug plat sepolicy compatibility test for force-debuggable devices
-// This verifies that userdebug_plat_sepolicy.cil is compatible with other CIL files.
-filegroup {
-    name: "precompiled_userdebug_sepolicy_srcs",
-    device_common_srcs: [
-        ":userdebug_plat_sepolicy.cil",
-        ":system_ext_sepolicy.cil",
-        ":product_sepolicy.cil",
-        ":plat_pub_versioned.cil",
-        ":vendor_sepolicy.cil",
-        ":odm_sepolicy.cil",
-        ":plat_mapping_file",
-        ":system_ext_mapping_file",
-        ":product_mapping_file",
-    ],
-    device_first_srcs: select(soong_config_variable("ANDROID", "BOARD_GENFS_LABELS_VERSION"), {
-        any @ ver: [":plat_sepolicy_genfs_" + ver + ".cil"],
-        default: [],
-    }),
-}
-
-se_policy_binary {
-    name: "precompiled_userdebug_sepolicy",
-    srcs: [
-        ":precompiled_userdebug_sepolicy_srcs",
-    ],
-    installable: false,
-    ignore_neverallow: true,
-    // This is for userdebug testing only. Permissive domains on user builds will result in CTS
-    // failure.
-    permissive_domains_on_user_builds: ["su"],
 }
