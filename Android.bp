@@ -295,19 +295,38 @@ se_policy_conf {
 }
 
 se_policy_cil {
-    name: "userdebug_plat_sepolicy.cil",
+    name: "userdebug_plat_sepolicy.cil.unfiltered",
     src: ":userdebug_plat_sepolicy.conf",
     additional_cil_files: [":sepolicy_technical_debt{.plat_private}"],
+    installable: false,
+}
+
+java_genrule {
+    name: "userdebug_plat_sepolicy.cil.gen",
+    srcs: [
+        ":userdebug_plat_sepolicy.cil.unfiltered",
+    ],
+    out: ["userdebug_plat_sepolicy.cil"],
+    tools: ["rename_base_typeattr"],
+    cmd: "$(location rename_base_typeattr) " +
+        "--input $(location :userdebug_plat_sepolicy.cil.unfiltered) " +
+        "--prefix userdebug_plat " +
+        "--output $(out)",
+}
+
+prebuilt_root {
+    name: "userdebug_plat_sepolicy.cil",
+    src: ":userdebug_plat_sepolicy.cil.gen",
+    filename: "userdebug_plat_sepolicy.cil",
     debug_ramdisk: true,
     dist: {
         targets: ["droidcore"],
     },
 }
 
-// A copy of the userdebug_plat_policy in GSI.
 soong_config_module_type {
-    name: "gsi_se_policy_cil",
-    module_type: "se_policy_cil",
+    name: "gsi_prebuilt_etc",
+    module_type: "prebuilt_etc",
     config_namespace: "ANDROID",
     bool_variables: [
         "PRODUCT_INSTALL_DEBUG_POLICY_TO_SYSTEM_EXT",
@@ -318,11 +337,11 @@ soong_config_module_type {
     ],
 }
 
-gsi_se_policy_cil {
+gsi_prebuilt_etc {
     name: "system_ext_userdebug_plat_sepolicy.cil",
-    stem: "userdebug_plat_sepolicy.cil",
-    src: ":userdebug_plat_sepolicy.conf",
-    additional_cil_files: [":sepolicy_technical_debt{.plat_private}"],
+    filename: "userdebug_plat_sepolicy.cil",
+    relative_install_path: "selinux",
+    src: ":userdebug_plat_sepolicy.cil.gen",
     system_ext_specific: true,
     enabled: false,
     installable: false,
@@ -348,10 +367,41 @@ se_policy_conf {
 }
 
 se_policy_cil {
-    name: "system_ext_sepolicy.cil",
+    name: "system_ext_sepolicy.cil.unfiltered",
     src: ":system_ext_sepolicy.conf",
     system_ext_specific: true,
+    installable: false,
+}
+
+se_policy_cil {
+    name: "system_ext_sepolicy.cil.bundled",
+    src: ":system_ext_sepolicy.conf",
+    system_ext_specific: true,
+    installable: false,
     filter_out: [":plat_sepolicy.cil"],
+}
+
+java_genrule {
+    name: "system_ext_sepolicy.cil.unbundled.gen",
+    srcs: [
+        ":plat_sepolicy.cil",
+        ":system_ext_sepolicy.cil.unfiltered",
+    ],
+    out: ["system_ext_sepolicy.cil"],
+    tools: ["rename_base_typeattr"],
+    cmd: "$(location rename_base_typeattr) " +
+        "--base $(location :plat_sepolicy.cil) " +
+        "--input $(location :system_ext_sepolicy.cil.unfiltered) " +
+        "--prefix system_ext " +
+        "--output $(out)",
+}
+
+prebuilt_etc {
+    name: "system_ext_sepolicy.cil",
+    src: ":system_ext_sepolicy.cil.unbundled.gen",
+    filename: "system_ext_sepolicy.cil",
+    relative_install_path: "selinux",
+    system_ext_specific: true,
 }
 
 // product_policy.conf - A combination of the private and public product policy
@@ -379,11 +429,10 @@ se_policy_cil {
     installable: false,
     filter_out: [
         ":plat_sepolicy.cil",
-        ":system_ext_sepolicy.cil",
+        ":system_ext_sepolicy.cil.bundled",
     ],
 }
 
-// product_sepolicy.cil containing both plat_sepolicy.cil and system_ext_sepolicy.cil
 se_policy_cil {
     name: "product_sepolicy.cil.unfiltered",
     src: ":product_sepolicy.conf",
@@ -405,32 +454,22 @@ java_genrule {
     name: "product_sepolicy.cil.unbundled.gen",
     srcs: [
         ":plat_sepolicy.cil",
-        ":system_ext_sepolicy.cil",
+        ":system_ext_sepolicy.cil.bundled",
         ":product_sepolicy.cil.unfiltered",
     ],
     out: ["product_sepolicy.cil"],
-    tools: ["unbundle_product_sepolicy"],
-    cmd: "$(location unbundle_product_sepolicy) " +
-        "--plat $(location :plat_sepolicy.cil) " +
-        "--system_ext $(location :system_ext_sepolicy.cil) " +
-        "--product $(location :product_sepolicy.cil.unfiltered) " +
+    tools: ["rename_base_typeattr"],
+    cmd: "$(location rename_base_typeattr) " +
+        "--base $(location :plat_sepolicy.cil) " +
+        "--base $(location :system_ext_sepolicy.cil.bundled) " +
+        "--input $(location :product_sepolicy.cil.unfiltered) " +
+        "--prefix product " +
         "--output $(out)",
-}
-
-// product_sepolicy.cil.gen selects either unbundled or bundled product policy.
-genrule {
-    name: "product_sepolicy.cil.gen",
-    device_common_srcs: select(soong_config_variable("ANDROID", "TARGET_USES_SYSTEM_PREBUILT_MODULE"), {
-        true: [":product_sepolicy.cil.unbundled.gen"],
-        default: [":product_sepolicy.cil.bundled"],
-    }),
-    out: ["product_sepolicy.cil"],
-    cmd: "cp -f $(in) $(out)",
 }
 
 prebuilt_etc {
     name: "product_sepolicy.cil",
-    src: ":product_sepolicy.cil.gen",
+    src: ":product_sepolicy.cil.unbundled.gen",
     filename: "product_sepolicy.cil",
     relative_install_path: "selinux",
     product_specific: true,
@@ -529,7 +568,7 @@ se_versioned_policy {
     version: "vendor",
     dependent_cils: [
         ":plat_sepolicy.cil",
-        ":system_ext_sepolicy.cil",
+        ":system_ext_sepolicy.cil.bundled",
         ":product_sepolicy.cil.bundled",
         ":plat_pub_versioned.cil",
         ":plat_mapping_file",
@@ -576,7 +615,7 @@ se_versioned_policy {
     version: "vendor",
     dependent_cils: [
         ":plat_sepolicy.cil",
-        ":system_ext_sepolicy.cil",
+        ":system_ext_sepolicy.cil.bundled",
         ":product_sepolicy.cil.bundled",
         ":plat_pub_versioned.cil",
         ":plat_mapping_file",
@@ -617,12 +656,14 @@ prebuilt_etc {
 
 java_genrule {
     name: "system_ext_sepolicy_and_mapping.sha256_gen",
-    srcs: [
+    device_first_srcs: [
         ":system_ext_sepolicy.cil",
+    ],
+    srcs: [
         ":system_ext_mapping_file",
     ],
     out: ["system_ext_sepolicy_and_mapping.sha256"],
-    cmd: "cat $(in) | sha256sum | cut -d' ' -f1 > $(out)",
+    cmd: "cat $(location :system_ext_sepolicy.cil) $(location :system_ext_mapping_file) | sha256sum | cut -d' ' -f1 > $(out)",
 }
 
 prebuilt_etc {
@@ -750,7 +791,7 @@ filegroup {
     name: "precompiled_sepolicy_without_vendor_srcs",
     device_common_srcs: [
         ":plat_sepolicy.cil",
-        ":system_ext_sepolicy.cil",
+        ":system_ext_sepolicy.cil.bundled",
         ":product_sepolicy.cil.bundled",
     ],
     device_first_srcs: select(soong_config_variable("ANDROID", "BOARD_GENFS_LABELS_VERSION"), {
