@@ -79,9 +79,10 @@ func (n *neverallowTestModule) loadHook(ctx android.LoadHookContext) {
 	ctx.CreateModule(policyConfFactory, &nameProperties{
 		Name: proptools.StringPtr(checkpolicyConf),
 	}, &policyConfProperties{
+		Installable: proptools.BoolPtr(false),
+	}, &policyConfCommonProperties{
 		Srcs:          n.properties.Srcs,
 		Build_variant: proptools.StringPtr("user"),
-		Installable:   proptools.BoolPtr(false),
 	}, &struct {
 		Defaults []string
 	}{
@@ -92,10 +93,11 @@ func (n *neverallowTestModule) loadHook(ctx android.LoadHookContext) {
 	ctx.CreateModule(policyConfFactory, &nameProperties{
 		Name: proptools.StringPtr(sepolicyAnalyzeConf),
 	}, &policyConfProperties{
+		Installable: proptools.BoolPtr(false),
+	}, &policyConfCommonProperties{
 		Srcs:               n.properties.Srcs,
 		Build_variant:      proptools.StringPtr("user"),
 		Exclude_build_test: proptools.BoolPtr(true),
-		Installable:        proptools.BoolPtr(false),
 	}, &struct {
 		Defaults []string
 	}{
