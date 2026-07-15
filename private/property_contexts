@@ -78,6 +78,7 @@ persist.mmc.            u:object_r:mmc_prop:s0
 persist.netd.stable_secret      u:object_r:netd_stable_secret_prop:s0
 persist.pm.mock-upgrade u:object_r:mock_ota_prop:s0
 persist.pcc.audit_mode.enabled                  u:object_r:pcc_audit_mode_prop:s0 exact bool
+persist.pcc.audit_mode.status                   u:object_r:pcc_audit_mode_prop:s0 exact enum off limited all
 persist.pcc.audit_mode.max_log_files            u:object_r:pcc_audit_mode_prop:s0 exact int
 persist.pcc.audit_mode.log_file_max_size_kb     u:object_r:pcc_audit_mode_prop:s0 exact int
 persist.pcc.audit_mode.batching.enabled         u:object_r:pcc_audit_mode_client_prop:s0 exact bool
@@ -1503,6 +1504,7 @@ vts.native_server.on u:object_r:vts_status_prop:s0 exact bool
 
 wifi.active.interface     u:object_r:wifi_hal_prop:s0 exact string
 wifi.aware.interface      u:object_r:wifi_hal_prop:s0 exact string
+wifi.aware.use_supplicant u:object_r:wifi_hal_prop:s0 exact bool
 wifi.concurrent.interface u:object_r:wifi_hal_prop:s0 exact string
 wifi.direct.interface     u:object_r:wifi_hal_prop:s0 exact string
 wifi.interface            u:object_r:wifi_hal_prop:s0 exact string
