@@ -269,6 +269,10 @@ allow system_server sysfs_dmabuf_stats:file r_file_perms;
 allow system_server fs_bpf_dmabuf:dir search;
 allow system_server fs_bpf_dmabuf:file { getattr open read };
 
+# Allow reading kernel telemetry bpf stats from /sys/fs/bpf/kernelstats/
+allow system_server fs_bpf_kernelstats:dir search;
+allow system_server fs_bpf_kernelstats:file { getattr open read };
+
 # Allow ActivityManager to look at the list of DMA-BUF heaps from /dev/dma_heap
 # for dumpsys meminfo
 allow system_server dmabuf_heap_device:dir r_dir_perms;
