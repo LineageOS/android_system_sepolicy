@@ -131,6 +131,11 @@ allow virtualizationservice virtualizationmanager_domain:fd use;
 # Allow virtualizationservice to access vendor_configs_file to get the list of assignable devices.
 r_dir_file(virtualizationservice, vendor_configs_file)
 
+# Allow virtualizationservice to read vm_profile.json files in order to write combined vm profiles
+# during dumpstate.
+allow virtualizationservice vm_profiles_file:file r_file_perms;
+allow virtualizationservice vendor_vm_profiles_file:file r_file_perms;
+
 neverallow {
   domain
   -init
