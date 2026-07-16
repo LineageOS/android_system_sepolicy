@@ -20,6 +20,9 @@ allow compos_fd_server apex_art_data_file:file create_file_perms;
 # Allow access to dalvik-cache files passed by artd
 allow compos_fd_server dalvikcache_data_file:file rw_without_open_file_perms;
 
+# Allow access to profile files passed by artd
+allow compos_fd_server user_profile_data_file:file r_without_open_file_perms;
+
 # Use a pipe to signal readiness
 allow compos_fd_server composd:fifo_file write;
 
