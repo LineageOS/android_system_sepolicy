@@ -164,7 +164,7 @@ allow init loop_control_device:chr_file relabelto;
 
 allow init kernel:fd use;
 # restorecon for early mount device symlinks
-allow init tmpfs:lnk_file { getattr read relabelfrom };
+allow init tmpfs:lnk_file { getattr read relabelfrom create };
 allow init {
   metadata_block_device
   misc_block_device
