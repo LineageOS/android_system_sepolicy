@@ -60,6 +60,10 @@ dontaudit traced_perf domain:dir { search getattr open };
 # processes are profileable).
 dontaudit traced_perf domain:process signal;
 
+# Do not audit failures to search app data directories during stack unwinding
+# (traced_perf is barred from reading app data files via neverallow below).
+dontaudit traced_perf app_data_file_type:dir { search getattr open };
+
 # Never allow access to app data files
 neverallow traced_perf app_data_file_type:file *;
 
