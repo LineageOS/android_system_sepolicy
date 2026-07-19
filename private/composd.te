@@ -43,6 +43,9 @@ allowxperm composd { apk_data_file apk_tmp_file }:file ioctl FS_IOC_MEASURE_VERI
 # them. compos_fd_server is the one that does the actual work.
 allow composd dalvikcache_data_file:file { getattr read write };
 
+# Allow composd to receive profile fds passed by artd.
+allow composd user_profile_data_file:file { getattr read };
+
 # Access our APEX data files
 allow composd apex_module_data_file:dir search;
 allow composd apex_compos_data_file:dir create_dir_perms;
