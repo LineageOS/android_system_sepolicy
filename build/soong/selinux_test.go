@@ -17,6 +17,7 @@ package selinux
 import (
 	"os"
 	"reflect"
+	"strings"
 	"testing"
 
 	"android/soong/android"
@@ -38,7 +39,10 @@ var prepareForTest = android.GroupFixturePreparers(
 	android.FixtureRegisterWithContext(func(ctx android.RegistrationContext) {
 		ctx.RegisterModuleType("se_flags", flagsFactory)
 		ctx.RegisterModuleType("se_flags_collector", flagsCollectorFactory)
+		ctx.RegisterModuleType("se_policy_conf", policyConfFactory)
+		ctx.RegisterModuleType("se_policy_cil", policyCilFactory)
 	}),
+	android.PrepareForTestWithHostTools("checkpolicy", "build_sepolicy", "secilc", "rename_base_typeattr"),
 )
 
 func TestFlagCollector(t *testing.T) {
@@ -92,5 +96,95 @@ func TestFlagCollector(t *testing.T) {
 			actual,
 			expected,
 		)
+	}
+}
+
+func TestPolicyCilWithSrcs(t *testing.T) {
+	t.Parallel()
+
+	ctx := android.GroupFixturePreparers(
+		prepareForTest,
+		android.FixtureAddTextFile("system/sepolicy/Android.bp", `
+			se_policy_cil {
+				name: "my_policy.cil",
+				srcs: [
+					"a.te",
+					"b.te",
+				],
+				installable: false,
+			}
+		`),
+		android.FixtureAddTextFile("system/sepolicy/a.te", "type a;"),
+		android.FixtureAddTextFile("system/sepolicy/b.te", "type b;"),
+	).RunTest(t).TestContext
+
+	myCil := ctx.ModuleForTests(t, "my_policy.cil", "")
+
+	// Check if intermediate conf is generated first
+	confPath := myCil.MaybeOutput("my_policy.cil.conf")
+	if confPath.Rule == nil {
+		t.Fatalf("Expected my_policy.cil.conf to be generated")
+	}
+
+	// Check if checkpolicy compiles this conf to cil
+	cilPath := myCil.Output("my_policy.cil")
+	foundConfInput := false
+	for _, input := range append(cilPath.Inputs, cilPath.Implicits...) {
+		if input.String() == confPath.Output.String() {
+			foundConfInput = true
+			break
+		}
+	}
+	if !foundConfInput {
+		t.Errorf("Expected my_policy.cil.conf to be an input of my_policy.cil, inputs: %v, implicits: %v", cilPath.Inputs, cilPath.Implicits)
+	}
+}
+
+func TestPolicyCilUnbundled(t *testing.T) {
+	t.Parallel()
+
+	ctx := android.GroupFixturePreparers(
+		prepareForTest,
+		android.FixtureAddTextFile("system/sepolicy/Android.bp", `
+			se_policy_cil {
+				name: "base_policy.cil",
+				srcs: ["base.te"],
+				installable: false,
+			}
+			se_policy_cil {
+				name: "my_policy.cil",
+				srcs: ["my.te"],
+				rename_typeattr: {
+					prefix: "my_prefix",
+					base_cils: [":base_policy.cil"],
+				},
+				installable: false,
+			}
+		`),
+		android.FixtureAddTextFile("system/sepolicy/base.te", "type base;"),
+		android.FixtureAddTextFile("system/sepolicy/my.te", "type my;"),
+	).RunTest(t).TestContext
+
+	myCil := ctx.ModuleForTests(t, "my_policy.cil", "")
+
+	// Check if checkpolicy compiles this conf to unprocessed CIL
+	unprocessedPath := myCil.Output("my_policy.cil.unprocessed")
+	if unprocessedPath.Rule == nil {
+		t.Errorf("Expected my_policy.cil.unprocessed to be generated")
+	}
+
+	// Check if rename_base_typeattr runs and takes unprocessed as input
+	cilPath := myCil.Output("my_policy.cil")
+
+	// Verify that base_policy.cil is registered as a dependency
+	foundBaseDep := false
+	for _, input := range cilPath.Implicits {
+		if strings.Contains(input.String(), "base_policy.cil") {
+			foundBaseDep = true
+			break
+		}
+	}
+	if !foundBaseDep {
+		t.Errorf("Expected base_policy.cil to be an implicit dependency of my_policy.cil, implicits: %v", cilPath.Implicits)
 	}
 }

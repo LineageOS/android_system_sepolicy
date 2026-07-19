@@ -437,6 +437,8 @@ ota.warm_reset  u:object_r:ota_prop:s0
 # The vbmeta digest for the inactive slot. It can be set after installing
 # ota updates to the b partition of a/b devices.
 ota.other.vbmeta_digest  u:object_r:ota_prop:s0 exact string
+# ota updates to free ramdump space
+ota.need_space_cleanup   u:object_r:ota_prop:s0 exact string
 
 # Module properties
 com.android.sdkext.                  u:object_r:module_sdkextensions_prop:s0
@@ -1692,6 +1694,10 @@ ro.zygote.disable_gl_preload u:object_r:zygote_config_egl_prop:s0 exact bool
 zygote.zygote_next.server_ready u:object_r:zygote_zygote_next_server_status_prop:s0 exact bool
 
 persist.zygote.zygote_next.start_on_boot u:object_r:zygote_zygote_next_boot_config_prop:s0 exact bool
+
+# ZAPTS properties
+ro.zapts.bundles        u:object_r:zapts_prop:s0 exact bool
+ro.zapts.ptshare        u:object_r:zapts_prop:s0 exact bool
 
 # Allows a device to run without batch attestation keys
 remote_provisioning.strongbox.rkp_only u:object_r:remote_prov_prop:s0 exact bool
