@@ -1789,6 +1789,11 @@ ro.soc.model        u:object_r:soc_prop:s0 exact string
 ro.strongbox.manufacturer u:object_r:strongbox_prop:s0 exact string
 ro.strongbox.model        u:object_r:strongbox_prop:s0 exact string
 
+# WiFi chipset related props
+ro.wifi.manufacturer u:object_r:wifi_soc_prop:s0 exact string
+ro.wifi.model        u:object_r:wifi_soc_prop:s0 exact string
+ro.wifi.aware_version u:object_r:wifi_soc_prop:s0 exact string
+
 # set to true when running rollback tests to disable fallback-to-copy when enabling rollbacks
 # to detect failures where hard linking should work otherwise
 persist.rollback.is_test u:object_r:rollback_test_prop:s0 exact bool

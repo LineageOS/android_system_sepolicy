@@ -222,6 +222,9 @@ get_prop(shell, bootloader_boot_reason_prop)
 get_prop(shell, last_boot_reason_prop)
 get_prop(shell, system_boot_reason_prop)
 
+# Allow shell to read WiFi chipset properties for GTS/xTS
+get_prop(shell, wifi_soc_prop)
+
 # Allow shell to execute the remote key provisioning factory tool
 binder_call(shell, hal_keymint)
 # Allow shell to run the AVF RKP HAL during the execution of the remote key
