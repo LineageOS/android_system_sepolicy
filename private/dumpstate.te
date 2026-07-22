@@ -56,9 +56,7 @@ binder_call(dumpstate, gpuservice);
 binder_call(dumpstate, idmap);
 
 # Allow dumpstate to talk to profcollectd over binder
-userdebug_or_eng(`
-  binder_call(dumpstate, profcollectd)
-')
+binder_call(dumpstate, profcollectd)
 
 # Allow dumpstate to talk to automotive_display_service over binder
 binder_call(dumpstate, automotive_display_service)

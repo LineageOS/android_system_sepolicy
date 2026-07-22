@@ -1743,7 +1743,7 @@ neverallow {
   userdebug_or_eng(`-llkd')
   -dumpstate
   userdebug_or_eng(`-incidentd')
-  userdebug_or_eng(`-profcollectd')
+  -profcollectd
   userdebug_or_eng(`-simpleperf_boot')
   -storaged
   -system_server
@@ -2186,7 +2186,7 @@ full_treble_only(`
     -bootanim
     -crash_dump
     -heapprofd
-    userdebug_or_eng(`-profcollectd')
+    -profcollectd
     -init
     -kernel
     userdebug_or_eng(`-simpleperf_boot')
@@ -2233,7 +2233,7 @@ full_treble_only(`
     -init # starts vendor executables
     -kernel # loads /vendor/firmware
     -heapprofd
-    userdebug_or_eng(`-profcollectd')
+    -profcollectd
     -shell
     userdebug_or_eng(`-simpleperf_boot')
     -system_executes_vendor_violators
