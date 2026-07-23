@@ -24,7 +24,7 @@ allow cpustatsd self:capability2 { bpf perfmon };
 
 # Allow self to set SCHED_FIFO and open perf events
 allow cpustatsd self:capability sys_nice;
-allow cpustatsd self:perf_event { open read write cpu };
+allow cpustatsd self:perf_event { open read write cpu kernel };
 
 ### neverallow rules ###
 neverallow { domain -bpfloader -cpustatsd -init } fs_bpf_cpustats_events:file *;
