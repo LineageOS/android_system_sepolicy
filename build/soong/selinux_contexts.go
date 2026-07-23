@@ -713,6 +713,27 @@ func (m *contextsTestModule) GenerateAndroidBuildActions(ctx android.ModuleConte
 	srcs := android.PathsForModuleSrc(ctx, m.properties.Srcs)
 	rule := android.NewRuleBuilder(pctx, ctx)
 
+	if m.context == FileContext {
+		newlineFile := pathForModuleOut(ctx, "newline")
+		rule.Command().BuiltTool("echo").FlagWithOutput("> ", newlineFile)
+		rule.Temporary(newlineFile)
+
+		var inputsWithNewline android.Paths
+		for _, input := range srcs {
+			inputsWithNewline = append(inputsWithNewline, input, newlineFile)
+		}
+
+		m4Out := pathForModuleOut(ctx, ctx.ModuleName()+"_m4out")
+		rule.Command().
+			PrebuiltBuildTool(ctx, "m4").
+			Text("--fatal-warnings -s").
+			FlagForEachArg("-D", ctx.DeviceConfig().SepolicyM4Defs()).
+			Inputs(inputsWithNewline).
+			FlagWithOutput("> ", m4Out)
+		rule.Temporary(m4Out)
+		srcs = android.Paths{m4Out}
+	}
+
 	if validateWithPolicy {
 		sepolicy := android.PathForModuleSrc(ctx, proptools.String(m.properties.Sepolicy))
 		rule.Command().BuiltTool(tool).
