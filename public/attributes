@@ -404,6 +404,11 @@ hal_attribute(sensors);
 hal_attribute(telephony);
 hal_attribute(tetheroffload);
 hal_attribute(thermal);
+starting_at_board_api(202704, `
+    attribute hal_timestamp;
+    attribute hal_timestamp_client;
+    attribute hal_timestamp_server;
+')
 hal_attribute(threadnetwork);
 hal_attribute(tv_cec);
 hal_attribute(tv_hdmi_cec);

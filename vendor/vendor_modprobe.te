@@ -7,5 +7,7 @@ allow vendor_modprobe kmsg_device:chr_file w_file_perms;
 allow vendor_modprobe self:global_capability_class_set sys_module;
 allow vendor_modprobe kernel:key search;
 
-allow vendor_modprobe { vendor_file }:system module_load;
+allow vendor_modprobe { vendor_file vendor_kernel_modules }:system module_load;
 r_dir_file(vendor_modprobe, { vendor_file })
+
+use_bootstrap_libs(vendor_modprobe)
