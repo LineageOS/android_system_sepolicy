@@ -73,8 +73,9 @@ allow init proc_kallsyms:file r_file_perms;
 # from the first-stage daemon to the second-stage.
 allow init snapuserd_socket:sock_file write;
 allow init snapuserd:unix_stream_socket connectto;
-# Allow for libsnapshot's use of flock() on /metadata/ota.
-allow init ota_metadata_file:dir lock;
+# Allow for libsnapshot's use of flock() on /metadata/ota, and reading OTA boot indicators.
+allow init ota_metadata_file:dir { lock r_dir_perms };
+allow init ota_metadata_file:file r_file_perms;
 
 # Allow init to restore contexts of vd_device(/dev/block/vd[..]) when labeling
 # /dev/block.
