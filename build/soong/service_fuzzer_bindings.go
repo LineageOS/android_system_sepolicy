@@ -481,6 +481,7 @@ var (
 		"rttmanager":                             EXCEPTION_NO_FUZZER,
 		"runtime":                                EXCEPTION_NO_FUZZER,
 		"safety_center":                          EXCEPTION_NO_FUZZER,
+		"safety_evaluator_manager":               EXCEPTION_NO_FUZZER,
 		"samplingprofiler":                       EXCEPTION_NO_FUZZER,
 		"scheduling_policy":                      EXCEPTION_NO_FUZZER,
 		"search":                                 EXCEPTION_NO_FUZZER,
