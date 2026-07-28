@@ -27,7 +27,7 @@ is_flag_enabled(RELEASE_AISEAL_FRAMEWORK, `
     # "permission_service" to check permissions, and "package_native" for
     # staged apex info.
     binder_call(aisealhostservice, system_server)
-    allow aisealhostservice { package_native_service permission_service }:service_manager find;
+    allow aisealhostservice { package_native_service permission_service aiseal_system_internal_service }:service_manager find;
 
     # Find and open tenant APK files.
     allow aisealhostservice apk_data_file:dir search;

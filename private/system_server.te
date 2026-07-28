@@ -1894,6 +1894,7 @@ is_flag_enabled(RELEASE_AISEAL_FRAMEWORK, `
 
     # Allow system server to AiSeal internal service to notify of user add/lock/unlock/remove events
     allow system_server aiseal_internal_service:service_manager find;
+    add_service(system_server, aiseal_system_internal_service)
 ')
 
 # Allow system_server to talk to NPU scheduling service
