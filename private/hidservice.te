@@ -1,6 +1,8 @@
 # HID service
 # executable type
 type hidservice, domain;
+type hidservice_tmpfs, file_type;
+typeattribute hidservice_tmpfs tmpfs_type;
 
 type hidservice_exec, system_file_type, exec_type, file_type;
 
@@ -8,6 +10,7 @@ type hidservice_exec, system_file_type, exec_type, file_type;
 typeattribute hidservice coredomain;
 
 init_daemon_domain(hidservice)
+tmpfs_domain(hidservice)
 
 binder_use(hidservice)
 binder_call(hidservice, system_server)
