@@ -20,6 +20,45 @@
 #    /dev/block/my_dev u:object_r:my_dev:s0
 #
 
+###########################################
+# Partition expansion macros
+#
+# These macros expand multi-partition paths into explicit static entries
+# at build time to improve lookup speed at run time. In general, you can use
+# the path and context as-is. The only exception is if your path is a regex
+# with ",". In this case, you must use m4 quotes:
+#   VENDOR(`/test(/[^/]+){0,2}',  `u:object_r:vendor_apex_file:s0')
+#
+
+define(`VENDOR', `/vendor$1 $2
+/system/vendor$1 $2')
+
+define(`ODM_VENDOR', `/odm$1 $2
+/vendor/odm$1 $2
+/vendor$1 $2
+/system/vendor$1 $2')
+
+define(`ODM', `/odm$1 $2
+/vendor/odm$1 $2')
+
+define(`PRODUCT', `/product$1 $2
+/system/product$1 $2')
+
+define(`SYSTEM_EXT', `/system_ext$1 $2
+/system/system_ext$1 $2')
+
+define(`SYSTEM_PRODUCT', `/system$1 $2
+/product$1 $2')
+
+define(`VENDOR_DLKM', `/vendor_dlkm$1 $2
+/vendor/vendor_dlkm$1 $2
+/system/vendor/vendor_dlkm$1 $2')
+
+define(`ODM_DLKM', `/odm_dlkm$1 $2
+/vendor/odm_dlkm$1 $2
+/system/vendor/odm_dlkm$1 $2')
+
+###########################################
 # Root
 /                   u:object_r:rootfs:s0
 
@@ -438,69 +477,69 @@
 #############################
 # Vendor files
 #
-/(vendor|system/vendor)(/.*)?                  u:object_r:vendor_file:s0
-/(vendor|system/vendor)/bin/sh                 u:object_r:vendor_shell_exec:s0
-/(vendor|system/vendor)/bin/toybox_vendor      u:object_r:vendor_toolbox_exec:s0
-/(vendor|system/vendor)/bin/toolbox            u:object_r:vendor_toolbox_exec:s0
-/(vendor|system/vendor)/bin/modprobe           u:object_r:vendor_toolbox_exec:s0
-/(vendor|system/vendor)/etc(/.*)?              u:object_r:vendor_configs_file:s0
-/(vendor|system/vendor)/etc/cgroups\.json      u:object_r:vendor_cgroup_desc_file:s0
-/(vendor|system/vendor)/etc/dma_heap\.json     u:object_r:vendor_dma_heap_config_file:s0
-/(vendor|system/vendor)/etc/task_profiles\.json    u:object_r:vendor_task_profiles_file:s0
-/(vendor|system/vendor)/etc/avf/microdroid(/.*)?   u:object_r:vendor_microdroid_file:s0
-/(vendor|system/vendor)/etc/avf/vm_profiles\.json   u:object_r:vendor_vm_profiles_file:s0
+VENDOR((/.*)?,                               u:object_r:vendor_file:s0)
+VENDOR(/bin/sh,                              u:object_r:vendor_shell_exec:s0)
+VENDOR(/bin/toybox_vendor,                   u:object_r:vendor_toolbox_exec:s0)
+VENDOR(/bin/toolbox,                         u:object_r:vendor_toolbox_exec:s0)
+VENDOR(/bin/modprobe,                        u:object_r:vendor_toolbox_exec:s0)
+VENDOR(/etc(/.*)?,                           u:object_r:vendor_configs_file:s0)
+VENDOR(/etc/cgroups\.json,                   u:object_r:vendor_cgroup_desc_file:s0)
+VENDOR(/etc/dma_heap\.json,                  u:object_r:vendor_dma_heap_config_file:s0)
+VENDOR(/etc/task_profiles\.json,             u:object_r:vendor_task_profiles_file:s0)
+VENDOR(/etc/avf/microdroid(/.*)?,            u:object_r:vendor_microdroid_file:s0)
+VENDOR(/etc/avf/vm_profiles\.json,           u:object_r:vendor_vm_profiles_file:s0)
 
-/(vendor|system/vendor)/lib(64)?/egl(/.*)?     u:object_r:same_process_hal_file:s0
+VENDOR(/lib(64)?/egl(/.*)?,                  u:object_r:same_process_hal_file:s0)
 
-/(vendor|system/vendor)/lib(64)?/vndk-sp(/.*)? u:object_r:vndk_sp_file:s0
+VENDOR(/lib(64)?/vndk-sp(/.*)?,              u:object_r:vndk_sp_file:s0)
 
-/(vendor|system/vendor)/manifest\.xml           u:object_r:vendor_configs_file:s0
-/(vendor|system/vendor)/compatibility_matrix\.xml u:object_r:vendor_configs_file:s0
-/(vendor|system/vendor)/etc/vintf(/.*)?        u:object_r:vendor_configs_file:s0
-/(vendor|system/vendor)/app(/.*)?              u:object_r:vendor_app_file:s0
-/(vendor|system/vendor)/priv-app(/.*)?         u:object_r:vendor_app_file:s0
-/(vendor|system/vendor)/overlay(/.*)?          u:object_r:vendor_overlay_file:s0
-/(vendor|system/vendor)/framework(/.*)?        u:object_r:vendor_framework_file:s0
+VENDOR(/manifest\.xml,                       u:object_r:vendor_configs_file:s0)
+VENDOR(/compatibility_matrix\.xml,           u:object_r:vendor_configs_file:s0)
+VENDOR(/etc/vintf(/.*)?,                     u:object_r:vendor_configs_file:s0)
+VENDOR(/app(/.*)?,                           u:object_r:vendor_app_file:s0)
+VENDOR(/priv-app(/.*)?,                      u:object_r:vendor_app_file:s0)
+VENDOR(/overlay(/.*)?,                       u:object_r:vendor_overlay_file:s0)
+VENDOR(/framework(/.*)?,                     u:object_r:vendor_framework_file:s0)
 
-/(vendor|system/vendor)/bin/misc_writer                        u:object_r:vendor_misc_writer_exec:s0
-/(vendor|system/vendor)/bin/boringssl_self_test(32|64)         u:object_r:vendor_boringssl_self_test_exec:s0
+VENDOR(/bin/misc_writer,                     u:object_r:vendor_misc_writer_exec:s0)
+VENDOR(/bin/boringssl_self_test(32|64),      u:object_r:vendor_boringssl_self_test_exec:s0)
 
-/(vendor|system/vendor)/etc/aconfig(/.*)?                      u:object_r:vendor_aconfig_storage_file:s0
+VENDOR(/etc/aconfig(/.*)?,                   u:object_r:vendor_aconfig_storage_file:s0)
 
 /vendor/boot_otas(/.*)?                                        u:object_r:vendor_boot_ota_file:s0
 
 # HAL location
-/(vendor|system/vendor)/lib(64)?/hw            u:object_r:vendor_hal_file:s0
+VENDOR(/lib(64)?/hw,                         u:object_r:vendor_hal_file:s0)
 
-/(vendor|system/vendor)/etc/selinux/vendor_service_contexts u:object_r:vendor_service_contexts_file:s0
+VENDOR(/etc/selinux/vendor_service_contexts,  u:object_r:vendor_service_contexts_file:s0)
 
 #############################
 # OEM and ODM files
 #
-/(odm|vendor/odm)(/.*)?                       u:object_r:vendor_file:s0
-/(odm|vendor/odm)/lib(64)?/egl(/.*)?          u:object_r:same_process_hal_file:s0
-/(odm|vendor/odm)/lib(64)?/hw                 u:object_r:vendor_hal_file:s0
-/(odm|vendor/odm)/lib(64)?/vndk-sp(/.*)?      u:object_r:vndk_sp_file:s0
-/(odm|vendor/odm)/bin/sh                      u:object_r:vendor_shell_exec:s0
-/(odm|vendor/odm)/etc(/.*)?                   u:object_r:vendor_configs_file:s0
-/(odm|vendor/odm)/app(/.*)?                   u:object_r:vendor_app_file:s0
-/(odm|vendor/odm)/priv-app(/.*)?              u:object_r:vendor_app_file:s0
-/(odm|vendor/odm)/overlay(/.*)?               u:object_r:vendor_overlay_file:s0
-/(odm|vendor/odm)/framework(/.*)?             u:object_r:vendor_framework_file:s0
+ODM((/.*)?,                                  u:object_r:vendor_file:s0)
+ODM(/lib(64)?/egl(/.*)?,                     u:object_r:same_process_hal_file:s0)
+ODM(/lib(64)?/hw,                            u:object_r:vendor_hal_file:s0)
+ODM(/lib(64)?/vndk-sp(/.*)?,                 u:object_r:vndk_sp_file:s0)
+ODM(/bin/sh,                                 u:object_r:vendor_shell_exec:s0)
+ODM(/etc(/.*)?,                              u:object_r:vendor_configs_file:s0)
+ODM(/app(/.*)?,                              u:object_r:vendor_app_file:s0)
+ODM(/priv-app(/.*)?,                         u:object_r:vendor_app_file:s0)
+ODM(/overlay(/.*)?,                          u:object_r:vendor_overlay_file:s0)
+ODM(/framework(/.*)?,                        u:object_r:vendor_framework_file:s0)
 
 # secure-element service: vendor uuid mapping config file
-/(odm|vendor/odm|vendor|system/vendor)/etc/hal_uuid_map_(.*)?\.xml    u:object_r:vendor_uuid_mapping_config_file:s0
+ODM_VENDOR(/etc/hal_uuid_map_(.*)?\.xml,     u:object_r:vendor_uuid_mapping_config_file:s0)
 
 # APEX packages
-/(odm|vendor/odm|vendor|system/vendor)/apex(/[^/]+){0,2}              u:object_r:vendor_apex_file:s0
+ODM_VENDOR(`/apex(/[^/]+){0,2}',             `u:object_r:vendor_apex_file:s0')
 
 # Input configuration
-/(odm|vendor/odm|vendor|system/vendor)/usr/keylayout(/.*)?            u:object_r:vendor_keylayout_file:s0
-/(odm|vendor/odm|vendor|system/vendor)/usr/keylayout(/.*)?\.kl        u:object_r:vendor_keylayout_file:s0
-/(odm|vendor/odm|vendor|system/vendor)/usr/keychars(/.*)?             u:object_r:vendor_keychars_file:s0
-/(odm|vendor/odm|vendor|system/vendor)/usr/keychars(/.*)?\.kcm        u:object_r:vendor_keychars_file:s0
-/(odm|vendor/odm|vendor|system/vendor)/usr/idc(/.*)?                  u:object_r:vendor_idc_file:s0
-/(odm|vendor/odm|vendor|system/vendor)/usr/idc(/.*)?\.idc             u:object_r:vendor_idc_file:s0
+ODM_VENDOR(/usr/keylayout(/.*)?,             u:object_r:vendor_keylayout_file:s0)
+ODM_VENDOR(/usr/keylayout(/.*)?\.kl,         u:object_r:vendor_keylayout_file:s0)
+ODM_VENDOR(/usr/keychars(/.*)?,              u:object_r:vendor_keychars_file:s0)
+ODM_VENDOR(/usr/keychars(/.*)?\.kcm,         u:object_r:vendor_keychars_file:s0)
+ODM_VENDOR(/usr/idc(/.*)?,                   u:object_r:vendor_idc_file:s0)
+ODM_VENDOR(/usr/idc(/.*)?\.idc,              u:object_r:vendor_idc_file:s0)
 
 /oem(/.*)?              u:object_r:oemfs:s0
 /oem/overlay(/.*)?      u:object_r:vendor_overlay_file:s0
@@ -513,90 +552,90 @@
 /odm/etc/selinux/precompiled_sepolicy                           u:object_r:sepolicy_file:s0
 /odm/etc/selinux/precompiled_sepolicy\.plat_and_mapping\.sha256 u:object_r:sepolicy_file:s0
 
-/(odm|vendor/odm)/etc/selinux/odm_sepolicy\.cil                 u:object_r:sepolicy_file:s0
-/(odm|vendor/odm)/etc/selinux/odm_file_contexts                 u:object_r:file_contexts_file:s0
-/(odm|vendor/odm)/etc/selinux/odm_seapp_contexts                u:object_r:seapp_contexts_file:s0
-/(odm|vendor/odm)/etc/selinux/odm_property_contexts             u:object_r:property_contexts_file:s0
-/(odm|vendor/odm)/etc/selinux/odm_service_contexts              u:object_r:vendor_service_contexts_file:s0
-/(odm|vendor/odm)/etc/selinux/odm_hwservice_contexts            u:object_r:hwservice_contexts_file:s0
-/(odm|vendor/odm)/etc/selinux/odm_keystore2_key_contexts        u:object_r:keystore2_key_contexts_file:s0
-/(odm|vendor/odm)/etc/selinux/odm_mac_permissions\.xml          u:object_r:mac_perms_file:s0
-/(odm|vendor/odm)/etc/selinux/odm_tee_service_contexts          u:object_r:tee_service_contexts_file:s0
+ODM(/etc/selinux/odm_sepolicy\.cil,          u:object_r:sepolicy_file:s0)
+ODM(/etc/selinux/odm_file_contexts,          u:object_r:file_contexts_file:s0)
+ODM(/etc/selinux/odm_seapp_contexts,         u:object_r:seapp_contexts_file:s0)
+ODM(/etc/selinux/odm_property_contexts,      u:object_r:property_contexts_file:s0)
+ODM(/etc/selinux/odm_service_contexts,       u:object_r:vendor_service_contexts_file:s0)
+ODM(/etc/selinux/odm_hwservice_contexts,     u:object_r:hwservice_contexts_file:s0)
+ODM(/etc/selinux/odm_keystore2_key_contexts,  u:object_r:keystore2_key_contexts_file:s0)
+ODM(/etc/selinux/odm_mac_permissions\.xml,   u:object_r:mac_perms_file:s0)
+ODM(/etc/selinux/odm_tee_service_contexts,   u:object_r:tee_service_contexts_file:s0)
 
 #############################
 # Product files
 #
-/(product|system/product)(/.*)?                                 u:object_r:system_file:s0
-/(product|system/product)/etc/group                             u:object_r:system_group_file:s0
-/(product|system/product)/etc/passwd                            u:object_r:system_passwd_file:s0
-/(product|system/product)/overlay(/.*)?                         u:object_r:system_file:s0
+PRODUCT((/.*)?,                              u:object_r:system_file:s0)
+PRODUCT(/etc/group,                          u:object_r:system_group_file:s0)
+PRODUCT(/etc/passwd,                         u:object_r:system_passwd_file:s0)
+PRODUCT(/overlay(/.*)?,                      u:object_r:system_file:s0)
 
-/(product|system/product)/etc/selinux/product_file_contexts      u:object_r:file_contexts_file:s0
-/(product|system/product)/etc/selinux/product_hwservice_contexts u:object_r:hwservice_contexts_file:s0
-/(product|system/product)/etc/selinux/product_keystore2_key_contexts u:object_r:keystore2_key_contexts_file:s0
-/(product|system/product)/etc/selinux/product_property_contexts  u:object_r:property_contexts_file:s0
-/(product|system/product)/etc/selinux/product_seapp_contexts     u:object_r:seapp_contexts_file:s0
-/(product|system/product)/etc/selinux/product_service_contexts   u:object_r:service_contexts_file:s0
-/(product|system/product)/etc/selinux/product_mac_permissions\.xml u:object_r:mac_perms_file:s0
-/(product|system/product)/etc/selinux/product_tee_service_contexts  u:object_r:tee_service_contexts_file:s0
+PRODUCT(/etc/selinux/product_file_contexts,  u:object_r:file_contexts_file:s0)
+PRODUCT(/etc/selinux/product_hwservice_contexts,  u:object_r:hwservice_contexts_file:s0)
+PRODUCT(/etc/selinux/product_keystore2_key_contexts,  u:object_r:keystore2_key_contexts_file:s0)
+PRODUCT(/etc/selinux/product_property_contexts,  u:object_r:property_contexts_file:s0)
+PRODUCT(/etc/selinux/product_seapp_contexts,  u:object_r:seapp_contexts_file:s0)
+PRODUCT(/etc/selinux/product_service_contexts,  u:object_r:service_contexts_file:s0)
+PRODUCT(/etc/selinux/product_mac_permissions\.xml,  u:object_r:mac_perms_file:s0)
+PRODUCT(/etc/selinux/product_tee_service_contexts,  u:object_r:tee_service_contexts_file:s0)
 
-/(product|system/product)/lib(64)?(/.*)?                         u:object_r:system_lib_file:s0
+PRODUCT(/lib(64)?(/.*)?,                     u:object_r:system_lib_file:s0)
 
-/(product|system/product)/etc/security/adb_keys                 u:object_r:adb_keys_file:s0
-/(product|system/product)/etc/aconfig(/.*)?                     u:object_r:system_aconfig_storage_file:s0
+PRODUCT(/etc/security/adb_keys,              u:object_r:adb_keys_file:s0)
+PRODUCT(/etc/aconfig(/.*)?,                  u:object_r:system_aconfig_storage_file:s0)
 
-/(product|system/product)/etc/avf/vm_profiles\.json              u:object_r:vm_profiles_file:s0
+PRODUCT(/etc/avf/vm_profiles\.json,          u:object_r:vm_profiles_file:s0)
 
 #############################
 # SystemExt files
 #
-/(system_ext|system/system_ext)(/.*)?               u:object_r:system_file:s0
-/(system_ext|system/system_ext)/etc/group           u:object_r:system_group_file:s0
-/(system_ext|system/system_ext)/etc/passwd          u:object_r:system_passwd_file:s0
-/(system_ext|system/system_ext)/overlay(/.*)?       u:object_r:vendor_overlay_file:s0
+SYSTEM_EXT((/.*)?,                           u:object_r:system_file:s0)
+SYSTEM_EXT(/etc/group,                       u:object_r:system_group_file:s0)
+SYSTEM_EXT(/etc/passwd,                      u:object_r:system_passwd_file:s0)
+SYSTEM_EXT(/overlay(/.*)?,                   u:object_r:vendor_overlay_file:s0)
 
-/(system_ext|system/system_ext)/etc/selinux/system_ext_file_contexts        u:object_r:file_contexts_file:s0
-/(system_ext|system/system_ext)/etc/selinux/system_ext_hwservice_contexts   u:object_r:hwservice_contexts_file:s0
-/(system_ext|system/system_ext)/etc/selinux/system_ext_keystore2_key_contexts u:object_r:keystore2_key_contexts_file:s0
-/(system_ext|system/system_ext)/etc/selinux/system_ext_property_contexts    u:object_r:property_contexts_file:s0
-/(system_ext|system/system_ext)/etc/selinux/system_ext_seapp_contexts       u:object_r:seapp_contexts_file:s0
-/(system_ext|system/system_ext)/etc/selinux/system_ext_service_contexts     u:object_r:service_contexts_file:s0
-/(system_ext|system/system_ext)/etc/selinux/system_ext_mac_permissions\.xml u:object_r:mac_perms_file:s0
-/(system_ext|system/system_ext)/etc/selinux/userdebug_plat_sepolicy\.cil    u:object_r:sepolicy_file:s0
+SYSTEM_EXT(/etc/selinux/system_ext_file_contexts,  u:object_r:file_contexts_file:s0)
+SYSTEM_EXT(/etc/selinux/system_ext_hwservice_contexts,  u:object_r:hwservice_contexts_file:s0)
+SYSTEM_EXT(/etc/selinux/system_ext_keystore2_key_contexts,  u:object_r:keystore2_key_contexts_file:s0)
+SYSTEM_EXT(/etc/selinux/system_ext_property_contexts,  u:object_r:property_contexts_file:s0)
+SYSTEM_EXT(/etc/selinux/system_ext_seapp_contexts,  u:object_r:seapp_contexts_file:s0)
+SYSTEM_EXT(/etc/selinux/system_ext_service_contexts,  u:object_r:service_contexts_file:s0)
+SYSTEM_EXT(/etc/selinux/system_ext_mac_permissions\.xml,  u:object_r:mac_perms_file:s0)
+SYSTEM_EXT(/etc/selinux/userdebug_plat_sepolicy\.cil,  u:object_r:sepolicy_file:s0)
 
-/(system_ext|system/system_ext)/bin/aidl_lazy_test_server    u:object_r:aidl_lazy_test_server_exec:s0
-/(system_ext|system/system_ext)/bin/aidl_lazy_cb_test_server u:object_r:aidl_lazy_test_server_exec:s0
-/(system_ext|system/system_ext)/bin/hidl_lazy_test_server    u:object_r:hidl_lazy_test_server_exec:s0
-/(system_ext|system/system_ext)/bin/hidl_lazy_cb_test_server u:object_r:hidl_lazy_test_server_exec:s0
-/(system_ext|system/system_ext)/bin/hwservicemanager         u:object_r:hwservicemanager_exec:s0
-/(system_ext|system/system_ext)/bin/hw/android\.hidl\.allocator@1\.0-service u:object_r:hal_allocator_default_exec:s0
-/(system_ext|system/system_ext)/bin/rkp_cert_processor       u:object_r:rkp_cert_processor_exec:s0
-/(system_ext|system/system_ext)/bin/serialservice            u:object_r:serialservice_exec:s0
-/(system_ext|system/system_ext)/bin/wificond                 u:object_r:wificond_exec:s0
+SYSTEM_EXT(/bin/aidl_lazy_test_server,       u:object_r:aidl_lazy_test_server_exec:s0)
+SYSTEM_EXT(/bin/aidl_lazy_cb_test_server,    u:object_r:aidl_lazy_test_server_exec:s0)
+SYSTEM_EXT(/bin/hidl_lazy_test_server,       u:object_r:hidl_lazy_test_server_exec:s0)
+SYSTEM_EXT(/bin/hidl_lazy_cb_test_server,    u:object_r:hidl_lazy_test_server_exec:s0)
+SYSTEM_EXT(/bin/hwservicemanager,            u:object_r:hwservicemanager_exec:s0)
+SYSTEM_EXT(/bin/hw/android\.hidl\.allocator@1\.0-service,  u:object_r:hal_allocator_default_exec:s0)
+SYSTEM_EXT(/bin/rkp_cert_processor,          u:object_r:rkp_cert_processor_exec:s0)
+SYSTEM_EXT(/bin/serialservice,               u:object_r:serialservice_exec:s0)
+SYSTEM_EXT(/bin/wificond,                    u:object_r:wificond_exec:s0)
 
-/(system_ext|system/system_ext)/bin/canhalconfigurator(-aidl)? u:object_r:canhalconfigurator_exec:s0
+SYSTEM_EXT(/bin/canhalconfigurator(-aidl)?,  u:object_r:canhalconfigurator_exec:s0)
 
-/(system_ext|system/system_ext)/lib(64)?(/.*)?      u:object_r:system_lib_file:s0
+SYSTEM_EXT(/lib(64)?(/.*)?,                  u:object_r:system_lib_file:s0)
 
-/(system_ext|system/system_ext)/etc/aconfig(/.*)?                u:object_r:system_aconfig_storage_file:s0
-/(system_ext|system/system_ext)/etc/selinux/system_ext_tee_service_contexts  u:object_r:tee_service_contexts_file:s0
-/(system_ext|system/system_ext)/bin/hw/android\.hardware\.drm-service\.widevine\.system   u:object_r:hal_widevine_system_exec:s0
-/(system_ext|system/system_ext)/bin/userdata_alias_remove u:object_r:userdata_alias_remove_exec:s0
-/(system_ext|system/system_ext)/etc/avf/vm_profiles\.json  u:object_r:vm_profiles_file:s0
+SYSTEM_EXT(/etc/aconfig(/.*)?,               u:object_r:system_aconfig_storage_file:s0)
+SYSTEM_EXT(/etc/selinux/system_ext_tee_service_contexts,  u:object_r:tee_service_contexts_file:s0)
+SYSTEM_EXT(/bin/hw/android\.hardware\.drm-service\.widevine\.system,  u:object_r:hal_widevine_system_exec:s0)
+SYSTEM_EXT(/bin/userdata_alias_remove,       u:object_r:userdata_alias_remove_exec:s0)
+SYSTEM_EXT(/etc/avf/vm_profiles\.json,       u:object_r:vm_profiles_file:s0)
 
 #############################
 # VendorDlkm files
 # This includes VENDOR Dynamically Loadable Kernel Modules and other misc files.
 #
-/(vendor_dlkm|vendor/vendor_dlkm|system/vendor/vendor_dlkm)(/.*)?         u:object_r:vendor_file:s0
-/(vendor_dlkm|vendor/vendor_dlkm|system/vendor/vendor_dlkm)/etc(/.*)?     u:object_r:vendor_configs_file:s0
+VENDOR_DLKM((/.*)?,                          u:object_r:vendor_file:s0)
+VENDOR_DLKM(/etc(/.*)?,                      u:object_r:vendor_configs_file:s0)
 
 #############################
 # OdmDlkm files
 # This includes ODM Dynamically Loadable Kernel Modules and other misc files.
 #
-/(odm_dlkm|vendor/odm_dlkm|system/vendor/odm_dlkm)(/.*)?                  u:object_r:vendor_file:s0
-/(odm_dlkm|vendor/odm_dlkm|system/vendor/odm_dlkm)/etc(/.*)?              u:object_r:vendor_configs_file:s0
+ODM_DLKM((/.*)?,                             u:object_r:vendor_file:s0)
+ODM_DLKM(/etc(/.*)?,                         u:object_r:vendor_configs_file:s0)
 
 #############################
 # Vendor files from /(product|system/product)/vendor_overlay
@@ -604,7 +643,7 @@
 # NOTE: For additional vendor file contexts for vendor overlay files,
 # use device specific file_contexts.
 #
-/(product|system/product)/vendor_overlay/[0-9]+/.*          u:object_r:vendor_file:s0
+PRODUCT(/vendor_overlay/[0-9]+/.*,           u:object_r:vendor_file:s0)
 
 #############################
 # Data files
@@ -1000,8 +1039,8 @@
 
 #############################
 # /postinstall file contexts
-/(system|product)/bin/check_dynamic_partitions  u:object_r:postinstall_exec:s0
-/(system|product)/bin/otapreopt_script          u:object_r:postinstall_exec:s0
+SYSTEM_PRODUCT(/bin/check_dynamic_partitions,  u:object_r:postinstall_exec:s0)
+SYSTEM_PRODUCT(/bin/otapreopt_script,        u:object_r:postinstall_exec:s0)
 
 #############################
 # For Pre-reboot Dexopt (see art/dexopt_chroot_setup/README.md)

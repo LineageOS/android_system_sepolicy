@@ -12,3 +12,6 @@ net_domain(platform_app)
 bluetooth_domain(platform_app)
 
 platform_app_domain(platform_app)
+
+# Allow SystemUI to query desktop top-level Bluetooth status
+get_prop(platform_app, settings_config_prop)
