@@ -54,6 +54,7 @@ allow profcollectd self:perf_event { cpu open read write };
 allow profcollectd proc_meminfo:file r_file_perms;
 
 # Allow profcollectd to check if ARM ETE/TRBE hardware is available.
+allow profcollectd sysfs:dir r_dir_perms;
 r_dir_file(profcollectd, sysfs_devices_cs_etm)
 
 # ==============================================
