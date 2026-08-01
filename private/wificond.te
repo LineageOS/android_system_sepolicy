@@ -31,6 +31,9 @@ r_dir_file(wificond, proc_net_type)
 
 # allow wificond to check permission for dumping logs
 allow wificond permission_service:service_manager find;
+# Allow tracking permission cache invalidations via shared memory
+allow wificond system_server:fd use;
+allow wificond system_server:memfd_file { getattr map read write };
 
 # dumpstate support
 allow wificond dumpstate:fd use;
