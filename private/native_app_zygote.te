@@ -1,6 +1,10 @@
 type native_app_zygote, domain;
+type native_app_zygote_tmpfs, file_type;
 
 typeattribute native_app_zygote coredomain;
+
+tmpfs_domain(native_app_zygote);
+typeattribute native_app_zygote_tmpfs tmpfs_type;
 
 # Set the UID/GID of the process.
 # This will be further limited to a range of isolated UIDs with seccomp.
@@ -48,6 +52,8 @@ get_prop(native_app_zygote, device_config_runtime_native_boot_prop)
 # Send unsolicited message to system_server
 unix_socket_send(native_app_zygote, system_unsolzygote, system_server)
 
+# Allow exec mapping from tmpfs for binary translation
+allow native_app_zygote native_app_zygote_tmpfs:file execute;
 # Allow exec mapping from memfds for binary translation
 allow native_app_zygote self:memfd_file execute;
 
