@@ -8,3 +8,5 @@ allow hal_graphics_composer_default hal_graphics_composer_server_tmpfs:file { ge
 
 # b/68864350
 dontaudit hal_graphics_composer_default unlabeled:dir search;
+
+allow hal_graphics_composer_default cgroup_v2:file r_file_perms;

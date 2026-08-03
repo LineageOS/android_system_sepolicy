@@ -528,6 +528,7 @@
 /vendor/etc                                                       vendor_configs_file
 /vendor/etc/does_not_exist                                        vendor_configs_file
 /vendor/etc/aconfig                                               vendor_aconfig_storage_file
+/system/vendor/etc/aconfig/test                                   vendor_aconfig_storage_file
 /system/vendor/etc                                                vendor_configs_file
 /system/vendor/etc/does_not_exist                                 vendor_configs_file
 /vendor/etc/cgroups.json                                          vendor_cgroup_desc_file
@@ -535,6 +536,7 @@
 /vendor/etc/task_profiles.json                                    vendor_task_profiles_file
 /system/vendor/etc/task_profiles.json                             vendor_task_profiles_file
 /vendor/etc/dma_heap.json                                         vendor_dma_heap_config_file
+/system/vendor/etc/dma_heap.json                                  vendor_dma_heap_config_file
 
 /vendor/lib/egl                                                   same_process_hal_file
 /vendor/lib64/egl                                                 same_process_hal_file
@@ -582,7 +584,9 @@
 /system/vendor/framework/test                                     vendor_framework_file
 /vendor/etc/avf/microdroid                                        vendor_microdroid_file
 /vendor/etc/avf/microdroid/test                                   vendor_microdroid_file
+/system/vendor/etc/avf/microdroid/test                            vendor_microdroid_file
 /vendor/etc/avf/vm_profiles.json                                  vendor_vm_profiles_file
+/system/vendor/etc/avf/vm_profiles.json                           vendor_vm_profiles_file
 
 /vendor/apex                                                      vendor_apex_file
 /vendor/apex/test                                                 vendor_apex_file
@@ -592,6 +596,12 @@
 /system/vendor/apex/test                                          vendor_apex_file
 /system/vendor/apex/test/test                                     vendor_apex_file
 /system/vendor/apex/test/test/test                                vendor_file
+/odm/apex                                                         vendor_apex_file
+/odm/apex/test                                                    vendor_apex_file
+/odm/apex/test/test                                               vendor_apex_file
+/vendor/odm/apex                                                  vendor_apex_file
+/vendor/odm/apex/test                                             vendor_apex_file
+/vendor/odm/apex/test/test                                        vendor_apex_file
 /vendor/bin/misc_writer                                           vendor_misc_writer_exec
 /system/vendor/bin/misc_writer                                    vendor_misc_writer_exec
 /vendor/bin/boringssl_self_test32                                 vendor_boringssl_self_test_exec
@@ -666,31 +676,40 @@
 
 /odm/usr/keylayout.kl                                             vendor_keylayout_file
 /odm/usr/keylayout/test.kl                                        vendor_keylayout_file
+/odm/usr/keylayout/test                                           vendor_keylayout_file
 /vendor/odm/usr/keylayout.kl                                      vendor_keylayout_file
 /vendor/odm/usr/keylayout/test.kl                                 vendor_keylayout_file
+/vendor/odm/usr/keylayout/test                                    vendor_keylayout_file
 /vendor/usr/keylayout                                             vendor_keylayout_file
 /vendor/usr/keylayout.kl                                          vendor_keylayout_file
 /vendor/usr/keylayout/test.kl                                     vendor_keylayout_file
 /system/vendor/usr/keylayout.kl                                   vendor_keylayout_file
 /system/vendor/usr/keylayout/test.kl                              vendor_keylayout_file
+/system/vendor/usr/keylayout/test                                 vendor_keylayout_file
 /odm/usr/keychars.kcm                                             vendor_keychars_file
 /odm/usr/keychars/test.kcm                                        vendor_keychars_file
+/odm/usr/keychars/test                                            vendor_keychars_file
 /vendor/odm/usr/keychars.kcm                                      vendor_keychars_file
 /vendor/odm/usr/keychars/test.kcm                                 vendor_keychars_file
+/vendor/odm/usr/keychars/test                                     vendor_keychars_file
 /vendor/usr/keychars                                              vendor_keychars_file
 /vendor/usr/keychars.kcm                                          vendor_keychars_file
 /vendor/usr/keychars/test.kcm                                     vendor_keychars_file
 /system/vendor/usr/keychars.kcm                                   vendor_keychars_file
 /system/vendor/usr/keychars/test.kcm                              vendor_keychars_file
+/system/vendor/usr/keychars/test                                  vendor_keychars_file
 /odm/usr/idc.idc                                                  vendor_idc_file
 /odm/usr/idc/test.idc                                             vendor_idc_file
+/odm/usr/idc/test                                                 vendor_idc_file
 /vendor/odm/usr/idc.idc                                           vendor_idc_file
 /vendor/odm/usr/idc/test.idc                                      vendor_idc_file
+/vendor/odm/usr/idc/test                                          vendor_idc_file
 /vendor/usr/idc                                                   vendor_idc_file
 /vendor/usr/idc.idc                                               vendor_idc_file
 /vendor/usr/idc/test.idc                                          vendor_idc_file
 /system/vendor/usr/idc.idc                                        vendor_idc_file
 /system/vendor/usr/idc/test.idc                                   vendor_idc_file
+/system/vendor/usr/idc/test                                       vendor_idc_file
 
 /oem                                                              oemfs
 /oem/does_not_exist                                               oemfs
@@ -781,6 +800,8 @@
 /system/system_ext/overlay/does_not_exist                         vendor_overlay_file
 /system_ext/etc/aconfig                                           system_aconfig_storage_file
 /product/etc/aconfig                                              system_aconfig_storage_file
+/system/product/etc/aconfig/test                                  system_aconfig_storage_file
+/system/system_ext/etc/aconfig/test                               system_aconfig_storage_file
 
 /system_ext/etc/selinux/system_ext_file_contexts                  file_contexts_file
 /system/system_ext/etc/selinux/system_ext_file_contexts           file_contexts_file
@@ -1420,3 +1441,4 @@
 
 /system/bin/modprobe                                              toolbox_exec
 /vendor/bin/modprobe                                              vendor_toolbox_exec
+/system/vendor/bin/modprobe                                       vendor_toolbox_exec
