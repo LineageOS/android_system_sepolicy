@@ -34,6 +34,8 @@ allow bpfloader self:capability { chown sys_admin net_admin };
 allow bpfloader self:global_capability2_class_set { bpf perfmon syslog };
 
 allow bpfloader sysfs_fs_fuse_bpf:file r_file_perms;
+allow bpfloader sysfs_kprobe:dir search;
+allow bpfloader sysfs_kprobe:file r_file_perms;
 
 allow bpfloader proc_bpf:file rw_file_perms;
 
