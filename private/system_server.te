@@ -1937,6 +1937,14 @@ neverallow system_server *:process ptrace;
 # Allow system_server to read the userspace AOA enabled property.
 get_prop(system_server, usb_userspace_aoa_enabled_prop)
 
+# Allow system_server to read the USB host authorization enabled property.
+get_prop(system_server, usb_host_authorization_enabled_prop)
+
+# Allow system_server to read the USB4 pci authorization and mode selection
+# enabled properties.
+get_prop(system_server, usb_usb4_pci_authorization_enabled_prop)
+get_prop(system_server, usb_usb4_mode_selection_enabled_prop)
+
 # Allow system_server to read the remote_provisioning.*.rkp_only property;
 get_prop(system_server,remote_prov_prop)
 
