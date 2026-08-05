@@ -641,6 +641,9 @@ allow init {
   sysfs_zram
 }:file setattr;
 
+# Set usermodehelpers.
+allow init { usermodehelper sysfs_usermodehelper }:file rw_file_perms;
+
 allow init self:global_capability_class_set net_admin;
 
 # Reboot.
