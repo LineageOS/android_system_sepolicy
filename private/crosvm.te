@@ -152,6 +152,8 @@ is_flag_enabled(RELEASE_AVF_SUPPORT_CUSTOM_VM_WITH_PARAVIRTUALIZED_DEVICES, `
   allow crosvm_domain vmlauncher_app_data_file:file { read write map };
   allow crosvm_domain vmlauncher_app:unix_stream_socket connectto;
   allow crosvm_domain appdomain_tmpfs:file { getattr read write map };
+  allow crosvm_domain vmlauncher_app:fd use;
+  allow crosvm_domain vmlauncher_app:memfd_file { read write map };
 
   # Allow crosvm to use USB device fds passed from virtualizationservice for device passthrough.
   # Note: open is NOT granted; fds are inherited from the privileged service.
