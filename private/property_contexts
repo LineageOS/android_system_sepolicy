@@ -1882,6 +1882,13 @@ ro.usb.uvc.enabled      u:object_r:usb_uvc_enabled_prop:s0 exact bool
 # Userspace AOA property
 ro.usb.userspace.aoa.enabled      u:object_r:usb_userspace_aoa_enabled_prop:s0 exact bool
 
+# USB Authorization support property
+usb.host.authorization.enabled    u:object_r:usb_host_authorization_enabled_prop:s0 exact bool
+
+# USB4 support property
+usb.usb4.pci_authorization.enabled    u:object_r:usb_usb4_pci_authorization_enabled_prop:s0 exact bool
+usb.usb4.mode_selection.enabled       u:object_r:usb_usb4_mode_selection_enabled_prop:s0 exact bool
+
 # Properties for Quick Start setup.
 ro.quick_start.oem_id u:object_r:quick_start_prop:s0 exact string
 ro.quick_start.device_id u:object_r:quick_start_prop:s0 exact string
