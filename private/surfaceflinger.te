@@ -118,6 +118,9 @@ allow surfaceflinger window_service:service_manager find;
 allow surfaceflinger inputflinger_service:service_manager find;
 allow surfaceflinger gpu_service:service_manager find;
 
+# Allow tracking permission cache invalidations via shared memory
+allow surfaceflinger system_server:memfd_file { getattr map read write };
+
 # allow self to set SCHED_FIFO
 allow surfaceflinger self:global_capability_class_set sys_nice;
 allow surfaceflinger proc_meminfo:file r_file_perms;

@@ -23,3 +23,6 @@ allow fingerprintd keystore:keystore2 { add_auth };
 # For permissions checking
 binder_call(fingerprintd, system_server);
 allow fingerprintd permission_service:service_manager find;
+# Allow tracking permission cache invalidations via shared memory
+allow fingerprintd system_server:fd use;
+allow fingerprintd system_server:memfd_file { getattr map read write };
