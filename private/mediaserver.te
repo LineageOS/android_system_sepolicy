@@ -175,6 +175,8 @@ allow mediaserver hal_graphics_composer:fd use;
 allow mediaserver hal_camera:fd use;
 
 allow mediaserver system_server:fd use;
+# Allow tracking permission cache invalidations via shared memory
+allow mediaserver system_server:memfd_file { getattr map read write };
 
 # b/120491318 allow mediaserver to access void:fd
 allow mediaserver vold:fd use;
