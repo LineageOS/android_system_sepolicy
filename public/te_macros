@@ -577,7 +577,8 @@ $1
 # Not compatible property
 # SELinux rules which apply only to devices without compatible property
 #
-define(`not_compatible_property', ifelse(target_compatible_property, `true', , $1))
+define(`not_compatible_property', ifelse(target_compatible_property, `true', ,
+ifelse(target_compatible_property, `cts', , $1)))
 
 #####################################
 # Userdebug or eng builds

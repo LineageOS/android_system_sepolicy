@@ -71,6 +71,7 @@ func (b *bugMap) GenerateAndroidBuildActions(ctx android.ModuleContext) {
 
 	b.installPath = android.PathForModuleInstall(ctx, "etc", "selinux")
 	b.installSource = out
+	ctx.SetOutputFiles(android.Paths{out}, "")
 	ctx.InstallFile(b.installPath, b.stem(), b.installSource)
 }
 
