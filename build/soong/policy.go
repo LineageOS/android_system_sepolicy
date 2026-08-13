@@ -195,9 +195,6 @@ func (p *policyConfCommonProperties) withAsan(ctx android.ModuleContext) string 
 }
 
 func (p *policyConfCommonProperties) sepolicySplit(ctx android.ModuleContext) string {
-	if p.cts() {
-		return "cts"
-	}
 	if p.isTargetRecovery(ctx) {
 		return "false"
 	}
@@ -205,9 +202,6 @@ func (p *policyConfCommonProperties) sepolicySplit(ctx android.ModuleContext) st
 }
 
 func (p *policyConfCommonProperties) compatibleProperty(ctx android.ModuleContext) string {
-	if p.cts() {
-		return "cts"
-	}
 	if p.isTargetRecovery(ctx) {
 		return "false"
 	}
@@ -215,9 +209,6 @@ func (p *policyConfCommonProperties) compatibleProperty(ctx android.ModuleContex
 }
 
 func (p *policyConfCommonProperties) trebleSyspropNeverallow(ctx android.ModuleContext) string {
-	if p.cts() {
-		return "cts"
-	}
 	if p.isTargetRecovery(ctx) {
 		return "false"
 	}
@@ -225,9 +216,6 @@ func (p *policyConfCommonProperties) trebleSyspropNeverallow(ctx android.ModuleC
 }
 
 func (p *policyConfCommonProperties) enforceSyspropOwner(ctx android.ModuleContext) string {
-	if p.cts() {
-		return "cts"
-	}
 	if p.isTargetRecovery(ctx) {
 		return "false"
 	}
@@ -235,16 +223,10 @@ func (p *policyConfCommonProperties) enforceSyspropOwner(ctx android.ModuleConte
 }
 
 func (p *policyConfCommonProperties) enforceDebugfsRestrictions(ctx android.ModuleContext) string {
-	if p.cts() {
-		return "cts"
-	}
 	return strconv.FormatBool(ctx.DeviceConfig().BuildDebugfsRestrictionsEnabled())
 }
 
 func (p *policyConfCommonProperties) restrictAshmemUsage(ctx android.ModuleContext) string {
-	if p.cts() {
-		return "cts"
-	}
 	return strconv.FormatBool(ctx.DeviceConfig().RestrictsAshmemUsage())
 }
 
@@ -305,6 +287,7 @@ func (p *policyConfCommonProperties) transformPolicyToConf(ctx android.ModuleCon
 		FlagWithArg("-D target_with_dexpreopt=", strconv.FormatBool(ctx.DeviceConfig().WithDexpreopt())).
 		FlagWithArg("-D target_with_native_coverage=", strconv.FormatBool(ctx.DeviceConfig().ClangCoverageEnabled() || ctx.DeviceConfig().GcovCoverageEnabled())).
 		FlagWithArg("-D target_build_variant=", p.buildVariant(ctx)).
+		FlagWithArg("-D is_cts=", strconv.FormatBool(p.cts())).
 		FlagWithArg("-D target_full_treble=", p.sepolicySplit(ctx)).
 		FlagWithArg("-D target_compatible_property=", p.compatibleProperty(ctx)).
 		FlagWithArg("-D target_treble_sysprop_neverallow=", p.trebleSyspropNeverallow(ctx)).
