@@ -71,6 +71,7 @@ var (
 		"android.hardware.contexthub.IContextHub/default":                                    EXCEPTION_NO_FUZZER,
 		"android.hardware.drm.IDrmFactory/clearkey":                                          EXCEPTION_NO_FUZZER,
 		"android.hardware.drm.ICryptoFactory/clearkey":                                       EXCEPTION_NO_FUZZER,
+		"android.hardware.drm.IDecryptFactory/clearkey":                                      []string{"android.hardware.drm-service.clearkey.decrypt_fuzzer"},
 		"android.hardware.dumpstate.IDumpstateDevice/default":                                EXCEPTION_NO_FUZZER,
 		"android.hardware.fastboot.IFastboot/default":                                        EXCEPTION_NO_FUZZER,
 		"android.hardware.gatekeeper.IGatekeeper/default":                                    EXCEPTION_NO_FUZZER,
