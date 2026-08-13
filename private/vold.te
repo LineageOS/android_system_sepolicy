@@ -306,6 +306,7 @@ add_service(vold, fwk_vold_service)
 # Allow vold to call into the system server so it can check permissions.
 binder_call(vold, system_server)
 allow vold permission_service:service_manager find;
+allow vold statsbootstrap_service:service_manager find;
 
 # talk to health storage HAL
 hal_client_domain(vold, hal_health_storage)
