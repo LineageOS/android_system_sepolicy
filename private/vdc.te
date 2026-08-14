@@ -5,6 +5,9 @@ init_daemon_domain(vdc)
 # Allow stdin/out back to vehicle_binding_util
 allow vdc vehicle_binding_util:fd use;
 
+# Allow stdin/out back to userdata_alias_remove
+allow vdc userdata_alias_remove:fd use;
+
 # vdc can be invoked with logwrapper, so let it write to pty
 allow vdc devpts:chr_file rw_file_perms;
 
