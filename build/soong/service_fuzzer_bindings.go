@@ -242,6 +242,7 @@ var (
 		"app_integrity":                                                        EXCEPTION_NO_FUZZER,
 		"app_interaction":                                                      EXCEPTION_NO_FUZZER,
 		"app_lock":                                                             EXCEPTION_NO_FUZZER,
+		"app_personal_context":                                                 EXCEPTION_NO_FUZZER,
 		"app_prediction":                                                       EXCEPTION_NO_FUZZER,
 		"app_search":                                                           EXCEPTION_NO_FUZZER,
 		"apexservice":                                                          EXCEPTION_NO_FUZZER,
