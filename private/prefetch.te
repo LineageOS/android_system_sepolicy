@@ -26,6 +26,9 @@ neverallow {
 # create a map of inodes -> file path.
 allow prefetch rootfs:dir { open read search getattr };
 
+# Allow prefetch to read /proc/vmstat for measuring page faults
+r_dir_file(prefetch, proc_vmstat)
+
 # Ignore denies of reading files in /product/etc/selinux/
 dontaudit prefetch file_contexts_file:file r_file_perms;
 dontaudit prefetch hwservice_contexts_file:file r_file_perms;
