@@ -32,6 +32,10 @@ allow early_virtmgr_domain crosvm_domain:process sigkill;
 allow early_virtmgr_domain apex_info_file:file r_file_perms;
 allow early_virtmgr_domain apex_data_file:dir search;
 
+# Allow early_virtmgr_domain to read vm_profiles.json files.
+allow early_virtmgr_domain vm_profiles_file:file r_file_perms;
+allow early_virtmgr_domain vendor_vm_profiles_file:file r_file_perms;
+
 # Ignore harmless denials on /proc/self/fd
 dontaudit early_virtmgr_domain self:dir write;
 
