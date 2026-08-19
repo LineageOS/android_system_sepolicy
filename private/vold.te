@@ -496,6 +496,7 @@ neverallow vold {
   -servicemanager
   -system_server
   -tee
+  -storageproxyd_system
   userdebug_or_eng(`-su')
 }:binder call;
 
