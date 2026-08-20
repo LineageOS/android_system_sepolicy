@@ -119,7 +119,7 @@ func flagsCollectorFactory() android.Module {
 }
 
 func (f *flagsCollectorModule) DepsMutator(ctx android.BottomUpMutatorContext) {
-	ctx.AddDependenciesWithPredicate(
+	ctx.AddDependenciesIgnoringNamespacesIf(
 		[]string{"se_flags"},
 		flagsDepTag,
 		func(from blueprint.Module, to blueprint.Module) bool {
