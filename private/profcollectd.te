@@ -73,6 +73,9 @@ r_dir_file(profcollectd, apk_data_file)
 r_dir_file(profcollectd, system_file_type)
 r_dir_file(profcollectd, { vendor_file same_process_hal_file })
 
+# Allow profcollectd to execute simpleperf in its own domain.
+allow profcollectd simpleperf_exec:file rx_file_perms;
+
 # Allow system_server to write to profcollectd's fifo
 allow system_server profcollectd:fifo_file write;
 
