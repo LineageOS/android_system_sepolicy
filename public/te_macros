@@ -532,12 +532,11 @@ define(`not_recovery', ifelse(target_recovery, `true', , $1))
 # Full TREBLE only
 # SELinux rules which apply only to full TREBLE devices
 #
-define(`full_treble_only', ifelse(target_full_treble, `true', $1,
-ifelse(target_full_treble, `cts',
+define(`full_treble_only', ifelse(is_cts, `true',
 # BEGIN_TREBLE_ONLY -- this marker is used by CTS -- do not modify
 $1
 # END_TREBLE_ONLY -- this marker is used by CTS -- do not modify
-, )))
+, ifelse(target_full_treble, `true', $1, )))
 
 #####################################
 # Not full TREBLE
@@ -550,12 +549,11 @@ define(`not_full_treble', ifelse(target_full_treble, `true', , $1))
 # SELinux rules which apply to devices that enable debugfs restrictions.
 # The keyword "cts" is used to insert markers to only CTS test the neverallows
 # added by the macro for S-launch devices and newer.
-define(`enforce_debugfs_restriction', ifelse(target_enforce_debugfs_restriction, `true', $1,
-ifelse(target_enforce_debugfs_restriction, `cts',
+define(`enforce_debugfs_restriction', ifelse(is_cts, `true',
 # BEGIN_LAUNCHING_WITH_S_ONLY -- this marker is used by CTS -- do not modify
 $1
 # END_LAUNCHING_WITH_S_ONLY -- this marker is used by CTS -- do not modify
-, )))
+, ifelse(target_enforce_debugfs_restriction, `true', $1, )))
 
 #####################################
 # no_debugfs_restriction
@@ -566,19 +564,19 @@ define(`no_debugfs_restriction', ifelse(target_enforce_debugfs_restriction, `tru
 # Compatible property only
 # SELinux rules which apply only to devices with compatible property
 #
-define(`compatible_property_only', ifelse(target_compatible_property, `true', $1,
-ifelse(target_compatible_property, `cts',
+define(`compatible_property_only', ifelse(is_cts, `true',
 # BEGIN_COMPATIBLE_PROPERTY_ONLY -- this marker is used by CTS -- do not modify
 $1
 # END_COMPATIBLE_PROPERTY_ONLY -- this marker is used by CTS -- do not modify
-, )))
+, ifelse(target_compatible_property, `true', $1, )))
 
 #####################################
 # Not compatible property
 # SELinux rules which apply only to devices without compatible property
 #
-define(`not_compatible_property', ifelse(target_compatible_property, `true', ,
-ifelse(target_compatible_property, `cts', , $1)))
+define(`not_compatible_property', `ifelse(is_cts, `true', ,
+target_compatible_property, `true', ,
+`$1')')
 
 #####################################
 # Userdebug or eng builds
@@ -893,12 +891,11 @@ define(`dump_hal', `
 #
 # TODO(b/131162102): deprecate BUILD_BROKEN_TREBLE_SYSPROP_NEVERALLOW
 #
-define(`treble_sysprop_neverallow', ifelse(target_treble_sysprop_neverallow, `true', $1,
-ifelse(target_treble_sysprop_neverallow, `cts',
+define(`treble_sysprop_neverallow', ifelse(is_cts, `true',
 # BEGIN_LAUNCHING_WITH_R_ONLY -- this marker is used by CTS -- do not modify
 $1
 # END_LAUNCHING_WITH_R_ONLY -- this marker is used by CTS -- do not modify
-, )))
+, ifelse(target_treble_sysprop_neverallow, `true', $1, )))
 
 #####################################
 # enforce_sysprop_owner(rules)
@@ -912,12 +909,11 @@ $1
 #
 # CTS uses these ules only for devices launching with S or later.
 #
-define(`enforce_sysprop_owner', ifelse(target_enforce_sysprop_owner, `true', $1,
-ifelse(target_enforce_sysprop_owner, `cts',
+define(`enforce_sysprop_owner', ifelse(is_cts, `true',
 # BEGIN_LAUNCHING_WITH_S_ONLY -- this marker is used by CTS -- do not modify
 $1
 # END_LAUNCHING_WITH_S_ONLY -- this marker is used by CTS -- do not modify
-, )))
+, ifelse(target_enforce_sysprop_owner, `true', $1, )))
 
 ###########################################
 # define_prop(name, owner, scope)
