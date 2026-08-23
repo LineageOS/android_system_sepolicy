@@ -744,15 +744,19 @@ se_policy_binary {
 // SELinux policy embedded into CTS.
 // CTS checks neverallow rules of this policy against the policy of the device under test.
 //////////////////////////////////
-se_policy_conf {
-    name: "general_sepolicy.conf",
+se_policy_cil {
+    name: "cts_sepolicy.cil",
     defaults: ["se_policy_flags_defaults"],
     srcs: plat_public_policy +
         plat_private_policy,
     build_variant: "user",
+    append_cils: ["private/technical_debt.cil"],
     cts: true,
     exclude_build_test: true,
-    only_neverallow_rules: true,
+    secilc_check: false,
+    rename_typeattr: {
+        prefix: "cts",
+    },
     dist: {
         targets: ["sepolicy_finalize"],
     },
