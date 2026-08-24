@@ -4,6 +4,7 @@ app_domain(nfc)
 net_domain(nfc)
 
 binder_service(nfc)
+binder_call(nfc, statsd)
 add_service(nfc, nfc_service)
 
 hal_client_domain(nfc, hal_nfc)
@@ -26,6 +27,7 @@ allow nfc app_api_service:service_manager find;
 allow nfc system_api_service:service_manager find;
 allow nfc vr_manager_service:service_manager find;
 allow nfc secure_element_service:service_manager find;
+allow nfc statsmanager_service:service_manager find;
 
 set_prop(nfc, nfc_prop);
 
