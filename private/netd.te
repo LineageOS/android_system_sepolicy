@@ -16,6 +16,9 @@ allow netd bpfloader:bpf prog_run;
 allow netd self:bpf map_create;
 allow netd { bpfloader netd network_stack system_server }:bpf { map_read map_write };
 
+# Allow netd (and more importantly netd1shot) to write to /dev/kmsg
+allow netd kmsg_device:chr_file write;
+
 # in order to invoke side effect of close() on such a socket calling synchronize_rcu()
 # TODO: Still needed as of kernel 6.6-rc1 - see BpfUtils.h synchronizeKernelRCU()
 # TODO: Remove this after we remove all bpf interactions from netd.
