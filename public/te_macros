@@ -565,7 +565,9 @@ target_enforce_debugfs_restriction, `true', `$1',
 #####################################
 # no_debugfs_restriction
 # SELinux rules which apply to devices that do not have debugfs restrictions in non-user builds.
-define(`no_debugfs_restriction', `ifelse(target_enforce_debugfs_restriction, `true', , `$1')')
+define(`no_debugfs_restriction', `ifelse(is_cts, `true', `$1',
+target_enforce_debugfs_restriction, `true', ,
+`$1')')
 
 #####################################
 # Compatible property only
