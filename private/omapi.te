@@ -17,3 +17,6 @@ binder_service(omapi)
 
 # allow omapi to read vendor_uuid_mapping_config files
 allow omapi vendor_uuid_mapping_config_file:file r_file_perms;
+
+# allow omapi to send telemetry metrics to statsd
+unix_socket_send(omapi, statsdw, statsd)
