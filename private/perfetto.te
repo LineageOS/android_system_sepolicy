@@ -23,6 +23,9 @@ perfetto_producer(perfetto)
 allow perfetto perfetto_traces_data_file:dir rw_dir_perms;
 allow perfetto perfetto_traces_data_file:file create_file_perms;
 
+# Allow setting sys.trace / traced properties (e.g. reboot_trace_status).
+set_prop(perfetto, traced_reboot_trace_prop)
+
 # Allow to write and unlink trace into /data/misc/perfetto-traces/bugreport*
 allow perfetto perfetto_traces_bugreport_data_file:file create_file_perms;
 allow perfetto perfetto_traces_bugreport_data_file:dir rw_dir_perms;
