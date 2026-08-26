@@ -303,6 +303,7 @@ var (
 		"crossprofileapps":                                                     EXCEPTION_NO_FUZZER,
 		"cross_device_trust":                                                   EXCEPTION_NO_FUZZER,
 		"d2d_connectivity":                                                     EXCEPTION_NO_FUZZER,
+		"data_leak_prevention":                                                 EXCEPTION_NO_FUZZER,
 		"dataloader_manager":                                                   EXCEPTION_NO_FUZZER,
 		"dbinfo":                                                               EXCEPTION_NO_FUZZER,
 		"device_config":                                                        EXCEPTION_NO_FUZZER,
