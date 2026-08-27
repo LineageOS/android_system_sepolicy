@@ -248,6 +248,8 @@ get_prop(shell, binary_transparency_prop)
 # Allow shell to read odsign verification properties
 get_prop(shell, odsign_prop)
 
+get_prop(shell, qemu_sf_lcd_density_prop)
+
 userdebug_or_eng(`set_prop(shell, persist_debug_prop)')
 
 # Allow shell to read the keystore key contexts files. Used by native tests to test label lookup.
