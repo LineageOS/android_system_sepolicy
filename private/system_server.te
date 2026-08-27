@@ -214,7 +214,7 @@ allow system_server hal_camera:process { getsched setsched };
 allow system_server mediaserver:process { getsched setsched };
 allow system_server bootanim:process { getsched setsched };
 # Set scheduling info for VMs (b/375058190)
-allow system_server { virtualizationmanager_domain crosvm_domain crosvm_vu_fs }:process { getsched setsched };
+allow system_server { virtualizationmanager_domain crosvm_domain crosvm_vu_fs crosvm_vu_snd }:process { getsched setsched };
 
 # Set scheduling info for psi monitor thread.
 # TODO: delete this line b/131761776
@@ -349,6 +349,7 @@ binder_call(system_server, logd)
 binder_call(system_server, wificond)
 binder_call(system_server, uprobestats)
 binder_call(system_server, wifi_mainline_supplicant)
+binder_call(system_server, crosvm_vu_snd)
 binder_service(system_server)
 
 # Use HALs

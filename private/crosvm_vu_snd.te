@@ -38,5 +38,16 @@ binder_call(crosvm_vu_snd, audioserver)
 binder_call(audioserver, crosvm_vu_snd)
 allow crosvm_vu_snd audioserver_service:service_manager find;
 
+# Allow crosvm_vu_snd to use shared memfd buffers provided by audioserver (AudioRecord)
+allow crosvm_vu_snd audioserver:memfd_file { getattr map read write };
+
+# Allow crosvm_vu_snd to interact with system_server (AudioService) for AudioRecord routing and state
+allow crosvm_vu_snd audio_service:service_manager find;
+binder_call(crosvm_vu_snd, system_server)
+
+# Allow logging audio metrics to mediametrics
+allow crosvm_vu_snd mediametrics_service:service_manager find;
+binder_call(crosvm_vu_snd, mediametrics)
+
 # Allow transition to crash_dump domain on a crash.
 neverallow crosvm_vu_snd { domain -crash_dump }:process transition;
