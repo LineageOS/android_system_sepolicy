@@ -261,7 +261,6 @@ func (p *policyConfCommonProperties) transformPolicyToConf(ctx android.ModuleCon
 	// and insert it between each source file.
 	newlineFile := android.PathForModuleOut(ctx, "newline")
 	rule.Command().BuiltTool("echo").FlagWithOutput("> ", newlineFile)
-	rule.Temporary(newlineFile)
 	var srcsWithNewline android.Paths
 	for _, src := range srcs {
 		srcsWithNewline = append(srcsWithNewline, src, newlineFile)
@@ -310,7 +309,6 @@ func (p *policyConfCommonProperties) transformPolicyToConf(ctx android.ModuleCon
 			Text(conf.String())  // output (in-place filtering)
 	}
 
-	rule.DeleteTemporaryFiles()
 	rule.Build("conf", "Transform policy to conf: "+ctx.ModuleName())
 	return conf
 }
