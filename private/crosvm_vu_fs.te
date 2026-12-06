@@ -11,6 +11,7 @@ allow crosvm_vu_fs crosvm_exec:file rx_file_perms;
 
 # Let crosvm_vu_fs create temporary files.
 tmpfs_domain(crosvm_vu_fs)
+typeattribute crosvm_vu_fs_tmpfs tmpfs_type;
 
 # crosvm_vu_fs needs to talk to crosvm_domain via virt queue which is implemented
 # as an anonymous memory (tmpfs) on the crosvm_domain side.
@@ -59,8 +60,8 @@ neverallow crosvm_vu_fs {
   apk_data_file
   app_data_file
   privapp_data_file
+  vm_data_file
   is_flag_enabled(RELEASE_UNLOCKED_STORAGE_API, `storage_area_content_file')
-  is_flag_enabled(RELEASE_AVF_ENABLE_EARLY_VM, `vm_data_file')
   userdebug_or_eng(`-shell_data_file')
 }:file open;
 

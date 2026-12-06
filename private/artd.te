@@ -28,12 +28,18 @@ get_prop(artd, device_config_runtime_native_boot_prop)
 # the ART APEX data directory.
 get_prop(artd, odsign_prop)
 
+# Allow reading CompOS key cache files
+allow artd odsign_data_file:dir search;
+allow artd odsign_key_cache_file:dir { search getattr };
+allow artd odsign_key_cache_file:file r_file_perms;
+
 # Reading an APK opens a ZipArchive, which unpack to tmpfs.
 # Use tmpfs_domain() which will give tmpfs files created by artd their
 # own label, which differs from other labels created by other processes.
 # This allows to distinguish in policy files created by artd vs other
 # processes.
 tmpfs_domain(artd)
+typeattribute artd_tmpfs tmpfs_type;
 
 # Allow testing userfaultfd support.
 userfaultfd_use(artd)
@@ -62,8 +68,11 @@ r_dir_file(artd, vendor_framework_file)
 
 # Read/write access to all compilation artifacts generated on device for apps'
 # primary dex'es. (/data/dalvik-cache/..., /data/app/.../oat/..., etc.)
+# FS_IOC_ENABLE_VERITY is needed for secure compilation to enable fs-verity on
+# the compilation artifacts.
 allow artd dalvikcache_data_file:dir { create_dir_perms relabelto };
 allow artd dalvikcache_data_file:file { create_file_perms relabelto };
+allowxperm artd dalvikcache_data_file:file ioctl FS_IOC_ENABLE_VERITY;
 
 # Read access to the ART APEX data directory.
 # Needed for reading the boot image generated on device.

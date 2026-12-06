@@ -7,6 +7,8 @@ type config_gz, fs_type, proc_type;
 # /proc/consoles
 type proc_consoles, fs_type, proc_type;
 
+type proc_net_mem_max, fs_type, proc_type, proc_net_type;
+
 # /sys/fs/bpf/<dir> for mainline tethering use
 # TODO: move S+ fs_bpf_tethering here from public/file.te
 type fs_bpf_net_private, fs_type, bpffs_type;
@@ -17,9 +19,14 @@ type fs_bpf_loader, fs_type, bpffs_type;
 type fs_bpf_lock_contention, fs_type, bpffs_type;
 type fs_bpf_uprobestats, fs_type, bpffs_type;
 type fs_bpf_memevents, fs_type, bpffs_type;
+type fs_bpf_cpustats_events, fs_type, bpffs_type;
+type fs_bpf_cpustats_x86_perf, fs_type, bpffs_type;
 type fs_bpf_cputimeinstate, fs_type, bpffs_type;
 type fs_bpf_kernelwakelockduration, fs_type, bpffs_type;
 type fs_bpf_dmabuf, fs_type, bpffs_type;
+type fs_bpf_wakeupsources, fs_type, bpffs_type;
+type fs_bpf_wattson, fs_type, bpffs_type;
+type fs_bpf_kernelstats, fs_type, bpffs_type;
 
 # /data/system/mediadrm
 type mediadrm_system_data_file, file_type, data_file_type, core_data_file_type;
@@ -138,13 +145,19 @@ type odsign_data_file, file_type, data_file_type, core_data_file_type;
 # /data/misc/odsign_metrics
 type odsign_metrics_file, file_type, data_file_type, core_data_file_type;
 
+# /data/misc/odsign/key_cache
+type odsign_key_cache_file, file_type, data_file_type, core_data_file_type;
+
+# /data/misc/carrier_sim_pin_db
+type carrier_sim_pin_db_file, file_type, data_file_type, core_data_file_type;
+
 # /mnt/vm
 type vm_data_file, file_type, core_data_file_type;
 
 # /data/system/environ
 type environ_system_data_file, file_type, data_file_type, core_data_file_type;
 
-# /data/system_ce/[0-9]+/audit_logs
+# /data/misc_ce/[0-9]+/auditlogs
 type pcc_auditlogs_data_file, file_type, data_file_type, core_data_file_type;
 
 # /data/misc/bootanim
@@ -180,6 +193,9 @@ type proc_dt_avf, fs_type, proc_type;
 
 # Type for /system/fonts/font_fallback.xm
 type system_font_fallback_file, system_file_type, file_type;
+
+# Type for /sys/devices/kprobe.
+type sysfs_kprobe, fs_type, sysfs_type;
 
 # Type for /sys/devices/uprobe.
 type sysfs_uprobe, fs_type, sysfs_type;
@@ -234,6 +250,7 @@ type microdroid_managed_socket_file, file_type, coredomain_socket,  mlstrustedob
 allow fs_type self:filesystem associate;
 allow cgroup tmpfs:filesystem associate;
 allow cgroup_v2 tmpfs:filesystem associate;
+allow cgroup_app cgroup_v2:filesystem associate;
 allow cgroup_rc_file tmpfs:filesystem associate;
 allow sysfs_type sysfs:filesystem associate;
 allow debugfs_type { debugfs debugfs_tracing debugfs_tracing_debug }:filesystem associate;
@@ -269,9 +286,6 @@ type tradeinmode_metadata_file, file_type;
 # /metadata/prefetch files
 type prefetch_metadata_file, file_type;
 
-# /metadata/libprocessgroup files
-type libprocessgroup_metadata_file, file_type;
-
 type exp_partition_data_file, file_type, data_file_type, core_data_file_type;
 
 # statsd service stores list of atoms in use
@@ -290,3 +304,32 @@ type uid_allowlist_policy, file_type;
 
 # /sys/module/binder/parameters/impl
 type sysfs_binder_impl, fs_type, sysfs_type;
+
+# /sys/kernel/sched_proxy_exec/enable
+type sysfs_sched_proxy_exec, fs_type, sysfs_type;
+
+typeattribute tmpfs tmpfs_type;
+
+# VM profiles file, e.g. /system/etc/avf/vm_profiles.json,
+# /apex/com.android.virt/etc/vm_profiles.json, etc.
+type vm_profiles_file, system_file_type, file_type;
+
+# Vendor VM profiles file under /vendor/etc/avf/vm_profiles.json
+type vendor_vm_profiles_file, vendor_file_type, file_type;
+
+# Directory for audioserver debug sockets
+type audioserver_socket, file_type, coredomain_socket;
+
+# type for /mnt/persist_system
+type mnt_persist_system_file, file_type;
+
+# type for /mnt/persist_system/uds_certs
+type persist_uds_certs_file, file_type;
+
+# HID service data files
+type hidservice_data_file, file_type, data_file_type, core_data_file_type;
+
+until_board_api(202704, `type cgroup_app, fs_type;')
+
+# App data file type for VmTerminalApp (vmlauncher_app)
+type vmlauncher_app_data_file, file_type, data_file_type, core_data_file_type, app_data_file_type;

@@ -66,6 +66,9 @@ neverallow { domain -init -vendor_init -gpuservice } graphics_config_writable_pr
 
 # Needed for querying permission
 allow gpuservice permission_service:service_manager find;
+# Allow tracking permission cache invalidations via shared memory
+allow gpuservice system_server:fd use;
+allow gpuservice system_server:memfd_file { getattr map read write };
 
 # Only uncomment below line when in development
 # userdebug_or_eng(`permissive gpuservice;')

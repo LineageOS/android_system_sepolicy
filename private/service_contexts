@@ -57,6 +57,7 @@ android.hardware.confirmationui.IConfirmationUI/default              u:object_r:
 android.hardware.contexthub.IContextHub/default                      u:object_r:hal_contexthub_service:s0
 android.hardware.drm.IDrmFactory/clearkey                            u:object_r:hal_drm_service:s0
 android.hardware.drm.ICryptoFactory/clearkey                         u:object_r:hal_drm_service:s0
+android.hardware.drm.IDecryptFactory/clearkey                        u:object_r:hal_drm_service:s0
 android.hardware.dumpstate.IDumpstateDevice/default                  u:object_r:hal_dumpstate_service:s0
 android.hardware.fastboot.IFastboot/default                          u:object_r:hal_fastboot_service:s0
 android.hardware.gnss.IGnss/default                                  u:object_r:hal_gnss_service:s0
@@ -176,7 +177,9 @@ aidl_lazy_cb_test                         u:object_r:aidl_lazy_test_service:s0
 is_flag_enabled(RELEASE_AISEAL_FRAMEWORK, `
     aiseal_host                           u:object_r:aiseal_host_service:s0
     aiseal_internal                       u:object_r:aiseal_internal_service:s0
+    aiseal_system_internal                u:object_r:aiseal_system_internal_service:s0
 ')
+app_personal_context                      u:object_r:personal_context_service:s0
 alarm                                     u:object_r:alarm_service:s0
 android.hardware.automotive.evs.IEvsEnumerator/default u:object_r:evsmanagerd_service:s0
 android.os.UpdateEngineService            u:object_r:update_engine_service:s0
@@ -203,6 +206,7 @@ android.os.IAccessor/IKeyMintProvisioningService/security_vm_keymint u:object_r:
 com.android.trusty.rust.KeyMintProvisioningService.V1 u:object_r:accessor_trusty_keymint_provisioning_service:s0
 android.os.IAccessor/IProvisioning/security_vm_keymint u:object_r:accessor_trusty_keymint_provisioning_thal_service:s0
 android.trusty.provisioning.IProvisioning/security_vm_keymint   u:object_r:trusty_keymint_provisioning_thal_service:s0
+android.os.IAccessor/IKeyMintDevice/security_vm_keymint u:object_r:accessor_trusty_keymint_device_service:s0
 android.os.IAccessor/IRemotelyProvisionedComponent/security_vm_keymint u:object_r:accessor_trusty_keymint_remotelyprovisionedcomponent_service:s0
 android.os.IAccessor/ISecureClock/security_vm_keymint u:object_r:accessor_trusty_keymint_secureclock_service:s0
 
@@ -226,6 +230,8 @@ aoad                                      u:object_r:aoad_service:s0
 app_binding                               u:object_r:app_binding_service:s0
 app_function                              u:object_r:app_function_service:s0
 app_hibernation                           u:object_r:app_hibernation_service:s0
+app_interaction                           u:object_r:app_interaction_service:s0
+app_lock                                  u:object_r:app_lock_service:s0
 dynamic_instrumentation                   u:object_r:dynamic_instrumentation_service:s0
 app_integrity                             u:object_r:app_integrity_service:s0
 app_prediction                            u:object_r:app_prediction_service:s0
@@ -284,8 +290,11 @@ country_detector                          u:object_r:country_detector_service:s0
 coverage                                  u:object_r:coverage_service:s0
 cpuinfo                                   u:object_r:cpuinfo_service:s0
 cpu_monitor                               u:object_r:cpu_monitor_service:s0
+cpustats                                  u:object_r:cpustatsd_service:s0
 crossprofileapps                          u:object_r:crossprofileapps_service:s0
+cross_device_trust                        u:object_r:cross_device_trust_service:s0
 d2d_connectivity                          u:object_r:d2d_connectivity_service:s0
+data_leak_prevention                      u:object_r:data_leak_prevention_service:s0
 dataloader_manager                        u:object_r:dataloader_manager_service:s0
 dbinfo                                    u:object_r:dbinfo_service:s0
 device_config                             u:object_r:device_config_service:s0
@@ -302,6 +311,7 @@ display                                   u:object_r:display_service:s0
 dnsresolver                               u:object_r:dnsresolver_service:s0
 domain_verification                       u:object_r:domain_verification_service:s0
 color_display                             u:object_r:color_display_service:s0
+clock_manager                             u:object_r:clock_manager_service:s0
 netd_listener                             u:object_r:netd_listener_service:s0
 network_watchlist                         u:object_r:network_watchlist_service:s0
 DockObserver                              u:object_r:DockObserver_service:s0
@@ -317,7 +327,6 @@ euicc_card_controller                     u:object_r:radio_service:s0
 external_vibrator_service                 u:object_r:external_vibrator_service:s0
 ethernet                                  u:object_r:ethernet_service:s0
 face                                      u:object_r:face_service:s0
-feature_flags                             u:object_r:feature_flags_service:s0
 file_integrity                            u:object_r:file_integrity_service:s0
 file                                      u:object_r:file_service:s0
 fingerprint                               u:object_r:fingerprint_service:s0
@@ -334,6 +343,7 @@ hardware_properties                       u:object_r:hardware_properties_service
 hdmi_control                              u:object_r:hdmi_control_service:s0
 healthconnect                             u:object_r:healthconnect_service:s0
 hid                                       u:object_r:hid_service:s0
+hid_permission                            u:object_r:hid_permission_service:s0
 ions                                      u:object_r:radio_service:s0
 idmap                                     u:object_r:idmap_service:s0
 incident                                  u:object_r:incident_service:s0
@@ -357,6 +367,7 @@ isms2                                     u:object_r:radio_service:s0
 isms                                      u:object_r:radio_service:s0
 isub                                      u:object_r:radio_service:s0
 jobscheduler                              u:object_r:jobscheduler_service:s0
+keychain_manager                          u:object_r:keychain_manager_service:s0
 launcherapps                              u:object_r:launcherapps_service:s0
 legacy_permission                         u:object_r:legacy_permission_service:s0
 lights                                    u:object_r:light_service:s0
@@ -393,6 +404,7 @@ media_resource_monitor                    u:object_r:media_session_service:s0
 media_router                              u:object_r:media_router_service:s0
 media_session                             u:object_r:media_session_service:s0
 meminfo                                   u:object_r:meminfo_service:s0
+memory_budget                             u:object_r:memory_budget_service:s0
 memtrack.proxy                            u:object_r:memtrackproxy_service:s0
 midi                                      u:object_r:midi_service:s0
 mmd                                       u:object_r:mmd_service:s0
@@ -435,7 +447,9 @@ phone                                     u:object_r:radio_service:s0
 pinner                                    u:object_r:pinner_service:s0
 powerstats                                u:object_r:powerstats_service:s0
 power                                     u:object_r:power_service:s0
+power_attribution                         u:object_r:power_attribution_service:s0
 profiling_service                         u:object_r:profiling_service:s0
+protolog                                  u:object_r:protolog_configuration_service:s0
 protolog_configuration                    u:object_r:protolog_configuration_service:s0
 print                                     u:object_r:print_service:s0
 processinfo                               u:object_r:processinfo_service:s0
@@ -463,6 +477,7 @@ rollback                                  u:object_r:rollback_service:s0
 rttmanager                                u:object_r:rttmanager_service:s0
 runtime                                   u:object_r:runtime_service:s0
 safety_center                             u:object_r:safety_center_service:s0
+safety_evaluator_manager                  u:object_r:safety_evaluator_service:s0
 samplingprofiler                          u:object_r:samplingprofiler_service:s0
 scheduling_policy                         u:object_r:scheduling_policy_service:s0
 search                                    u:object_r:search_service:s0
@@ -515,9 +530,7 @@ task_continuity                           u:object_r:task_continuity_service:s0
 telecom                                   u:object_r:telecom_service:s0
 telephony.registry                        u:object_r:registry_service:s0
 telephony_ims                             u:object_r:radio_service:s0
-is_flag_enabled(RELEASE_TELEPHONY_MODULE, `
-    telephony_phone_number                u:object_r:radio_service:s0
-')
+telephony_phone_number                    u:object_r:radio_service:s0
 testharness                               u:object_r:testharness_service:s0
 tethering                                 u:object_r:tethering_service:s0
 textclassification                        u:object_r:textclassification_service:s0
@@ -547,6 +560,7 @@ usagestats                                u:object_r:usagestats_service:s0
 usb                                       u:object_r:usb_service:s0
 usb_auth                                  u:object_r:usb_auth_service:s0
 user                                      u:object_r:user_service:s0
+multiuser_compliance_logger               u:object_r:multiuser_compliance_logger_service:s0
 uprobestats_service                       u:object_r:uprobestats_service:s0
 uprobestats_bridge                        u:object_r:uprobestats_bridge_service:s0
 uwb                                       u:object_r:uwb_service:s0
@@ -574,4 +588,5 @@ wifirtt                                   u:object_r:rttmanager_service:s0
 wifi_usd                                  u:object_r:wifi_usd_service:s0
 wifi_mainline_supplicant                  u:object_r:wifi_mainline_supplicant_service:s0
 window                                    u:object_r:window_service:s0
+window_native                             u:object_r:window_service:s0
 *                                         u:object_r:default_android_service:s0

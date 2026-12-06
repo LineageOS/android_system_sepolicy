@@ -69,11 +69,12 @@ allow mmd system_server:fd use;
 #
 # Shmem based files include tmpfs as well as some GPU objects
 # accessed via mappings of a GPU device fd.
-allow mmd zygote_tmpfs:file write;
-allow mmd appdomain_tmpfs:file write;
-allow mmd system_server_tmpfs:file write;
+allow mmd tmpfs_type:file write;
 allow mmd gpu_device:chr_file write;
-allow mmd zygote:memfd_file write;
-allow mmd appdomain:memfd_file write;
-allow mmd system_server:memfd_file write;
-allow mmd gpu_device:memfd_file write;
+allow mmd domain:memfd_file write;
+
+# Mmd shouldn't access any tmpfs/memfd_files outside of the indirect
+# write access during zram per-process writeback. Add some neverallow
+# rules to limit accidentally granting other permissions.
+neverallow mmd { tmpfs_type -heapprofd_tmpfs }:file ~write;
+neverallow mmd { domain -mmd -su -heapprofd }:memfd_file ~write;

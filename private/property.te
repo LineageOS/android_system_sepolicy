@@ -2,6 +2,7 @@
 system_internal_prop(adb_timeout_prop)
 system_internal_prop(adbd_prop)
 system_internal_prop(adbd_tradeinmode_prop)
+system_internal_prop(adbd_watchdog_timeout_prop)
 system_internal_prop(aiseal_prop)
 system_internal_prop(apexd_payload_metadata_prop)
 system_internal_prop(apexd_private_prop)
@@ -55,6 +56,7 @@ system_internal_prop(odsign_prop)
 system_internal_prop(misctrl_prop)
 system_internal_prop(perf_drop_caches_prop)
 system_internal_prop(pm_prop)
+system_internal_prop(pmgd_prop)
 system_internal_prop(prefetch_service_prop)
 system_internal_prop(profcollectd_enabled_prop)
 system_internal_prop(profcollectd_node_id_prop)
@@ -69,10 +71,12 @@ system_internal_prop(system_audio_config_prop)
 system_internal_prop(timezone_metadata_prop)
 system_internal_prop(traced_config_prop)
 system_internal_prop(traced_perf_enabled_prop)
+system_internal_prop(traced_reboot_trace_prop)
 system_internal_prop(traced_relay_relay_port_prop)
 system_internal_prop(uprobestats_start_with_config_prop)
 system_internal_prop(tuner_server_ctl_prop)
 system_internal_prop(userspace_reboot_log_prop)
+system_internal_prop(usb_userspace_aoa_disable_prop)
 system_internal_prop(userspace_reboot_test_prop)
 system_internal_prop(verity_status_prop)
 system_internal_prop(zygote_wrap_prop)
@@ -95,6 +99,7 @@ system_internal_prop(avf_vm_traced_relay_enabled_prop)
 system_internal_prop(zygote_zygote_next_server_status_prop)
 system_internal_prop(zygote_zygote_next_boot_config_prop)
 system_internal_prop(pcc_audit_mode_prop)
+system_internal_prop(zapts_prop)
 
 # Properties which can't be written outside system
 system_restricted_prop(binder_cache_adservices_server_prop)
@@ -110,6 +115,7 @@ system_restricted_prop(statsd_atoms_list_version_prop)
 system_restricted_prop(trusty_coverage_prop)
 system_restricted_prop(pcc_audit_mode_client_prop)
 system_restricted_prop(dumpstate_last_id_prop)
+system_restricted_prop(binary_transparency_prop)
 
 # Device thermal property
 system_restricted_prop(thermal_profile_prop)
@@ -123,9 +129,15 @@ system_vendor_config_prop(mmd_prop)
 system_vendor_config_prop(mmd_shared_prop)
 system_vendor_config_prop(prefetch_boot_prop)
 system_vendor_config_prop(sensors_hal_prop)
+system_vendor_config_prop(settings_config_prop)
 system_vendor_config_prop(strongbox_prop)
 system_vendor_config_prop(usb_disable_when_locked_prop)
+until_board_api(202704, `system_vendor_config_prop(usb_host_authorization_enabled_prop)')
+until_board_api(202704, `system_vendor_config_prop(usb_usb4_pci_authorization_enabled_prop)')
+until_board_api(202704, `system_vendor_config_prop(usb_usb4_mode_selection_enabled_prop)')
 system_vendor_config_prop(userdata_alias_remove_prop)
+until_board_api(202704, `system_vendor_config_prop(wifi_soc_prop)')
+system_vendor_config_prop(zygote_config_egl_prop)
 
 typeattribute log_prop log_property_type;
 typeattribute log_tag_prop log_property_type;
@@ -917,3 +929,8 @@ neverallow {
     -init
     -statsd
 } statsd_atoms_list_version_prop:property_service set;
+
+neverallow {
+  domain
+  -init
+} zapts_prop:property_service set;

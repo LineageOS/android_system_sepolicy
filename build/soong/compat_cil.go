@@ -142,8 +142,8 @@ type compatTestModule struct {
 func (f *compatTestModule) createCompatTestModule(ctx android.LoadHookContext, ver string) {
 	srcs := []string{
 		":plat_sepolicy.cil",
-		":system_ext_sepolicy.cil",
-		":product_sepolicy.cil",
+		":system_ext_sepolicy.cil.bundled",
+		":product_sepolicy.cil.bundled",
 		fmt.Sprintf(":plat_%s.cil", ver),
 		fmt.Sprintf(":%s.compat.cil", ver),
 		fmt.Sprintf(":system_ext_%s.cil", ver),

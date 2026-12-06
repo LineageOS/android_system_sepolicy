@@ -191,9 +191,12 @@
 /dev/socket/adbd                                                  adbd_socket
 /dev/socket/aconfigd_mainline                                     aconfigd_mainline_socket
 /dev/socket/aconfigd_system                                       aconfigd_socket
+/dev/socket/audioserver                                           audioserver_socket
+/dev/socket/audioserver/test                                      audioserver_socket
 /dev/socket/dnsproxyd                                             dnsproxyd_socket
 /dev/socket/dumpstate                                             dumpstate_socket
 /dev/socket/fwmarkd                                               fwmarkd_socket
+/dev/socket/fwmarkd_dgram                                         fwmarkd_socket
 /dev/socket/lmkd                                                  lmkd_socket
 /dev/socket/logd                                                  logd_socket
 /dev/socket/logdr                                                 logdr_socket
@@ -322,6 +325,7 @@
 /system/bin/boringssl_self_test31                                 system_file
 /system/bin/prng_seeder                                           prng_seeder_exec
 /system/bin/charger                                               charger_exec
+/system/bin/cpustatsd                                             cpustatsd_exec
 /system/bin/e2fsdroid                                             e2fs_exec
 /system/bin/mke2fs                                                e2fs_exec
 /system/bin/e2fsck                                                fsck_exec
@@ -449,7 +453,6 @@
 /system/bin/virtual_touchpad                                      virtual_touchpad_exec
 /system/bin/hw/android.frameworks.bufferhub@1.0-service           fwk_bufferhub_exec
 /system/bin/hw/android.system.suspend-service                     system_suspend_exec
-/system/bin/memcgv2_activation_depth.sh                           memcgv2_activation_depth_exec
 /system/bin/crash_dump32                                          crash_dump_exec
 /system/bin/crash_dump64                                          crash_dump_exec
 /system/etc/aconfig                                               system_aconfig_storage_file
@@ -482,6 +485,7 @@
 /system/etc/task_profiles.json                                    task_profiles_file
 /system/etc/task_profiles/task_profiles_0.json                    task_profiles_file
 /system/etc/task_profiles/task_profiles_99.json                   task_profiles_file
+/system/etc/avf/vm_profiles.json                                  vm_profiles_file
 /system/usr/share/zoneinfo                                        system_zoneinfo_file
 /system/usr/share/zoneinfo/0                                      system_zoneinfo_file
 /system/bin/adbd                                                  adbd_exec
@@ -524,6 +528,7 @@
 /vendor/etc                                                       vendor_configs_file
 /vendor/etc/does_not_exist                                        vendor_configs_file
 /vendor/etc/aconfig                                               vendor_aconfig_storage_file
+/system/vendor/etc/aconfig/test                                   vendor_aconfig_storage_file
 /system/vendor/etc                                                vendor_configs_file
 /system/vendor/etc/does_not_exist                                 vendor_configs_file
 /vendor/etc/cgroups.json                                          vendor_cgroup_desc_file
@@ -531,6 +536,7 @@
 /vendor/etc/task_profiles.json                                    vendor_task_profiles_file
 /system/vendor/etc/task_profiles.json                             vendor_task_profiles_file
 /vendor/etc/dma_heap.json                                         vendor_dma_heap_config_file
+/system/vendor/etc/dma_heap.json                                  vendor_dma_heap_config_file
 
 /vendor/lib/egl                                                   same_process_hal_file
 /vendor/lib64/egl                                                 same_process_hal_file
@@ -578,6 +584,9 @@
 /system/vendor/framework/test                                     vendor_framework_file
 /vendor/etc/avf/microdroid                                        vendor_microdroid_file
 /vendor/etc/avf/microdroid/test                                   vendor_microdroid_file
+/system/vendor/etc/avf/microdroid/test                            vendor_microdroid_file
+/vendor/etc/avf/vm_profiles.json                                  vendor_vm_profiles_file
+/system/vendor/etc/avf/vm_profiles.json                           vendor_vm_profiles_file
 
 /vendor/apex                                                      vendor_apex_file
 /vendor/apex/test                                                 vendor_apex_file
@@ -587,6 +596,12 @@
 /system/vendor/apex/test                                          vendor_apex_file
 /system/vendor/apex/test/test                                     vendor_apex_file
 /system/vendor/apex/test/test/test                                vendor_file
+/odm/apex                                                         vendor_apex_file
+/odm/apex/test                                                    vendor_apex_file
+/odm/apex/test/test                                               vendor_apex_file
+/vendor/odm/apex                                                  vendor_apex_file
+/vendor/odm/apex/test                                             vendor_apex_file
+/vendor/odm/apex/test/test                                        vendor_apex_file
 /vendor/bin/misc_writer                                           vendor_misc_writer_exec
 /system/vendor/bin/misc_writer                                    vendor_misc_writer_exec
 /vendor/bin/boringssl_self_test32                                 vendor_boringssl_self_test_exec
@@ -661,31 +676,40 @@
 
 /odm/usr/keylayout.kl                                             vendor_keylayout_file
 /odm/usr/keylayout/test.kl                                        vendor_keylayout_file
+/odm/usr/keylayout/test                                           vendor_keylayout_file
 /vendor/odm/usr/keylayout.kl                                      vendor_keylayout_file
 /vendor/odm/usr/keylayout/test.kl                                 vendor_keylayout_file
+/vendor/odm/usr/keylayout/test                                    vendor_keylayout_file
 /vendor/usr/keylayout                                             vendor_keylayout_file
 /vendor/usr/keylayout.kl                                          vendor_keylayout_file
 /vendor/usr/keylayout/test.kl                                     vendor_keylayout_file
 /system/vendor/usr/keylayout.kl                                   vendor_keylayout_file
 /system/vendor/usr/keylayout/test.kl                              vendor_keylayout_file
+/system/vendor/usr/keylayout/test                                 vendor_keylayout_file
 /odm/usr/keychars.kcm                                             vendor_keychars_file
 /odm/usr/keychars/test.kcm                                        vendor_keychars_file
+/odm/usr/keychars/test                                            vendor_keychars_file
 /vendor/odm/usr/keychars.kcm                                      vendor_keychars_file
 /vendor/odm/usr/keychars/test.kcm                                 vendor_keychars_file
+/vendor/odm/usr/keychars/test                                     vendor_keychars_file
 /vendor/usr/keychars                                              vendor_keychars_file
 /vendor/usr/keychars.kcm                                          vendor_keychars_file
 /vendor/usr/keychars/test.kcm                                     vendor_keychars_file
 /system/vendor/usr/keychars.kcm                                   vendor_keychars_file
 /system/vendor/usr/keychars/test.kcm                              vendor_keychars_file
+/system/vendor/usr/keychars/test                                  vendor_keychars_file
 /odm/usr/idc.idc                                                  vendor_idc_file
 /odm/usr/idc/test.idc                                             vendor_idc_file
+/odm/usr/idc/test                                                 vendor_idc_file
 /vendor/odm/usr/idc.idc                                           vendor_idc_file
 /vendor/odm/usr/idc/test.idc                                      vendor_idc_file
+/vendor/odm/usr/idc/test                                          vendor_idc_file
 /vendor/usr/idc                                                   vendor_idc_file
 /vendor/usr/idc.idc                                               vendor_idc_file
 /vendor/usr/idc/test.idc                                          vendor_idc_file
 /system/vendor/usr/idc.idc                                        vendor_idc_file
 /system/vendor/usr/idc/test.idc                                   vendor_idc_file
+/system/vendor/usr/idc/test                                       vendor_idc_file
 
 /oem                                                              oemfs
 /oem/does_not_exist                                               oemfs
@@ -759,6 +783,9 @@
 /product/etc/security/adb_keys                                    adb_keys_file
 /system/product/etc/security/adb_keys                             adb_keys_file
 
+/product/etc/avf/vm_profiles.json                                 vm_profiles_file
+/system/product/etc/avf/vm_profiles.json                          vm_profiles_file
+
 /system_ext                                                       system_file
 /system_ext/does_not_exist                                        system_file
 /system/system_ext                                                system_file
@@ -773,6 +800,8 @@
 /system/system_ext/overlay/does_not_exist                         vendor_overlay_file
 /system_ext/etc/aconfig                                           system_aconfig_storage_file
 /product/etc/aconfig                                              system_aconfig_storage_file
+/system/product/etc/aconfig/test                                  system_aconfig_storage_file
+/system/system_ext/etc/aconfig/test                               system_aconfig_storage_file
 
 /system_ext/etc/selinux/system_ext_file_contexts                  file_contexts_file
 /system/system_ext/etc/selinux/system_ext_file_contexts           file_contexts_file
@@ -832,9 +861,14 @@
 /system/system_ext/bin/hw/android.hardware.drm-service.widevine.system   hal_widevine_system_exec
 /system_ext/bin/userdata_alias_remove                             userdata_alias_remove_exec
 /system/system_ext/bin/userdata_alias_remove                      userdata_alias_remove_exec
+/system_ext/bin/storageproxyd.system                              storageproxyd_system_exec
+/system/system_ext/bin/storageproxyd.system                       storageproxyd_system_exec
 
 /system_ext/bin/serialservice                                     serialservice_exec
 /system/system_ext/bin/serialservice                              serialservice_exec
+
+/system_ext/etc/avf/vm_profiles.json                              vm_profiles_file
+/system/system_ext/etc/avf/vm_profiles.json                       vm_profiles_file
 
 /system/bin/hidservice                                            hidservice_exec
 
@@ -1030,6 +1064,8 @@
 /data/misc/camera/test                                            camera_data_file
 /data/misc/carrierid                                              radio_data_file
 /data/misc/carrierid/test                                         radio_data_file
+/data/misc/carrier_sim_pin_db                                     carrier_sim_pin_db_file
+/data/misc/carrier_sim_pin_db/test                                carrier_sim_pin_db_file
 /data/misc/connectivityblobdb                                     connectivityblob_data_file
 /data/misc/connectivityblobdb/test                                connectivityblob_data_file
 /data/misc/dhcp                                                   dhcp_data_file
@@ -1070,6 +1106,8 @@
 /data/misc/odsign/test                                            odsign_data_file
 /data/misc/odsign/metrics                                         odsign_metrics_file
 /data/misc/odsign/metrics/test                                    odsign_metrics_file
+/data/misc/odsign/key_cache                                       odsign_key_cache_file
+/data/misc/odsign/key_cache/test                                  odsign_key_cache_file
 /data/misc/perfetto-traces/bugreport                              perfetto_traces_bugreport_data_file
 /data/misc/perfetto-traces/bugreport/test                         perfetto_traces_bugreport_data_file
 /data/misc/perfetto-traces                                        perfetto_traces_data_file
@@ -1167,8 +1205,13 @@
 /data/misc_ce/0/checkin                                           checkin_data_file
 /data/misc_ce/99/checkin/test                                     checkin_data_file
 
+/data/misc_ce/0/profcollectd                                      profcollectd_data_file
+/data/misc_ce/99/profcollectd/test                                profcollectd_data_file
+
 /data/system/users/0/fpdata                                       fingerprintd_data_file
 /data/system/users/99/fpdata/test                                 fingerprintd_data_file
+/data/system_ce/0/hid/hid_permissions.xml                         hidservice_data_file
+/data/system_ce/99/hid/hid_permissions.xml.tmp                    hidservice_data_file
 /data/vendor_de/0/fpdata                                          fingerprint_vendor_data_file
 /data/vendor_de/99/fpdata/test                                    fingerprint_vendor_data_file
 /data/vendor_de/0/facedata                                        face_vendor_data_file
@@ -1255,12 +1298,14 @@
 /data/system/users/99/wallpaper_lock                              wallpaper_file
 /data/system/users/0/wallpaper_orig                               wallpaper_file
 /data/system/users/10/wallpaper                                   wallpaper_file
+/data/system/wallpapers                                           wallpaper_file
+/data/system/wallpapers/default_wallpaper_crop_2560               wallpaper_file
 
 /data/system_de/0/ringtones                                       ringtone_file
 /data/system_de/0/ringtones/test                                  ringtone_file
 
-/data/system_ce/0/audit_logs                                      pcc_auditlogs_data_file
-/data/system_ce/0/audit_logs/audit_log.0.bin                      pcc_auditlogs_data_file
+/data/misc_ce/0/auditlogs                                         pcc_auditlogs_data_file
+/data/misc_ce/0/auditlogs/audit_log.0.bin                         pcc_auditlogs_data_file
 
 /data/system_ce/0/shortcut_service/bitmaps                        shortcut_manager_icons
 /data/system_ce/9/shortcut_service/bitmaps/test                   shortcut_manager_icons
@@ -1347,8 +1392,6 @@
 /metadata/tradeinmode/test                                        tradeinmode_metadata_file
 /metadata/prefetch                                                prefetch_metadata_file
 /metadata/prefetch/test                                           prefetch_metadata_file
-/metadata/libprocessgroup                                         libprocessgroup_metadata_file
-/metadata/libprocessgroup/test                                    libprocessgroup_metadata_file
 
 /mnt/asec                                                         asec_apk_file
 /mnt/asec/test                                                    asec_apk_file
@@ -1393,3 +1436,11 @@
 /mnt/pre_reboot_dexopt                                            pre_reboot_dexopt_file
 
 /second_stage_resources/overlay_remounter                         overlay_remounter_exec
+
+/mnt/persist_system                                               mnt_persist_system_file
+
+/mnt/persist_system/uds_certs                                     persist_uds_certs_file
+
+/system/bin/modprobe                                              toolbox_exec
+/vendor/bin/modprobe                                              vendor_toolbox_exec
+/system/vendor/bin/modprobe                                       vendor_toolbox_exec

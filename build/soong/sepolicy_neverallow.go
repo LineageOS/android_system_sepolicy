@@ -79,9 +79,10 @@ func (n *neverallowTestModule) loadHook(ctx android.LoadHookContext) {
 	ctx.CreateModule(policyConfFactory, &nameProperties{
 		Name: proptools.StringPtr(checkpolicyConf),
 	}, &policyConfProperties{
+		Installable: proptools.BoolPtr(false),
+	}, &policyConfCommonProperties{
 		Srcs:          n.properties.Srcs,
 		Build_variant: proptools.StringPtr("user"),
-		Installable:   proptools.BoolPtr(false),
 	}, &struct {
 		Defaults []string
 	}{
@@ -92,10 +93,11 @@ func (n *neverallowTestModule) loadHook(ctx android.LoadHookContext) {
 	ctx.CreateModule(policyConfFactory, &nameProperties{
 		Name: proptools.StringPtr(sepolicyAnalyzeConf),
 	}, &policyConfProperties{
+		Installable: proptools.BoolPtr(false),
+	}, &policyConfCommonProperties{
 		Srcs:               n.properties.Srcs,
 		Build_variant:      proptools.StringPtr("user"),
 		Exclude_build_test: proptools.BoolPtr(true),
-		Installable:        proptools.BoolPtr(false),
 	}, &struct {
 		Defaults []string
 	}{
@@ -147,7 +149,7 @@ func (n *neverallowTestModule) GenerateAndroidBuildActions(ctx android.ModuleCon
 	checkpolicyConfPath := checkpolicyConfPaths[0]
 	sepolicyAnalyzeConfPath := sepolicyAnalyzeConfPaths[0]
 
-	rule := android.NewRuleBuilder(pctx, ctx).SandboxDisabled()
+	rule := android.NewRuleBuilder(pctx, ctx)
 
 	// Step 1. Build a binary policy from the conf file including build test
 	binaryPolicy := pathForModuleOut(ctx, "policy")
@@ -170,12 +172,12 @@ func (n *neverallowTestModule) GenerateAndroidBuildActions(ctx android.ModuleCon
 		Text("neverallow").
 		Flag("-w").
 		FlagWithInput("-f ", sepolicyAnalyzeConfPath).
-		Text("|| (echo").
+		Text("|| (").BuiltTool("echo").
 		Flag("-e").
 		Text(`"` + msg + `"`).
 		Text("; exit 1)")
 
-	rule.Command().Text("touch").Output(n.testTimestamp)
+	rule.Command().BuiltTool("touch").Output(n.testTimestamp)
 	rule.Build("neverallow_sepolicy-analyze", "Neverallow check: "+ctx.ModuleName())
 
 	ctx.CheckbuildFile(n.testTimestamp)

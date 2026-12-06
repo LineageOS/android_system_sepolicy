@@ -1,0 +1,16 @@
+starting_at_board_api(202704, `
+    # HwBinder IPC from client to server
+    binder_call(hal_timestamp_client, hal_timestamp_server)
+
+    hal_attribute_service(hal_timestamp, hal_timestamp_service)
+')
+
+until_board_api(202704, `
+    # HwBinder IPC from client to server
+    binder_call(hal_timestamp_client, hal_timestamp_server)
+
+    # Manually expand hal_attribute_service without the neverallows
+    # so older vendor policies (like Cuttlefish) can manually add the service.
+    allow hal_timestamp_client hal_timestamp_service:service_manager find;
+    allow hal_timestamp_server hal_timestamp_service:service_manager { add find };
+')

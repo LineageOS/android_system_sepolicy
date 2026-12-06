@@ -19,7 +19,6 @@ se_flags {
     flags: [
         "RELEASE_AISEAL_FRAMEWORK",
         "RELEASE_AVF_SUPPORT_CUSTOM_VM_WITH_PARAVIRTUALIZED_DEVICES",
-        "RELEASE_AVF_ENABLE_EARLY_VM",
         "RELEASE_AVF_ENABLE_DEVICE_ASSIGNMENT",
         "RELEASE_AVF_ENABLE_LLPVM_CHANGES",
         "RELEASE_AVF_ENABLE_NETWORK",
@@ -33,7 +32,6 @@ se_flags {
         "RELEASE_UNLOCKED_STORAGE_API",
         "RELEASE_BLUETOOTH_SOCKET_SERVICE",
         "RELEASE_SEPOLICY_RESTRICT_KERNEL_KEYRING_SEARCH",
-        "RELEASE_TELEPHONY_MODULE",
     ],
     export_to: ["all_selinux_flags"],
 }
@@ -43,8 +41,8 @@ se_flags_collector {
     name: "all_selinux_flags",
 }
 
-se_policy_conf_defaults {
-    name: "se_policy_conf_flags_defaults",
+se_policy_defaults {
+    name: "se_policy_flags_defaults",
     srcs: [":sepolicy_flagging_macros"],
     build_flags: ["all_selinux_flags"],
 }

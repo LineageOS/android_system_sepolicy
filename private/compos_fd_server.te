@@ -4,6 +4,11 @@ type compos_fd_server, domain, coredomain;
 # Allow access to open fds inherited from composd
 allow compos_fd_server composd:fd use;
 
+# Allow reading fs-verity metadata from target APKs. Verity measurement is done to pass information to the VM to assure input integrity and record provenance.
+allow compos_fd_server artd:fd use;
+allow compos_fd_server { apk_data_file apk_tmp_file }:file {read getattr ioctl};
+allowxperm compos_fd_server { apk_data_file apk_tmp_file }:file ioctl FS_IOC_READ_VERITY_METADATA;
+
 # Allow creating new files and directories in the staging directory.
 allow compos_fd_server apex_art_staging_data_file:dir create_dir_perms;
 allow compos_fd_server apex_art_staging_data_file:file create_file_perms;
@@ -11,6 +16,12 @@ allow compos_fd_server apex_art_staging_data_file:file create_file_perms;
 # Allow creating new files and directories in the artifacts directory.
 allow compos_fd_server apex_art_data_file:dir create_dir_perms;
 allow compos_fd_server apex_art_data_file:file create_file_perms;
+
+# Allow access to dalvik-cache files passed by artd
+allow compos_fd_server dalvikcache_data_file:file rw_without_open_file_perms;
+
+# Allow access to profile files passed by artd
+allow compos_fd_server user_profile_data_file:file r_without_open_file_perms;
 
 # Use a pipe to signal readiness
 allow compos_fd_server composd:fifo_file write;

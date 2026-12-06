@@ -1,0 +1,14 @@
+# storageproxyd_system - Secure storage proxy daemon for system_ext / system partition
+type storageproxyd_system, domain, coredomain;
+type storageproxyd_system_exec, exec_type, system_file_type, file_type;
+
+init_daemon_domain(storageproxyd_system)
+
+# Allow storageproxyd_system access to gsi_public_metadata_file / fstab
+read_fstab(storageproxyd_system)
+
+# Allow Binder communication with servicemanager and vold (for checkpoint notifications)
+binder_use(storageproxyd_system)
+allow storageproxyd_system fwk_vold_service:service_manager find;
+binder_call(storageproxyd_system, vold)
+binder_call(vold, storageproxyd_system)

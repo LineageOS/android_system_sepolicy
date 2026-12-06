@@ -18,12 +18,13 @@ allow zygote_next self:global_capability_class_set { sys_admin setpcap };
 allow zygote_next self:process setcurrent;
 allow zygote_next isolated_app:process dyntransition;
 allow zygote_next native_app_zygote:process dyntransition;
+allow zygote_next native_webview_zygote:process dyntransition;
 
 # Control cgroups.
 allow zygote_next cgroup:dir create_dir_perms;
 allow zygote_next cgroup:{ file lnk_file } { r_file_perms setattr };
-allow zygote_next cgroup_v2:dir create_dir_perms;
-allow zygote_next cgroup_v2:{ file lnk_file } { r_file_perms setattr };
+allow zygote_next { cgroup_v2 cgroup_app }:dir create_dir_perms;
+allow zygote_next { cgroup_v2 cgroup_app }:{ file lnk_file } { r_file_perms setattr };
 allow zygote_next self:global_capability_class_set sys_admin;
 
 # Allow zygote_next to stat the files that it opens. The Native Zygote must be
@@ -55,9 +56,9 @@ allow zygote_next self:global_capability_class_set sys_nice;
 ### neverallow rules
 ###
 
-# The only way to enter native_app_zygote is for the zygote_next to fork a new
-# native_app_zygote child.
-neverallow { domain -zygote_next } native_app_zygote:process { dyntransition transition };
+# The only way to enter native_app_zygote and native_webview_zygote is for the
+# zygote_next to fork a new native_app_zygote and native_webview_zygote child.
+neverallow { domain -zygote_next } { native_app_zygote native_webview_zygote }:process { dyntransition transition };
 
 # Send unsolicited message to system_server
 unix_socket_send(zygote_next, system_unsolzygote, system_server)

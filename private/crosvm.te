@@ -17,18 +17,19 @@ neverallow { coredomain appdomain -crosvm_domain -ueventd } vm_manager_device_ty
 
 # Let crosvm create temporary files.
 tmpfs_domain(crosvm_domain)
+typeattribute crosvm_domain_tmpfs tmpfs_type;
 
 # Let crosvm receive file descriptors from VirtualizationService.
 allow crosvm_domain {
   virtualizationmanager_domain
   virtualizationservice
-  is_flag_enabled(RELEASE_AVF_ENABLE_EARLY_VM, `early_virtmgr_domain')
+  early_virtmgr_domain
 }:fd use;
 
 # Allow sending VirtualizationService the failure reason and console/log from the VM via pipe.
 allow crosvm_domain {
   virtualizationmanager_domain
-  is_flag_enabled(RELEASE_AVF_ENABLE_EARLY_VM, `early_virtmgr_domain')
+  early_virtmgr_domain
 }:fifo_file write;
 
 # Let crosvm read the composite disk images (virtualizationservice_data_file), APEXes
@@ -44,13 +45,14 @@ allow crosvm_domain {
   apk_data_file
   app_data_file
   privapp_data_file
+  vmlauncher_app_data_file
   apex_compos_data_file
   apex_virt_data_file
   shell_data_file
   vendor_microdroid_file
   vendor_vm_file
   vendor_vm_data_file
-  is_flag_enabled(RELEASE_AVF_ENABLE_EARLY_VM, `vm_data_file')
+  vm_data_file
 }:file { getattr read ioctl lock };
 
 # Updated APEXes are accessed via apex_dm_device
@@ -60,7 +62,7 @@ allow crosvm_domain apex_dm_device:blk_file r_file_perms;
 # Allow searching the directory where the composite disk images are.
 allow crosvm_domain {
     virtualizationservice_data_file
-    is_flag_enabled(RELEASE_AVF_ENABLE_EARLY_VM, `vm_data_file')
+    vm_data_file
 }:dir search;
 
 # When running a VM as root we get spurious capability denials.
@@ -81,7 +83,7 @@ allow crosvm_domain self:global_capability_class_set { ipc_owner sys_nice };
 # Note that the open permission is not given as the socket is passed by FD.
 allow crosvm_domain {
   virtualizationmanager_domain
-  is_flag_enabled(RELEASE_AVF_ENABLE_EARLY_VM, `early_virtmgr_domain')
+  early_virtmgr_domain
 }:unix_stream_socket { accept read write getattr getopt };
 
 # Let crosvm open test artifacts under /data/local/tmp with file path. (e.g. custom pvmfw.img)
@@ -97,16 +99,20 @@ allow crosvm_domain {
   aiseal_data_file
   app_data_file
   privapp_data_file
+  vmlauncher_app_data_file
   apex_compos_data_file
   apex_virt_data_file
   vendor_vm_data_file
-  is_flag_enabled(RELEASE_AVF_ENABLE_EARLY_VM, `vm_data_file')
+  vm_data_file
 }:file write;
 
 # Allow crosvm to pipe console log to shell or app which could be the owner of a VM.
 allow crosvm_domain adbd:fd use;
 allow crosvm_domain adbd:unix_stream_socket { read write };
 allow crosvm_domain devpts:chr_file { read write getattr ioctl };
+
+# Allow crosvm to use FDs from UsbDeviceConnection created by UsbManagerService in system_server.
+allow crosvm_domain system_server:fd use;
 
 is_flag_enabled(RELEASE_AVF_SUPPORT_CUSTOM_VM_WITH_PARAVIRTUALIZED_DEVICES, `
   # Allow crosvm to draw screen in the surface
@@ -135,11 +141,23 @@ is_flag_enabled(RELEASE_AVF_SUPPORT_CUSTOM_VM_WITH_PARAVIRTUALIZED_DEVICES, `
   allow crosvm_domain virtualizationservice_data_file:sock_file { create write unlink };
 
   # for gfxstream with udmabuf
-  allow crosvm_domain udmabuf_device:chr_file { open read write ioctl };
+  allow crosvm_domain udmabuf_device:chr_file { open read ioctl };
 
   # ASurfaceTransaction_setBuffer for gfxstream
   binder_call(crosvm_domain, surfaceflinger)
   allow crosvm_domain surfaceflinger_service:service_manager find;
+
+  # For Wayland socket connection (FD passing method)
+  allow crosvm_domain vmlauncher_app_data_file:sock_file { getattr read write ioctl };
+  allow crosvm_domain vmlauncher_app_data_file:file { read write map };
+  allow crosvm_domain vmlauncher_app:unix_stream_socket connectto;
+  allow crosvm_domain appdomain_tmpfs:file { getattr read write map };
+  allow crosvm_domain vmlauncher_app:fd use;
+  allow crosvm_domain vmlauncher_app:memfd_file { read write map };
+
+  # Allow crosvm to use USB device fds passed from virtualizationservice for device passthrough.
+  # Note: open is NOT granted; fds are inherited from the privileged service.
+  allow crosvm_domain usb_device:chr_file { read write getattr ioctl map };
 ')
 
 # crosvm tries to use netlink sockets as part its APCI implementation, but we don't need it for AVF (b/228077254)
@@ -157,7 +175,7 @@ allow crosvm_domain shell_data_file:file write;
 # crosvm only needs write permission, so dontaudit read
 dontaudit crosvm_domain {
   virtualizationmanager_domain
-  is_flag_enabled(RELEASE_AVF_ENABLE_EARLY_VM, `early_virtmgr_domain')
+  early_virtmgr_domain
 }:fifo_file { read getattr };
 
 # Required for crosvm to start gdb-server to enable debugging of guest kernel.
@@ -188,6 +206,8 @@ allow crosvm_domain kmsg_debug_device:chr_file w_file_perms;
 # Allow crosvm to read /data/nativetest for VTS
 r_dir_file(crosvm_domain, nativetest_data_file)
 
+allowxperm crosvm_domain vmlauncher_app_data_file:sock_file ioctl unpriv_unix_sock_ioctls;
+
 # Don't allow crosvm to open files that it doesn't own.
 # This is important because a malicious application could try to start a VM with a composite disk
 # image referring by name to files which it doesn't have permission to open, trying to get crosvm to
@@ -200,8 +220,9 @@ neverallow crosvm_domain {
   apk_data_file
   app_data_file
   privapp_data_file
+  vmlauncher_app_data_file
   is_flag_enabled(RELEASE_UNLOCKED_STORAGE_API, `storage_area_content_file')
-  is_flag_enabled(RELEASE_AVF_ENABLE_EARLY_VM, `vm_data_file')
+  vm_data_file
   userdebug_or_eng(`-shell_data_file')
 }:file open;
 
@@ -230,6 +251,7 @@ neverallow crosvm_domain {
   app_data_file_type
   -app_data_file
   -privapp_data_file
+  -vmlauncher_app_data_file
   -shell_data_file
 }:file read;
 
@@ -242,7 +264,6 @@ neverallow {
   -crosvm_vu_snd
   -virtualizationmanager_domain
   -vmlauncher_app
+  -early_virtmgr_domain
   userdebug_or_eng(`-overlay_remounter')
-
-  is_flag_enabled(RELEASE_AVF_ENABLE_EARLY_VM, `-early_virtmgr_domain')
 } crosvm_exec:file no_x_file_perms;

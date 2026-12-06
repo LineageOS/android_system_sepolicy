@@ -12,6 +12,9 @@ set_prop(lmkd, lmkd_prop)
 # Get persist.device_config.lmk_native.* properties.
 get_prop(lmkd, device_config_lmkd_native_prop)
 
+# Suppress denials during early-init before /metadata is labeled
+dontaudit lmkd unlabeled:dir search;
+
 # Needed for reading tracepoint ids in order to attach bpf programs.
 allow lmkd debugfs_tracing:file r_file_perms;
 allow lmkd self:perf_event { cpu kernel open write };
@@ -47,11 +50,11 @@ allow lmkd kernel:process { setsched };
 
 # Clean up old cgroups
 allow lmkd cgroup:dir { remove_name rmdir };
-allow lmkd cgroup_v2:dir { remove_name rmdir };
+allow lmkd { cgroup_v2 cgroup_app }:dir { remove_name rmdir };
 
 # Allow to read memcg stats
 allow lmkd cgroup:file r_file_perms;
-allow lmkd cgroup_v2:file r_file_perms;
+allow lmkd { cgroup_v2 cgroup_app }:file r_file_perms;
 
 # Set self to SCHED_FIFO
 allow lmkd self:global_capability_class_set sys_nice;

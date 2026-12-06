@@ -48,6 +48,9 @@ domain_auto_trans(virtualizationmanager_domain,  crosvm_vu_snd_exec, crosvm_vu_s
 allow virtualizationmanager_domain crosvm_domain:process sigkill;
 allow virtualizationmanager_domain crosvm_vu_fs:process sigkill;
 
+# Allow virtualizationmanager to connect to crosvm_vu_fs allowlist socket
+allow virtualizationmanager_domain crosvm_vu_fs:unix_stream_socket connectto;
+
 # Let virtualizationmanager_domain create files inside virtualizationservice's temporary directories.
 allow virtualizationmanager_domain virtualizationservice_data_file:dir rw_dir_perms;
 allow virtualizationmanager_domain virtualizationservice_data_file:{ file sock_file } create_file_perms;
@@ -63,7 +66,12 @@ allow virtualizationmanager_domain {
   apex_compos_data_file
   apex_virt_data_file
   privapp_data_file
+  vmlauncher_app_data_file
 }:file { getattr read write };
+
+# Allow interacting with Wayland socket passed by TerminalApp (privapp) without open permission
+allow virtualizationmanager_domain vmlauncher_app_data_file:sock_file { getattr ioctl };
+allowxperm virtualizationmanager_domain vmlauncher_app_data_file:sock_file ioctl unpriv_unix_sock_ioctls;
 
 # TODO(b/407079334): standardize
 # allow to read appsearch VM state
@@ -106,7 +114,7 @@ neverallow {
   -init
   -dumpstate
   userdebug_or_eng(`-virtualizationmanager_domain')
-  is_flag_enabled(RELEASE_AVF_ENABLE_EARLY_VM, -early_virtmgr_domain)
+  -early_virtmgr_domain
 } hypervisor_pvmfw_prop:file no_rw_file_perms;
 
 # Allow virtualizationmanager_domain to be read custom virtualizationmanager_domain configuration
@@ -117,7 +125,7 @@ neverallow {
   -init
   -dumpstate
   userdebug_or_eng(`-virtualizationmanager_domain')
-  is_flag_enabled(RELEASE_AVF_ENABLE_EARLY_VM, -early_virtmgr_domain)
+  -early_virtmgr_domain
 } hypervisor_virtualizationmanager_prop:file no_rw_file_perms;
 
 # Allow virtualizationmanager_domain service to talk to tombstoned to push guest ramdumps
@@ -185,6 +193,9 @@ is_flag_enabled(RELEASE_AVF_ENABLE_NETWORK, `
     allow virtualizationmanager_domain vmnic:fd use;
 ')
 
+# Allow virtualizationmanager to handle USB device fds from virtualizationservice.
+allow virtualizationmanager_domain usb_device:chr_file { read write getattr };
+
 # virtualizationmanager_domain reads tee_service_contexts_file to determine if VM is allowed
 # to access requested tee services
 allow virtualizationmanager_domain tee_service_contexts_file:file r_file_perms;
@@ -197,6 +208,13 @@ selinux_check_access(virtualizationmanager_domain)
 # by kernel is not selinux aware.
 # TODO(b/466052172): change to the specific vm_fd domain once it's possible.
 allow virtualizationmanager_domain crosvm_domain:fd use;
+
+allow virtualizationmanager_domain vm_profiles_file:file r_file_perms;
+allow virtualizationmanager_domain vendor_vm_profiles_file:file r_file_perms;
+
+# Allow virtualizationmanager to search parent directories for shared folders
+allow virtualizationmanager_domain mnt_user_file:dir search;
+allow virtualizationmanager_domain fuse:dir search;
 
 # don't let virtmgr give root privileges to itself
 neverallow virtualizationmanager_domain self:global_capability_class_set *;

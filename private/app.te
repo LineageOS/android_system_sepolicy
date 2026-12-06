@@ -310,7 +310,8 @@ allow { appdomain -isolated_app_all -pcc_component -sdk_sandbox_all } {
   privapp_data_file
   system_app_data_file
   is_flag_enabled(RELEASE_UNLOCKED_STORAGE_API, `storage_area_content_file')
-}:file { getattr map read write };
+  vmlauncher_app_data_file
+}:file { getattr map read write append };
 
 # Access open fds from SDK sandbox
 allow appdomain sdk_sandbox_data_file:file { getattr read };
@@ -512,6 +513,11 @@ allow appdomain proc_meminfo:file r_file_perms;
 # For app fuse.
 allow appdomain app_fuse_file:file { getattr read append write map };
 
+# Starting with SdkVersion 38, we enforce per-app memory budgets. Allow apps to read
+# their own cgroup_app files to query their own memory usage.
+allow appdomain cgroup_app:dir r_dir_perms;
+allow appdomain cgroup_app:file r_file_perms;
+
 ###
 ### CTS-specific rules
 ###
@@ -539,8 +545,10 @@ allow appdomain dropbox_data_file:file { getattr read };
 
 # Read tmpfs/memfd types from these processes.
 allow appdomain audioserver_tmpfs:file { getattr map read write };
+allow appdomain hidservice_tmpfs:file { getattr map read write };
 allow appdomain system_server_tmpfs:file { getattr map read write };
 allow appdomain audioserver:memfd_file { getattr map read write };
+allow appdomain hidservice:memfd_file { getattr map read write };
 allow appdomain system_server:memfd_file { getattr map read write };
 allow appdomain zygote_tmpfs:file { map read };
 allow appdomain zygote:memfd_file { map read };

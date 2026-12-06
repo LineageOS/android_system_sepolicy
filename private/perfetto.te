@@ -7,6 +7,7 @@ type perfetto_exec, system_file_type, exec_type, file_type;
 type perfetto_tmpfs, file_type;
 
 tmpfs_domain(perfetto);
+typeattribute perfetto_tmpfs tmpfs_type;
 
 # Allow init to start a trace (for perfetto_boottrace).
 init_daemon_domain(perfetto)
@@ -21,6 +22,9 @@ perfetto_producer(perfetto)
 # Allow to write and unlink traces into /data/misc/perfetto-traces.
 allow perfetto perfetto_traces_data_file:dir rw_dir_perms;
 allow perfetto perfetto_traces_data_file:file create_file_perms;
+
+# Allow setting sys.trace / traced properties (e.g. reboot_trace_status).
+set_prop(perfetto, traced_reboot_trace_prop)
 
 # Allow to write and unlink trace into /data/misc/perfetto-traces/bugreport*
 allow perfetto perfetto_traces_bugreport_data_file:file create_file_perms;

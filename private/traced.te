@@ -4,6 +4,7 @@ type traced_exec, system_file_type, exec_type, file_type;
 # Allow init to exec the daemon.
 init_daemon_domain(traced)
 tmpfs_domain(traced)
+typeattribute traced_tmpfs tmpfs_type;
 
 # Allow apps in other MLS contexts (for multi-user) to access
 # share memory buffers created by traced.
@@ -71,7 +72,7 @@ allow traced  {
 }:memfd_file { getattr map read write };
 
 # Allow traced to detect if a process is frozen (b/381089063).
-allow traced cgroup_v2:file r_file_perms;
+allow traced { cgroup_v2 cgroup_app }:file r_file_perms;
 
 # Allow traced/traced_relay to read the traced config properties.
 get_prop(traced, traced_config_prop)

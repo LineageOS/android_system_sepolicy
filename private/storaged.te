@@ -40,6 +40,9 @@ userdebug_or_eng(`
 allow storaged gmscore_app:fd use;
 allow storaged { privapp_data_file app_data_file }:file write;
 allow storaged permission_service:service_manager find;
+# Allow tracking permission cache invalidations via shared memory
+allow storaged system_server:fd use;
+allow storaged system_server:memfd_file { getattr map read write };
 
 # Binder permissions
 add_service(storaged, storaged_service)

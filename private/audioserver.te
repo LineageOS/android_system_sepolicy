@@ -4,6 +4,7 @@ typeattribute audioserver coredomain;
 
 init_daemon_domain(audioserver)
 tmpfs_domain(audioserver)
+typeattribute audioserver_tmpfs tmpfs_type;
 
 r_dir_file(audioserver, sdcard_type)
 r_dir_file(audioserver, fuse)
@@ -27,6 +28,12 @@ userdebug_or_eng(`
 
   # ptrace to processes in the same domain for memory leak detection
   allow audioserver self:process ptrace;
+
+  # Allow audioserver domain to manage its socket directory
+  allow audioserver audioserver_socket:dir rw_dir_perms;
+
+  # Allow audioserver to create and use sockets within its directory
+  allow audioserver audioserver_socket:sock_file create_file_perms;
 ')
 
 add_service(audioserver, audioserver_service)

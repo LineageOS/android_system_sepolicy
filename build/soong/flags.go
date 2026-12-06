@@ -16,6 +16,7 @@ package selinux
 
 import (
 	"maps"
+	"slices"
 
 	"android/soong/android"
 
@@ -86,11 +87,8 @@ func flagsFactory() android.Module {
 	return module
 }
 
-func (f *flagsModule) DepsMutator(ctx android.BottomUpMutatorContext) {
-	// dep se_flag_collector -> se_flags
-	for _, export := range f.properties.Export_to {
-		ctx.AddReverseDependency(ctx.Module(), flagsDepTag, export)
-	}
+func (f *flagsModule) ExportTo() []string {
+	return f.properties.Export_to
 }
 
 func (f *flagsModule) GenerateAndroidBuildActions(ctx android.ModuleContext) {
@@ -118,6 +116,19 @@ func flagsCollectorFactory() android.Module {
 	module := &flagsCollectorModule{}
 	android.InitAndroidModule(module)
 	return module
+}
+
+func (f *flagsCollectorModule) DepsMutator(ctx android.BottomUpMutatorContext) {
+	ctx.AddDependenciesIgnoringNamespacesIf(
+		[]string{"se_flags"},
+		flagsDepTag,
+		func(from blueprint.Module, to blueprint.Module) bool {
+			if flagMod, ok := to.(interface{ ExportTo() []string }); ok {
+				return slices.Contains(flagMod.ExportTo(), ctx.ModuleName())
+			}
+			return false
+		},
+	)
 }
 
 func (f *flagsCollectorModule) GenerateAndroidBuildActions(ctx android.ModuleContext) {

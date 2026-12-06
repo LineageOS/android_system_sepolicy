@@ -30,3 +30,14 @@ expandattribute update_provider false;
 # of the OMAPI services. Remove once the RELEASE_NATIVE_OMAPI flag is cleaned
 # up and the app-based implementation is removed.
 attribute omapi_server;
+
+# All types used for tmpfs files.
+until_board_api(202704, `
+attribute tmpfs_type;
+')
+
+until_board_api(202704, `
+    attribute hal_timestamp;
+    attribute hal_timestamp_client;
+    attribute hal_timestamp_server;
+')

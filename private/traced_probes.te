@@ -7,6 +7,7 @@ typeattribute traced_probes bpfdomain;
 # Allow init to exec the daemon.
 init_daemon_domain(traced_probes)
 tmpfs_domain(traced_probes)
+typeattribute traced_probes_tmpfs tmpfs_type;
 
 # Write trace data to the Perfetto traced damon. This requires connecting to its
 # producer socket and obtaining a (per-process) tmpfs fd.
@@ -95,6 +96,8 @@ allow traced_probes {
   proc_pressure_cpu
   proc_pressure_io
   proc_pressure_mem
+  proc_slabinfo
+  proc_interrupts
 }:file r_file_perms;
 
 # Allow access to read /sys/class/devfreq/ and /$DEVICE/cur_freq files

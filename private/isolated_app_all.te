@@ -9,11 +9,12 @@
 ###
 
 # Access already open app data files received over Binder or local socket IPC.
-allow isolated_app_all { app_data_file privapp_data_file sdk_sandbox_data_file}:file { append read write getattr lock map };
+allow isolated_app_all { app_data_file privapp_data_file sdk_sandbox_data_file vmlauncher_app_data_file }:file { append read write getattr lock map };
 
 allow isolated_app_all activity_service:service_manager find;
 allow isolated_app_all activity_structured_service:service_manager find;
 allow isolated_app_all display_service:service_manager find;
+allow isolated_app_all memory_budget_service:service_manager find;
 
 # Google Breakpad (crash reporter for Chrome) relies on ptrace
 # functionality. Without the ability to ptrace, the crash reporter
@@ -76,14 +77,16 @@ neverallow isolated_app_all vndbinder_device:chr_file *;
 neverallow { isolated_app_all -isolated_compute_app } *:service_manager ~find;
 
 # b/17487348
-# Isolated apps can only access four services,
-# activity_service, activity_structured_service, display_service, webviewupdate_service.
+# Isolated apps can only access five services,
+# activity_service, activity_structured_service, display_service,
+# webviewupdate_service, memory_budget_service
 neverallow { isolated_app_all -isolated_compute_app } {
     service_manager_type
     -activity_service
     -activity_structured_service
     -display_service
     -webviewupdate_service
+    -memory_budget_service
 }:service_manager find;
 
 # Isolated apps shouldn't be able to access the driver directly.
@@ -104,7 +107,7 @@ neverallow isolated_app_all { sdcard_type fuse }:file ~{ read write append getat
 neverallow isolated_app_all { usb_device usbaccessory_device }:{ chr_file file } *;
 
 # Restrict the webview_zygote control socket.
-neverallow isolated_app_all webview_zygote:sock_file write;
+neverallow isolated_app_all { native_webview_zygote webview_zygote }:sock_file write;
 
 # Limit the /sys files which isolated_app_all can access. This is important
 # for controlling isolated_app_all attack surface.

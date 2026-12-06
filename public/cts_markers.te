@@ -1,0 +1,18 @@
+# CTS condition marker types (used to delimit neverallow rule conditions in CIL)
+# Only declared for CTS policies (when is_cts is true)
+ifelse(is_cts, `true', `
+type cts_marker;
+type cts_marker_begin_treble_only;
+type cts_marker_end_treble_only;
+type cts_marker_begin_compatible_property_only;
+type cts_marker_end_compatible_property_only;
+type cts_marker_begin_launching_with_r_only;
+type cts_marker_end_launching_with_r_only;
+type cts_marker_begin_launching_with_s_only;
+type cts_marker_end_launching_with_s_only;
+type cts_marker_begin_physical_device_only;
+type cts_marker_end_physical_device_only;
+type cts_marker_begin_launching_with_vsr_202604_only;
+type cts_marker_end_launching_with_vsr_202604_only;
+attribute cts_marker_user_only;
+')

@@ -13,6 +13,7 @@ typeattribute system_server bpfdomain;
 
 # Define a type for tmpfs-backed ashmem regions.
 tmpfs_domain(system_server)
+typeattribute system_server_tmpfs tmpfs_type;
 
 userfaultfd_use(system_server)
 
@@ -109,6 +110,7 @@ allow system_server {
   crosvm_domain
   virtualizationmanager_domain
   webview_zygote
+  native_webview_zygote
   zygote
 }:process { getpgid sigkill signull setsched };
 
@@ -212,7 +214,7 @@ allow system_server hal_camera:process { getsched setsched };
 allow system_server mediaserver:process { getsched setsched };
 allow system_server bootanim:process { getsched setsched };
 # Set scheduling info for VMs (b/375058190)
-allow system_server { virtualizationmanager_domain crosvm_domain crosvm_vu_fs }:process { getsched setsched };
+allow system_server { virtualizationmanager_domain crosvm_domain crosvm_vu_fs crosvm_vu_snd }:process { getsched setsched };
 
 # Set scheduling info for psi monitor thread.
 # TODO: delete this line b/131761776
@@ -267,6 +269,10 @@ allow system_server sysfs_dmabuf_stats:file r_file_perms;
 allow system_server fs_bpf_dmabuf:dir search;
 allow system_server fs_bpf_dmabuf:file { getattr open read };
 
+# Allow reading kernel telemetry bpf stats from /sys/fs/bpf/kernelstats/
+allow system_server fs_bpf_kernelstats:dir search;
+allow system_server fs_bpf_kernelstats:file { getattr open read };
+
 # Allow ActivityManager to look at the list of DMA-BUF heaps from /dev/dma_heap
 # for dumpsys meminfo
 allow system_server dmabuf_heap_device:dir r_dir_perms;
@@ -308,7 +314,7 @@ allow system_server surfaceflinger:unix_stream_socket { read write setopt };
 allow system_server gpuservice:unix_stream_socket { read write setopt };
 
 # Communicate over a socket created by webview_zygote.
-allow system_server webview_zygote:unix_stream_socket { read write connectto setopt };
+allow system_server { native_webview_zygote webview_zygote }:unix_stream_socket { read write connectto setopt };
 
 # Communicate over a socket created by app_zygote.
 allow system_server app_zygote:unix_stream_socket { read write connectto setopt };
@@ -337,7 +343,7 @@ binder_call(system_server, incidentd)
 binder_call(system_server, mmd)
 binder_call(system_server, netd)
 binder_call(system_server, ot_daemon)
-userdebug_or_eng(`binder_call(system_server, profcollectd)')
+binder_call(system_server, profcollectd)
 binder_call(system_server, statsd)
 binder_call(system_server, storaged)
 binder_call(system_server, update_engine)
@@ -347,6 +353,7 @@ binder_call(system_server, logd)
 binder_call(system_server, wificond)
 binder_call(system_server, uprobestats)
 binder_call(system_server, wifi_mainline_supplicant)
+binder_call(system_server, crosvm_vu_snd)
 binder_service(system_server)
 
 # Use HALs
@@ -452,6 +459,7 @@ allow system_server {
   hal_bluetooth_server
   hal_camera_server
   hal_codec2_server
+  hal_contexthub_server
   hal_drm_server
   hal_face_server
   hal_fingerprint_server
@@ -480,7 +488,12 @@ allow system_server audioserver:udp_socket rw_socket_perms;
 allow system_server mediaserver:tcp_socket rw_socket_perms;
 allow system_server mediaserver:udp_socket rw_socket_perms;
 
+# Binder transactions which exceed 16 kB use memfd to transfer the data.
+# Allow system_server to send oversized data to the services below.
+# TODO(524280390): Investigate reducting the size of CameraCharacteristics
+# on Pixel and removing remove cameraserver from this list.
 allow system_server audioserver:memfd_file { getattr read write map };
+allow system_server cameraserver:memfd_file { getattr read write map };
 
 # Use sockets received over binder from various services.
 allow system_server mediadrmserver:tcp_socket rw_socket_perms;
@@ -534,6 +547,9 @@ allow system_server sysfs_thermal:dir search;
 allow system_server sysfs_thermal:file r_file_perms;
 allow system_server sysfs_uhid:dir r_dir_perms;
 allow system_server sysfs_uhid:file rw_file_perms;
+
+# Read device specific wakeup stats in '/sys/devices/.../wakeup/*'.
+r_dir_file(system_server, sysfs_wakeup)
 
 # TODO: Remove when HALs are forced into separate processes
 allow system_server sysfs_vibrator:file { write append };
@@ -667,8 +683,10 @@ allow system_server perfetto_traces_data_file:dir search;
 
 # Allow system server to exec the trace redactor cmdline client and kill the process for
 # ProfilingService.
+# Also allow setting scheduling policies to move it to background cpusets.
 domain_auto_trans(system_server, trace_redactor_exec, trace_redactor);
 allow system_server trace_redactor:process signal;
+allow system_server trace_redactor:process setsched;
 
 # Allow system server to kill perfetto processes for ProfilingService.
 allow system_server perfetto:process signal;
@@ -681,8 +699,12 @@ allow system_server backup_data_file:file create_file_perms;
 allow system_server appsearch_data_file:dir create_dir_perms;
 allow system_server appsearch_data_file:file create_file_perms;
 
-# Manage /data/system_ce/ID/audit_logs.
-allow system_server pcc_auditlogs_data_file:dir create_dir_perms;
+# Cleanup /data/system_ce/ID/hid during user teardown.
+allow system_server hidservice_data_file:dir { getattr open read search write remove_name rmdir };
+allow system_server hidservice_data_file:file { getattr unlink };
+
+# Manage /data/misc_ce/ID/auditlogs.
+allow system_server pcc_auditlogs_data_file:dir rw_dir_perms;
 allow system_server pcc_auditlogs_data_file:file create_file_perms;
 
 # Write to /data/system/dropbox
@@ -746,6 +768,10 @@ allow system_server staging_data_file:file create_file_perms;
 # Manage /data/rollback.
 allow system_server staging_data_file:{ file lnk_file } { create_file_perms link };
 
+# Manage /data/misc/carrier_sim_pin_db
+allow system_server carrier_sim_pin_db_file:dir create_dir_perms;
+allow system_server carrier_sim_pin_db_file:file create_file_perms;
+
 # Walk /data/data subdirectories.
 allow system_server app_data_file_type:dir { getattr read search };
 
@@ -787,8 +813,8 @@ allow system_server { staging_data_file }:{ dir file } { relabelfrom relabelto }
 
 # Relabel wallpaper.
 allow system_server system_data_file:file relabelfrom;
-allow system_server wallpaper_file:file relabelto;
-allow system_server wallpaper_file:file { rw_file_perms rename unlink };
+allow system_server wallpaper_file:dir { create_dir_perms relabelto };
+allow system_server wallpaper_file:file { create_file_perms relabelto };
 
 # Backup of wallpaper imagery uses temporary hard links to avoid data churn
 allow system_server { system_data_file wallpaper_file }:file link;
@@ -854,6 +880,7 @@ set_prop(system_server, timezone_prop)
 set_prop(system_server, crashrecovery_prop)
 userdebug_or_eng(`set_prop(system_server, wifi_log_prop)')
 userdebug_or_eng(`set_prop(system_server, system_user_mode_emulation_prop)')
+userdebug_or_eng(`set_prop(system_server, log_tag_prop)')
 
 # ctl interface
 set_prop(system_server, ctl_default_prop)
@@ -1081,6 +1108,7 @@ allow system_server authorization_service:service_manager find;
 allow system_server batteryproperties_service:service_manager find;
 allow system_server cameraserver_service:service_manager find;
 allow system_server compos_service:service_manager find;
+allow system_server cpustatsd_service:service_manager find;
 allow system_server dataloader_manager_service:service_manager find;
 allow system_server dexopt_chroot_setup_service:service_manager find;
 allow system_server dnsresolver_service:service_manager find;
@@ -1119,9 +1147,7 @@ is_flag_enabled(RELEASE_AVF_ENABLE_LLPVM_CHANGES, `
 allow system_server vold_service:service_manager find;
 allow system_server wifinl80211_service:service_manager find;
 allow system_server logd_service:service_manager find;
-userdebug_or_eng(`
-  allow system_server profcollectd_service:service_manager find;
-')
+allow system_server profcollectd_service:service_manager find;
 allow system_server wifi_mainline_supplicant_service:service_manager find;
 allow system_server uprobestats_service:service_manager find;
 
@@ -1198,8 +1224,8 @@ allowxperm system_server frp_block_device:blk_file ioctl { BLKSECDISCARD BLKDISC
 # Create new process groups and clean up old cgroups
 allow system_server cgroup:dir create_dir_perms;
 allow system_server cgroup:file setattr;
-allow system_server cgroup_v2:dir create_dir_perms;
-allow system_server cgroup_v2:file { r_file_perms setattr };
+allow system_server { cgroup_v2 cgroup_app }:dir create_dir_perms;
+allow system_server { cgroup_v2 cgroup_app }:file { r_file_perms setattr };
 
 # /oem access
 r_dir_file(system_server, oemfs)
@@ -1355,6 +1381,7 @@ allow system_server {
   fs_bpf_net_shared
   fs_bpf_netd_readonly
   fs_bpf_netd_shared
+  fs_bpf_wattson
 }:dir search;
 allow system_server {
   fs_bpf
@@ -1362,7 +1389,13 @@ allow system_server {
   fs_bpf_net_shared
   fs_bpf_netd_readonly
   fs_bpf_netd_shared
+  fs_bpf_wattson
 }:file { getattr read write };
+
+# Allow reading cpustatsd daemon memory maps
+allow system_server cpustatsd_tmpfs:file { read map };
+allow system_server cpustatsd:memfd_file { read map };
+
 allow system_server bpfloader:bpf prog_run;
 allow system_server self:bpf map_create;
 allow system_server { bpfloader netd network_stack system_server }:bpf { map_read map_write };
@@ -1429,7 +1462,7 @@ get_prop(system_server, system_lmk_prop)
 get_prop(system_server, wifi_config_prop)
 
 # Only system server can access BINDER_FREEZE and BINDER_GET_FROZEN_INFO
-allowxperm system_server binder_device:chr_file ioctl { BINDER_FREEZE BINDER_GET_FROZEN_INFO };
+allowxperm system_server { binder_device hwbinder_device vndbinder_device }:chr_file ioctl { BINDER_FREEZE BINDER_GET_FROZEN_INFO };
 
 # Watchdog prints debugging log to /dev/kmsg_debug.
 userdebug_or_eng(`
@@ -1449,7 +1482,7 @@ allowxperm system_server font_data_file:file ioctl { FS_IOC_ENABLE_VERITY FS_IOC
 get_prop(system_server, qemu_hw_prop)
 
 # Allow system server to read profcollectd reports for upload.
-userdebug_or_eng(`r_dir_file(system_server, profcollectd_data_file)')
+r_dir_file(system_server, profcollectd_data_file)
 
 # Power controls for debugging/diagnostics
 get_prop(system_server, power_debug_prop)
@@ -1509,6 +1542,7 @@ neverallow {
   -webview_zygote
   -zygote_next
   -native_app_zygote
+  -native_webview_zygote
 } system_unsolzygote_socket:sock_file { open write };
 
 # Only allow init, system_server, flags_health_check to set properties for server configurable flags
@@ -1774,7 +1808,11 @@ neverallow {
 # can be accessed by system_server only (b/143717177)
 # BINDER_GET_FROZEN_INFO is used by system_server to determine the state of a frozen binder
 # interface
-neverallowxperm { domain -system_server } binder_device:chr_file ioctl { BINDER_FREEZE BINDER_GET_FROZEN_INFO };
+neverallowxperm { domain -system_server } {
+  binder_device
+  hwbinder_device
+  vndbinder_device
+}:chr_file ioctl { BINDER_FREEZE BINDER_GET_FROZEN_INFO };
 
 # Only system server can write the font files.
 neverallow { domain -init -system_server } font_data_file:file no_w_file_perms;
@@ -1861,6 +1899,7 @@ is_flag_enabled(RELEASE_AISEAL_FRAMEWORK, `
 
     # Allow system server to AiSeal internal service to notify of user add/lock/unlock/remove events
     allow system_server aiseal_internal_service:service_manager find;
+    add_service(system_server, aiseal_system_internal_service)
 ')
 
 # Allow system_server to talk to NPU scheduling service
@@ -1902,6 +1941,14 @@ neverallow system_server *:process ptrace;
 
 # Allow system_server to read the userspace AOA enabled property.
 get_prop(system_server, usb_userspace_aoa_enabled_prop)
+
+# Allow system_server to read the USB host authorization enabled property.
+get_prop(system_server, usb_host_authorization_enabled_prop)
+
+# Allow system_server to read the USB4 pci authorization and mode selection
+# enabled properties.
+get_prop(system_server, usb_usb4_pci_authorization_enabled_prop)
+get_prop(system_server, usb_usb4_mode_selection_enabled_prop)
 
 # Allow system_server to read the remote_provisioning.*.rkp_only property;
 get_prop(system_server,remote_prov_prop)

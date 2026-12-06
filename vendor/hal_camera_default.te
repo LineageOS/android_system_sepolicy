@@ -22,3 +22,5 @@ allow hal_camera_default dumpstate:fd use;
 allow hal_camera_default dumpstate:fifo_file write;
 
 gpu_sphal_use(hal_camera_default)
+
+allow hal_camera_default cgroup_v2:file r_file_perms;

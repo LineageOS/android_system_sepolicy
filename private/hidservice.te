@@ -1,6 +1,8 @@
 # HID service
 # executable type
 type hidservice, domain;
+type hidservice_tmpfs, file_type;
+typeattribute hidservice_tmpfs tmpfs_type;
 
 type hidservice_exec, system_file_type, exec_type, file_type;
 
@@ -8,12 +10,26 @@ type hidservice_exec, system_file_type, exec_type, file_type;
 typeattribute hidservice coredomain;
 
 init_daemon_domain(hidservice)
+tmpfs_domain(hidservice)
 
 binder_use(hidservice)
+binder_call(hidservice, system_server)
 add_service(hidservice, hid_service)
 
 # Needed to allow binder RPC calls.
 binder_service(hidservice)
+
+# Allow hidservice to perform binder IPC back to apps for listener callbacks.
+binder_call(hidservice, appdomain)
+
+# Allow finding permission_checker service
+allow hidservice permission_checker_service:service_manager find;
+
+# Allow finding the permission broker service
+allow hidservice hid_permission_service:service_manager find;
+
+# Allow finding the window manager focus service
+allow hidservice window_service:service_manager find;
 
 # Needed for thread pool optimization in tokio runtime initialization.
 allow hidservice cgroup:file r_file_perms;
@@ -29,3 +45,7 @@ allow hidservice sysfs:file getattr;
 
 # Read/search /sys/devices/virtual/misc/uhid
 r_dir_file(hidservice, sysfs_uhid)
+
+# Allow read/write/creation of HID service data files inside the private hid/ subdirectory
+allow hidservice hidservice_data_file:file create_file_perms;
+allow hidservice hidservice_data_file:dir rw_dir_perms;

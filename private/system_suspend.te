@@ -47,9 +47,11 @@ allow system_suspend self:global_capability2_class_set block_suspend;
 # Allow init to set /sys/power/sync_on_suspend.
 allow init sysfs_sync_on_suspend:file w_file_perms;
 
-# Allow to attach eBPF programs for KernelWakelockDuration
-allow system_suspend fs_bpf_kernelwakelockduration:dir search;
+# Allow access to BPF programs and maps for KernelWakelockDuration and WakeupSources
+allow system_suspend { fs_bpf fs_bpf_kernelwakelockduration fs_bpf_wakeupsources }:dir search;
 allow system_suspend fs_bpf_kernelwakelockduration:file { getattr read };
+allow system_suspend fs_bpf_wakeupsources:file { getattr read write };
+allow system_suspend fs_bpf_wakeupsources:bpf { map_read prog_run };
 allow system_suspend bpfloader:bpf { prog_run map_read map_write };
 allow system_suspend self:bpf map_create;
 
@@ -61,6 +63,7 @@ neverallow {
     -atrace # tracing
     -bluetooth # support Bluetooth activity attribution (BTAA)
     -dumpstate # bug reports
+    -statsd # suspend aware telemetry
     -system_suspend # implements system_suspend_control_service
     -system_server # configures system_suspend via ISuspendControlService
     -traceur_app # tracing

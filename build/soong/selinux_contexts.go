@@ -101,7 +101,7 @@ func init() {
 }
 
 func (m *selinuxContextsModule) InstallInRoot() bool {
-	return m.InRecovery()
+	return m.InRecovery() || m.InOtaRecoveryRamdisk() || m.InstallInOtaRecoveryRamdisk()
 }
 
 func (m *selinuxContextsModule) InstallInRecovery() bool {
@@ -114,6 +114,11 @@ func (m *selinuxContextsModule) onlyInRecovery() bool {
 	return m.ModuleBase.InstallInRecovery()
 }
 
+func (m *selinuxContextsModule) onlyInOtaRecovery() bool {
+	// ModuleBase.InstallInOtaRecoveryRamdisk() checks commonProperties.Ota_recovery_ramdisk property
+	return m.ModuleBase.InstallInOtaRecoveryRamdisk()
+}
+
 func (m *selinuxContextsModule) DepsMutator(ctx android.BottomUpMutatorContext) {
 	m.flagDeps(ctx)
 
@@ -121,7 +126,8 @@ func (m *selinuxContextsModule) DepsMutator(ctx android.BottomUpMutatorContext) 
 		m.deps(ctx)
 	}
 
-	if m.InRecovery() && !m.onlyInRecovery() {
+	reusesCore := (m.InRecovery() && !m.onlyInRecovery()) || (m.InOtaRecoveryRamdisk() && !m.onlyInOtaRecovery())
+	if reusesCore {
 		ctx.AddFarVariationDependencies([]blueprint.Variation{
 			{Mutator: "image", Variation: android.CoreVariation},
 		}, reuseContextsDepTag, ctx.ModuleName())
@@ -141,14 +147,16 @@ func (m *selinuxContextsModule) stem() string {
 }
 
 func (m *selinuxContextsModule) GenerateAndroidBuildActions(ctx android.ModuleContext) {
-	if m.InRecovery() {
-		// Installing context files at the root of the recovery partition
+
+	if m.InstallInRoot() {
+		// Installing context files at the root of the recovery or ota_recovery partition
 		m.installPath = android.PathForModuleInstall(ctx)
 	} else {
 		m.installPath = android.PathForModuleInstall(ctx, "etc", "selinux")
 	}
 
-	if m.InRecovery() && !m.onlyInRecovery() {
+	reusesCore := (m.InRecovery() && !m.onlyInRecovery()) || (m.InOtaRecoveryRamdisk() && !m.onlyInOtaRecovery())
+	if reusesCore {
 		dep := ctx.GetDirectDepProxyWithTag(m.Name(), reuseContextsDepTag)
 		m.outputPath = android.OutputFileForModule(ctx, dep, "")
 		ctx.InstallFile(m.installPath, m.stem(), m.outputPath)
@@ -219,6 +227,9 @@ func (m *selinuxContextsModule) AndroidMk() android.AndroidMkData {
 	if m.InRecovery() && !m.onlyInRecovery() {
 		nameSuffix = ".recovery"
 	}
+	if m.InOtaRecoveryRamdisk() {
+		nameSuffix = ".ota_recovery"
+	}
 	return android.AndroidMkData{
 		Class:      "ETC",
 		OutputFile: android.OptionalPathForPath(m.outputPath),
@@ -239,6 +250,10 @@ func (m *selinuxContextsModule) ImageMutatorBegin(ctx android.ImageInterfaceCont
 	}
 }
 
+func (m *selinuxContextsModule) RecoveryAvailable() bool {
+	return proptools.Bool(m.properties.Recovery_available)
+}
+
 func (m *selinuxContextsModule) ImageMutatorSupported() bool { return true }
 
 func (m *selinuxContextsModule) VendorVariantNeeded(ctx android.ImageInterfaceContext) bool {
@@ -250,7 +265,7 @@ func (m *selinuxContextsModule) ProductVariantNeeded(ctx android.ImageInterfaceC
 }
 
 func (m *selinuxContextsModule) CoreVariantNeeded(ctx android.ImageInterfaceContext) bool {
-	return !m.ModuleBase.InstallInRecovery()
+	return !m.ModuleBase.InstallInRecovery() && !m.ModuleBase.InstallInOtaRecoveryRamdisk()
 }
 
 func (m *selinuxContextsModule) RamdiskVariantNeeded(ctx android.ImageInterfaceContext) bool {
@@ -259,6 +274,10 @@ func (m *selinuxContextsModule) RamdiskVariantNeeded(ctx android.ImageInterfaceC
 
 func (m *selinuxContextsModule) VendorRamdiskVariantNeeded(ctx android.ImageInterfaceContext) bool {
 	return false
+}
+
+func (m *selinuxContextsModule) OtaRecoveryRamdiskVariantNeeded(ctx android.ImageInterfaceContext) bool {
+	return m.ModuleBase.InstallInOtaRecoveryRamdisk()
 }
 
 func (m *selinuxContextsModule) DebugRamdiskVariantNeeded(ctx android.ImageInterfaceContext) bool {
@@ -282,11 +301,10 @@ func (m *selinuxContextsModule) buildGeneralContexts(ctx android.ModuleContext, 
 	builtContext := pathForModuleOut(ctx, ctx.ModuleName()+"_m4out")
 
 	rule := android.NewRuleBuilder(pctx, ctx)
-	rule.SandboxDisabled()
 
 	newlineFile := pathForModuleOut(ctx, "newline")
 
-	rule.Command().Text("echo").FlagWithOutput("> ", newlineFile)
+	rule.Command().BuiltTool("echo").FlagWithOutput("> ", newlineFile)
 	rule.Temporary(newlineFile)
 
 	var inputsWithNewline android.Paths
@@ -296,7 +314,7 @@ func (m *selinuxContextsModule) buildGeneralContexts(ctx android.ModuleContext, 
 
 	flags := m.getBuildFlags(ctx)
 	rule.Command().
-		Tool(ctx.Config().PrebuiltBuildTool(ctx, "m4")).
+		PrebuiltBuildTool(ctx, "m4").
 		Text("--fatal-warnings -s").
 		FlagForEachArg("-D", ctx.DeviceConfig().SepolicyM4Defs()).
 		Flag(boardApiLevelToM4Macro(ctx, m.properties.Board_api_level)).
@@ -310,7 +328,8 @@ func (m *selinuxContextsModule) buildGeneralContexts(ctx android.ModuleContext, 
 		remove_comment_output := pathForModuleOut(ctx, ctx.ModuleName()+"_remove_comment")
 
 		rule.Command().
-			Text("sed -e 's/#.*$//' -e '/^$/d'").
+			BuiltTool("sed").
+			Flag("-e 's/#.*$//' -e '/^$/d'").
 			Input(builtContext).
 			FlagWithOutput("> ", remove_comment_output)
 
@@ -362,7 +381,6 @@ func (m *selinuxContextsModule) checkVendorPropertyNamespace(ctx android.ModuleC
 	ApiLevelR := android.ApiLevelOrPanic(ctx, "R")
 
 	rule := android.NewRuleBuilder(pctx, ctx)
-	rule.SandboxDisabled()
 
 	// This list is from vts_treble_sys_prop_test.
 	allowedPropertyPrefixes := []string{
@@ -410,7 +428,7 @@ func (m *selinuxContextsModule) checkVendorPropertyNamespace(ctx android.ModuleC
 	}
 
 	out := pathForModuleOut(ctx, ctx.ModuleName()+"_namespace_checked")
-	rule.Command().Text("cp -f").Input(input).Output(out)
+	rule.Command().BuiltTool("cp").Flag("-f").Input(input).Output(out)
 	rule.Build("check_namespace", "checking namespace of "+ctx.ModuleName())
 	return out
 }
@@ -441,7 +459,6 @@ func (m *selinuxContextsModule) buildPropertyContexts(ctx android.ModuleContext,
 	if len(apiFiles) > 0 {
 		out := pathForModuleOut(ctx, ctx.ModuleName()+"_api_checked")
 		rule := android.NewRuleBuilder(pctx, ctx)
-		rule.SandboxDisabled()
 
 		msg := `\n******************************\n` +
 			`API of sysprop_library doesn't match with property_contexts\n` +
@@ -453,11 +470,11 @@ func (m *selinuxContextsModule) buildPropertyContexts(ctx android.ModuleContext,
 			BuiltTool("sysprop_type_checker").
 			FlagForEachInput("--api ", apiFiles).
 			FlagWithInput("--context ", builtCtxFile).
-			Text(" || ( echo").Flag("-e").
+			Text(" || (").BuiltTool("echo").Flag("-e").
 			Flag(`"` + msg + `"`).
 			Text("; exit 38) )")
 
-		rule.Command().Text("cp -f").Input(builtCtxFile).Output(out)
+		rule.Command().BuiltTool("cp").Flag("-f").Input(builtCtxFile).Output(out)
 		rule.Build("property_contexts_check_api", "checking API: "+m.Name())
 		builtCtxFile = out
 	}
@@ -481,9 +498,8 @@ func (m *selinuxContextsModule) buildSeappContexts(ctx android.ModuleContext, in
 	flags := m.getBuildFlags(ctx)
 	m4NeverallowFile := pathForModuleOut(ctx, "neverallow.m4out")
 	rule := android.NewRuleBuilder(pctx, ctx)
-	rule.SandboxDisabled()
 	rule.Command().
-		Tool(ctx.Config().PrebuiltBuildTool(ctx, "m4")).
+		PrebuiltBuildTool(ctx, "m4").
 		Flag("--fatal-warnings").
 		FlagForEachArg("-D", ctx.DeviceConfig().SepolicyM4Defs()).
 		Flags(flagsToM4Macros(flags)).
@@ -492,13 +508,14 @@ func (m *selinuxContextsModule) buildSeappContexts(ctx android.ModuleContext, in
 
 	rule.Temporary(m4NeverallowFile)
 	rule.Command().
-		Text("( grep").
+		Text("(").
+		BuiltTool("grep").
 		Flag("-ihe").
 		Text("'^neverallow'").
 		Input(m4NeverallowFile).
 		Text(">").
 		Output(neverallowFile).
-		Text("|| true )") // to make ninja happy even when result is empty
+		Text("||").BuiltTool("true").Text(")") // to make ninja happy even when result is empty
 
 	// Step 2. Generate a M4 processed contexts file
 	builtCtx := m.buildGeneralContexts(ctx, inputs)
@@ -695,7 +712,27 @@ func (m *contextsTestModule) GenerateAndroidBuildActions(ctx android.ModuleConte
 
 	srcs := android.PathsForModuleSrc(ctx, m.properties.Srcs)
 	rule := android.NewRuleBuilder(pctx, ctx)
-	rule.SandboxDisabled()
+
+	if m.context == FileContext {
+		newlineFile := pathForModuleOut(ctx, "newline")
+		rule.Command().BuiltTool("echo").FlagWithOutput("> ", newlineFile)
+		rule.Temporary(newlineFile)
+
+		var inputsWithNewline android.Paths
+		for _, input := range srcs {
+			inputsWithNewline = append(inputsWithNewline, input, newlineFile)
+		}
+
+		m4Out := pathForModuleOut(ctx, ctx.ModuleName()+"_m4out")
+		rule.Command().
+			PrebuiltBuildTool(ctx, "m4").
+			Text("--fatal-warnings -s").
+			FlagForEachArg("-D", ctx.DeviceConfig().SepolicyM4Defs()).
+			Inputs(inputsWithNewline).
+			FlagWithOutput("> ", m4Out)
+		rule.Temporary(m4Out)
+		srcs = android.Paths{m4Out}
+	}
 
 	if validateWithPolicy {
 		sepolicy := android.PathForModuleSrc(ctx, proptools.String(m.properties.Sepolicy))
@@ -712,7 +749,7 @@ func (m *contextsTestModule) GenerateAndroidBuildActions(ctx android.ModuleConte
 	}
 
 	m.testTimestamp = pathForModuleOut(ctx, "timestamp")
-	rule.Command().Text("touch").Output(m.testTimestamp)
+	rule.Command().BuiltTool("touch").Output(m.testTimestamp)
 	rule.Build("contexts_test", "running contexts test: "+ctx.ModuleName())
 
 	ctx.CheckbuildFile(m.testTimestamp)
@@ -761,6 +798,10 @@ func (m *contextsTestModule) RamdiskVariantNeeded(ctx android.ImageInterfaceCont
 }
 
 func (m *contextsTestModule) VendorRamdiskVariantNeeded(ctx android.ImageInterfaceContext) bool {
+	return false
+}
+
+func (m *contextsTestModule) OtaRecoveryRamdiskVariantNeeded(ctx android.ImageInterfaceContext) bool {
 	return false
 }
 

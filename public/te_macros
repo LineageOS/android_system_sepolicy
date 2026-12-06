@@ -75,6 +75,9 @@ allow $1 $2:{ file lnk_file } r_file_perms;
 # tmpfs_domain(domain)
 # Allow access to a unique type for this domain when creating tmpfs / ashmem files.
 define(`tmpfs_domain', `
+starting_at_board_api(202704, `
+typeattribute $1_tmpfs tmpfs_type;
+')
 type_transition $1 tmpfs:file $1_tmpfs;
 allow $1 $1_tmpfs:file { read write getattr map };
 ')
@@ -526,82 +529,114 @@ define(`recovery_only', ifelse(target_recovery, `true', $1, ))
 define(`not_recovery', ifelse(target_recovery, `true', , $1))
 
 #####################################
+# cts_sentinel_neverallow(condition, rules)
+# Delimits neverallow rules with sentinel assertions for CTS condition demarcation in CIL.
+# If rules argument is an inlined type token (e.g., begins with `-`), emits the token directly.
+define(`cts_sentinel_neverallow', `ifelse(is_cts, `true',
+`ifelse(regexp(`$2', `^ *-'), 0, `$2',
+`neverallow cts_marker_begin_$1 cts_marker:process fork;
+$2
+neverallow cts_marker_end_$1 cts_marker:process fork;')',
+`$2')')
+
+#####################################
 # Full TREBLE only
 # SELinux rules which apply only to full TREBLE devices
 #
-define(`full_treble_only', ifelse(target_full_treble, `true', $1,
-ifelse(target_full_treble, `cts',
-# BEGIN_TREBLE_ONLY -- this marker is used by CTS -- do not modify
-$1
-# END_TREBLE_ONLY -- this marker is used by CTS -- do not modify
-, )))
+define(`full_treble_only', `ifelse(is_cts, `true', `cts_sentinel_neverallow(`treble_only', `$1')',
+target_full_treble, `true', `$1',
+)')
 
 #####################################
 # Not full TREBLE
 # SELinux rules which apply only to devices which are not full TREBLE devices
 #
-define(`not_full_treble', ifelse(target_full_treble, `true', , $1))
+define(`not_full_treble', `ifelse(target_full_treble, `true', , `$1')')
 
 #####################################
 # enforce_debugfs_restriction
 # SELinux rules which apply to devices that enable debugfs restrictions.
 # The keyword "cts" is used to insert markers to only CTS test the neverallows
 # added by the macro for S-launch devices and newer.
-define(`enforce_debugfs_restriction', ifelse(target_enforce_debugfs_restriction, `true', $1,
-ifelse(target_enforce_debugfs_restriction, `cts',
-# BEGIN_LAUNCHING_WITH_S_ONLY -- this marker is used by CTS -- do not modify
-$1
-# END_LAUNCHING_WITH_S_ONLY -- this marker is used by CTS -- do not modify
-, )))
+define(`enforce_debugfs_restriction', `ifelse(is_cts, `true', `cts_sentinel_neverallow(`launching_with_s_only', `$1')',
+target_enforce_debugfs_restriction, `true', `$1',
+)')
 
 #####################################
 # no_debugfs_restriction
 # SELinux rules which apply to devices that do not have debugfs restrictions in non-user builds.
-define(`no_debugfs_restriction', ifelse(target_enforce_debugfs_restriction, `true', , $1))
+define(`no_debugfs_restriction', `ifelse(is_cts, `true', `$1',
+target_enforce_debugfs_restriction, `true', ,
+`$1')')
 
 #####################################
 # Compatible property only
 # SELinux rules which apply only to devices with compatible property
 #
-define(`compatible_property_only', ifelse(target_compatible_property, `true', $1,
-ifelse(target_compatible_property, `cts',
-# BEGIN_COMPATIBLE_PROPERTY_ONLY -- this marker is used by CTS -- do not modify
-$1
-# END_COMPATIBLE_PROPERTY_ONLY -- this marker is used by CTS -- do not modify
-, )))
+define(`compatible_property_only', `ifelse(is_cts, `true', `cts_sentinel_neverallow(`compatible_property_only', `$1')',
+target_compatible_property, `true', `$1',
+)')
 
 #####################################
 # Not compatible property
 # SELinux rules which apply only to devices without compatible property
 #
-define(`not_compatible_property', ifelse(target_compatible_property, `true', , $1))
+define(`not_compatible_property', `ifelse(is_cts, `true', ,
+target_compatible_property, `true', ,
+`$1')')
 
 #####################################
 # Userdebug or eng builds
-# SELinux rules which apply only to userdebug or eng builds
+# SELinux rules which apply only to userdebug or eng builds.
 #
-define(`userdebug_or_eng', ifelse(target_build_variant, `eng', $1, ifelse(target_build_variant, `userdebug', $1,
+# For CTS, this macro is used in different ways:
 #
-# SUPPRESSED_BY_USERDEBUG_OR_ENG -- this marker is used by CTS -- do not modify
-)))
+#   1. Surrounding one or more rules or macro invocations:
+#        userdebug_or_eng(`
+#           allow a b:c d;
+#        ')
+#      The content is discarded (the argument contains ':', ';', or '(').
+#      Note: neverallow assertions are not placed within such blocks
+#      (neverallow assertions apply universally, not only to userdebug builds).
+#   2. Adding an exception to a neverallow assertion:
+#        neverallow { a userdebug_or_eng(`-su') } b:c d;
+#      The exception is tracked by inserting the corresponding marker
+#      (-cts_marker_user_only). This allows CTS to skip the rule on userdebug
+#      builds.
+#   3a. Adding a type to an allow rule:
+#        allow { a userdebug_or_eng(`su') } b:c d;
+#      The marker (cts_marker_user_only) is emitted as a placeholder to ensure
+#      that the rule remains syntactically valid. This is ignored in CTS.
+#   3b. Adding an exclusion to a negative assertion:
+#        define(`dac_override_allowed', `{ a userdebug_or_eng(`llkd') }')
+#        neverallow ~dac_override_allowed b:c d;
+#      The marker (cts_marker_user_only) is emitted, allowing CTS to skip the
+#      assertion on userdebug builds.
+#
+define(`userdebug_or_eng', `ifelse(target_build_variant, `eng', `$1', target_build_variant, `userdebug', `$1',
+ifelse(is_cts, `true',
+  ifelse(regexp(`$1', `[:;(]'), -1,
+    ifelse(regexp(`$1', `-'), -1, `cts_marker_user_only', `-cts_marker_user_only'),
+  ),
+))')
 
 #####################################
 # asan builds
 # SELinux rules which apply only to asan builds
 #
-define(`with_asan', ifelse(target_with_asan, `true', userdebug_or_eng(`$1'), ))
+define(`with_asan', `ifelse(target_with_asan, `true', userdebug_or_eng(`$1'), )')
 
 #####################################
 # native coverage builds
 # SELinux rules which apply only to builds with native coverage
 #
-define(`with_native_coverage', ifelse(target_with_native_coverage, `true', userdebug_or_eng(`$1'), ))
+define(`with_native_coverage', `ifelse(target_with_native_coverage, `true', userdebug_or_eng(`$1'), )')
 
 #####################################
 # Build-time-only test
 # SELinux rules which are verified during build, but not as part of *TS testing.
 #
-define(`build_test_only', ifelse(target_exclude_build_test, `true', , $1))
+define(`build_test_only', `ifelse(target_exclude_build_test, `true', , `$1')')
 
 #####################################
 # On physical devices
@@ -609,11 +644,7 @@ define(`build_test_only', ifelse(target_exclude_build_test, `true', , $1))
 # can be used to support special requirements for virtual devices. This is
 # equivalent to the @RequiresDevice annotation in CTS.
 #
-define(`on_physical_device',
-# BEGIN_PHYSICAL_DEVICE_ONLY -- this marker is used by CTS -- do not modify
-$1
-# END_PHYSICAL_DEVICE_ONLY -- this marker is used by CTS -- do not modify
-)
+define(`on_physical_device', `cts_sentinel_neverallow(`physical_device_only', `$1')')
 
 ####################################
 # Fallback crash handling for processes that can't exec crash_dump (e.g. because of seccomp).
@@ -889,12 +920,9 @@ define(`dump_hal', `
 #
 # TODO(b/131162102): deprecate BUILD_BROKEN_TREBLE_SYSPROP_NEVERALLOW
 #
-define(`treble_sysprop_neverallow', ifelse(target_treble_sysprop_neverallow, `true', $1,
-ifelse(target_treble_sysprop_neverallow, `cts',
-# BEGIN_LAUNCHING_WITH_R_ONLY -- this marker is used by CTS -- do not modify
-$1
-# END_LAUNCHING_WITH_R_ONLY -- this marker is used by CTS -- do not modify
-, )))
+define(`treble_sysprop_neverallow', `ifelse(is_cts, `true', `cts_sentinel_neverallow(`launching_with_r_only', `$1')',
+target_treble_sysprop_neverallow, `true', `$1',
+)')
 
 #####################################
 # enforce_sysprop_owner(rules)
@@ -908,12 +936,9 @@ $1
 #
 # CTS uses these ules only for devices launching with S or later.
 #
-define(`enforce_sysprop_owner', ifelse(target_enforce_sysprop_owner, `true', $1,
-ifelse(target_enforce_sysprop_owner, `cts',
-# BEGIN_LAUNCHING_WITH_S_ONLY -- this marker is used by CTS -- do not modify
-$1
-# END_LAUNCHING_WITH_S_ONLY -- this marker is used by CTS -- do not modify
-, )))
+define(`enforce_sysprop_owner', `ifelse(is_cts, `true', `cts_sentinel_neverallow(`launching_with_s_only', `$1')',
+target_enforce_sysprop_owner, `true', `$1',
+)')
 
 ###########################################
 # define_prop(name, owner, scope)

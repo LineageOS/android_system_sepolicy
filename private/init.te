@@ -1,6 +1,7 @@
 typeattribute init coredomain;
 
 tmpfs_domain(init)
+typeattribute init_tmpfs tmpfs_type;
 
 # Transitions to seclabel processes in init.rc
 domain_trans(init, rootfs, slideshow)
@@ -72,8 +73,9 @@ allow init proc_kallsyms:file r_file_perms;
 # from the first-stage daemon to the second-stage.
 allow init snapuserd_socket:sock_file write;
 allow init snapuserd:unix_stream_socket connectto;
-# Allow for libsnapshot's use of flock() on /metadata/ota.
-allow init ota_metadata_file:dir lock;
+# Allow for libsnapshot's use of flock() on /metadata/ota, and reading OTA boot indicators.
+allow init ota_metadata_file:dir { lock r_dir_perms };
+allow init ota_metadata_file:file r_file_perms;
 
 # Allow init to restore contexts of vd_device(/dev/block/vd[..]) when labeling
 # /dev/block.
@@ -96,10 +98,12 @@ allow init debugfs_bootreceiver_tracing:file w_file_perms;
 # PRNG seeder daemon socket is created and listened on by init before forking.
 allow init prng_seeder:unix_stream_socket { create bind listen };
 
-# Devices with kernels where CONFIG_HIST_TRIGGERS isn't enabled will
-# attempt to write a non exisiting 'synthetic_events' file, when setting
-# up synthetic events. This is a no-op in tracefs.
-dontaudit init debugfs_tracing_debug:dir { write add_name };
+# In /sys/kernel/tracing/instances, the kernel expects userspace to mkdir directories,
+# after which the kernel will populate the directory with files. Allow init to do this
+# for all of tracefs so that it also applies to device-specific types. The kernel already
+# disallows fileystem modifications outside of the instances dir, so despite this allow rule
+# being granted for all of tracefs, in practice it only actually applies to the instances dir.
+allow init tracefs_type:dir create_dir_perms;
 
 # chown/chmod on devices.
 allow init {
@@ -160,7 +164,7 @@ allow init loop_control_device:chr_file relabelto;
 
 allow init kernel:fd use;
 # restorecon for early mount device symlinks
-allow init tmpfs:lnk_file { getattr read relabelfrom };
+allow init tmpfs:lnk_file { getattr read relabelfrom create };
 allow init {
   metadata_block_device
   misc_block_device
@@ -470,10 +474,8 @@ allow init dev_type:lnk_file create;
 allow init debugfs_tracing:file w_file_perms;
 
 # Setup and control wifi event tracing (see wifi-events.rc)
-allow init debugfs_tracing_instances:dir create_dir_perms;
 allow init debugfs_tracing_instances:file w_file_perms;
 allow init debugfs_wifi_tracing:file w_file_perms;
-allow init debugfs_wifi_tracing:dir create_dir_perms;
 
 # chown/chmod on pseudo files.
 allow init {

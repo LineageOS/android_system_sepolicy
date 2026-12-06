@@ -10,6 +10,7 @@ domain_auto_trans(dumpstate, vdc_exec, vdc)
 # Create tmpfs files for using memfd descriptors to get output from child
 # processes.
 tmpfs_domain(dumpstate)
+typeattribute dumpstate_tmpfs tmpfs_type;
 
 # Acquire advisory lock on /system/etc/xtables.lock from ip[6]tables
 allow dumpstate system_file:file lock;
@@ -55,9 +56,7 @@ binder_call(dumpstate, gpuservice);
 binder_call(dumpstate, idmap);
 
 # Allow dumpstate to talk to profcollectd over binder
-userdebug_or_eng(`
-  binder_call(dumpstate, profcollectd)
-')
+binder_call(dumpstate, profcollectd)
 
 # Allow dumpstate to talk to automotive_display_service over binder
 binder_call(dumpstate, automotive_display_service)
@@ -73,6 +72,9 @@ binder_call(dumpstate, mmd)
 
 # Allow dumpstate to talk to usbauthservice over binder
 binder_call(dumpstate, usbauthservice)
+
+# Allow dumpstate to make binder calls to the aoad service
+binder_call(dumpstate, aoad);
 
 # Collect metrics on boot time created by init
 get_prop(dumpstate, boottime_prop)
@@ -103,7 +105,7 @@ no_debugfs_restriction(`
 ')
 
 allow dumpstate dev_type:blk_file getattr;
-allow dumpstate webview_zygote:process signal;
+allow dumpstate { native_webview_zygote webview_zygote }:process signal;
 allow dumpstate sysfs_dmabuf_stats:file r_file_perms;
 allow dumpstate fs_bpf_dmabuf:dir search;
 allow dumpstate fs_bpf_dmabuf:file { getattr open read };
@@ -248,6 +250,7 @@ allow dumpstate {
   hal_broadcastradio_server
   hal_camera_server
   hal_codec2_server
+  hal_contexthub_server
   hal_drm_server
   hal_evs_server
   hal_face_server
@@ -378,7 +381,7 @@ allow dumpstate shell_exec:file rx_file_perms;
 allow dumpstate zygote_exec:file rx_file_perms;
 
 # For Bluetooth
-allow dumpstate bluetooth_data_file:dir search;
+allow dumpstate bluetooth_data_file:dir r_dir_perms;
 allow dumpstate bluetooth_logs_data_file:dir r_dir_perms;
 allow dumpstate bluetooth_logs_data_file:file r_file_perms;
 allow dumpstate bluetooth_logs_data_file:lnk_file r_file_perms;

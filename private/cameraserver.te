@@ -3,6 +3,7 @@ typeattribute cameraserver coredomain;
 
 init_daemon_domain(cameraserver)
 tmpfs_domain(cameraserver)
+typeattribute cameraserver_tmpfs tmpfs_type;
 
 gpu_sphal_use(cameraserver)
 allow cameraserver virtual_camera:binder call;
@@ -11,6 +12,19 @@ binder_use(cameraserver)
 binder_call(cameraserver, binderservicedomain)
 binder_call(cameraserver, appdomain)
 binder_service(cameraserver)
+
+# Allow cameraserver to use shared memory (Ashmem) passed from apps.
+# Needed when a CaptureRequest's /Result metadata size exceeds the 16 KB inplace
+# limit, forcing libbinder (Parcel::writeBlob) to allocate and transfer an Ashmem FD.
+# (This is for the case when FMQ is not used for metadata transfer)
+allow cameraserver appdomain_tmpfs:file { getattr map read write};
+
+# Allow cameraserver to use shared memory (memfd) passed to and from apps.
+# read permissions are needed for reading CaptureRequest settings and write
+# is needed for sending clients CameraCharacteristics metadata.
+# Needed when apps target SDK 37+ and Binder uses memfd instead of deprecated ashmem.
+allow cameraserver appdomain:memfd_file { getattr map read write };
+
 
 hal_client_domain(cameraserver, hal_camera)
 allow cameraserver hal_camera_server:process signal;
@@ -68,6 +82,10 @@ userdebug_or_eng(`
   allow cameraserver su:unix_stream_socket { read write };
 ')
 
+# Allow to access shared memory created by the virtual camera for FMQ usages.
+allow cameraserver virtual_camera:fd use;
+allow cameraserver virtual_camera:memfd_file { read write getattr map };
+
 ###
 ### neverallow rules
 ###
@@ -88,3 +106,7 @@ neverallow cameraserver { file_type fs_type }:file execute_no_trans;
 # https://android-developers.googleblog.com/2016/05/hardening-media-stack.html
 neverallow cameraserver domain:{ udp_socket rawip_socket } *;
 neverallow cameraserver { domain userdebug_or_eng(`-su') }:tcp_socket *;
+
+# Allow to connect to perfetto socket and upload perfetto trace
+allow cameraserver traced_producer_socket:sock_file { write getattr };
+allow cameraserver traced:unix_stream_socket connectto;

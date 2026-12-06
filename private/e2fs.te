@@ -13,8 +13,12 @@ allow e2fs vold:fifo_file { read write getattr };
 allow e2fs sysfs_dm:dir r_dir_perms;
 allow e2fs sysfs_dm:file r_file_perms;
 
+# ioctl BLKFLSBUF requires CAP_SYS_ADMIN
+allow e2fs self:capability sys_admin;
+
 allowxperm e2fs { userdata_block_device metadata_block_device dm_device zoned_block_device }:blk_file ioctl {
   BLKSECDISCARD BLKDISCARD BLKPBSZGET BLKDISCARDZEROES BLKROGET BLKREPORTZONE BLKRESETZONE
+  BLKFLSBUF HDIO_GETGEO
 };
 
 allow e2fs {

@@ -110,6 +110,11 @@ binder_call(statsd, incidentd)
 binder_call(statsd, system_server)
 binder_call(statsd, traced_probes)
 
+# Allow statsd to interact with the suspend control service
+allow statsd system_suspend_control_service:service_manager find;
+binder_call(statsd, system_suspend)
+binder_call(system_suspend, statsd)
+
 # Allow statsd to interact with gpuservice
 allow statsd gpu_service:service_manager find;
 binder_call(statsd, gpuservice)

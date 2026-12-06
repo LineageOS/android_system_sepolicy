@@ -20,8 +20,6 @@ package {
     default_applicable_licenses: ["system_sepolicy_license"],
 }
 
-// TODO(b/236681553): Remove com.android.bluetooth-file_contexts
-
 filegroup {
     name: "apex.test-file_contexts",
     srcs: [
@@ -93,6 +91,13 @@ filegroup {
 }
 
 filegroup {
+    name: "com.android.files-file_contexts",
+    srcs: [
+        "com.android.files-file_contexts",
+    ],
+}
+
+filegroup {
     name: "com.android.federatedcompute-file_contexts",
     srcs: [
         "com.android.federatedcompute-file_contexts",
@@ -110,6 +115,13 @@ filegroup {
     name: "com.android.gki-file_contexts",
     srcs: [
         "com.android.gki-file_contexts",
+    ],
+}
+
+filegroup {
+    name: "com.android.graphics-file_contexts",
+    srcs: [
+        "com.android.graphics-file_contexts",
     ],
 }
 

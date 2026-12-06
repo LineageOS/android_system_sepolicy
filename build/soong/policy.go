@@ -60,17 +60,18 @@ var policyConfOrder = []string{
 
 func init() {
 	android.RegisterModuleType("se_policy_conf", policyConfFactory)
-	android.RegisterModuleType("se_policy_conf_defaults", policyConfDefaultFactory)
+	android.RegisterModuleType("se_policy_defaults", policyDefaultFactory)
 	android.RegisterModuleType("se_policy_cil", policyCilFactory)
 	android.RegisterModuleType("se_policy_binary", policyBinaryFactory)
 }
 
-type policyConfProperties struct {
-	// Name of the output. Default is {module_name}
-	Stem *string
-
+type policyConfCommonProperties struct {
 	// Policy files to be compiled to cil file.
 	Srcs []string `android:"path"`
+
+	// Policy files that are added as implicit dependencies when compiled to the cil file but are not
+	// actually passed as arguments.
+	Compile_data []string `android:"path"`
 
 	// Target build variant (user / userdebug / eng). Default follows the current lunch target
 	Build_variant *string
@@ -87,9 +88,6 @@ type policyConfProperties struct {
 	// Whether to build recovery specific policy or not. Default is false
 	Target_recovery *bool
 
-	// Whether this module is directly installable to one of the partitions. Default is true
-	Installable *bool
-
 	// Desired number of MLS categories. Defaults to 1024
 	Mls_cats *int64
 
@@ -102,12 +100,21 @@ type policyConfProperties struct {
 	Only_neverallow_rules *bool
 }
 
+type policyConfProperties struct {
+	// Name of the output. Default is {module_name}
+	Stem *string
+
+	// Whether this module is directly installable to one of the partitions. Default is true
+	Installable *bool
+}
+
 type policyConf struct {
 	android.ModuleBase
 	android.DefaultableModuleBase
 	flaggableModuleBase
 
-	properties policyConfProperties
+	properties       policyConfProperties
+	commonProperties policyConfCommonProperties
 
 	installSource android.Path
 	installPath   android.InstallPath
@@ -115,30 +122,31 @@ type policyConf struct {
 
 var _ flaggableModule = (*policyConf)(nil)
 
-// se_policy_conf merges collection of policy files into a policy.conf file to be processed by
-// checkpolicy.
+// se_policy_conf merges a collection of policy files into a policy.conf file to be processed by
+// checkpolicy. Prefer using se_policy_cil which can compile policy files into CIL files directly.
 func policyConfFactory() android.Module {
 	c := &policyConf{}
-	c.AddProperties(&c.properties)
+	c.AddProperties(&c.properties, &c.commonProperties)
 	initFlaggableModule(c)
 	android.InitAndroidArchModule(c, android.DeviceSupported, android.MultilibCommon)
 	android.InitDefaultableModule(c)
 	return c
 }
 
-type policyConfDefaults struct {
+type policyDefaults struct {
 	android.ModuleBase
 	android.DefaultsModuleBase
 }
 
-// se_policy_conf_defaults provides a set of properties that can be inherited by other
-// se_policy_conf_defaults modules. A module can use the properties from a se_policy_conf_defaults
+// se_policy_defaults provides a set of properties that can be inherited by other
+// se_policy_defaults modules. A module can use the properties from a se_policy_defaults
 // using `defaults: ["<:default_module_name>"]`. Properties of both modules are merged (when
 // possible) by prepending the default module's values to the depending module's values.
-func policyConfDefaultFactory() android.Module {
-	c := &policyConfDefaults{}
+func policyDefaultFactory() android.Module {
+	c := &policyDefaults{}
 	c.AddProperties(
 		&policyConfProperties{},
+		&policyConfCommonProperties{},
 		&flaggableModuleProperties{},
 	)
 	android.InitDefaultsModule(c)
@@ -153,8 +161,8 @@ func (c *policyConf) stem() string {
 	return proptools.StringDefault(c.properties.Stem, c.Name())
 }
 
-func (c *policyConf) buildVariant(ctx android.ModuleContext) string {
-	if variant := proptools.String(c.properties.Build_variant); variant != "" {
+func (p *policyConfCommonProperties) buildVariant(ctx android.ModuleContext) string {
+	if variant := proptools.String(p.Build_variant); variant != "" {
 		return variant
 	}
 	if ctx.Config().Eng() {
@@ -166,75 +174,64 @@ func (c *policyConf) buildVariant(ctx android.ModuleContext) string {
 	return "user"
 }
 
-func (c *policyConf) cts() bool {
-	return proptools.Bool(c.properties.Cts)
+func (p *policyConfCommonProperties) cts() bool {
+	return proptools.Bool(p.Cts)
 }
 
-func (c *policyConf) isTargetRecovery() bool {
-	return proptools.Bool(c.properties.Target_recovery)
-}
-
-func (c *policyConf) withAsan(ctx android.ModuleContext) string {
-	isAsanDevice := android.InList("address", ctx.Config().SanitizeDevice())
-	return strconv.FormatBool(proptools.BoolDefault(c.properties.With_asan, isAsanDevice))
-}
-
-func (c *policyConf) sepolicySplit(ctx android.ModuleContext) string {
-	if c.cts() {
-		return "cts"
+func (p *policyConfCommonProperties) isTargetRecovery(ctx android.ModuleContext) bool {
+	type otaRecovery interface {
+		InOtaRecoveryRamdisk() bool
 	}
-	if c.isTargetRecovery() {
+	var inOta bool
+	if ota, ok := ctx.Module().(otaRecovery); ok {
+		inOta = ota.InOtaRecoveryRamdisk()
+	}
+	return proptools.Bool(p.Target_recovery) || inOta
+}
+
+func (p *policyConfCommonProperties) withAsan(ctx android.ModuleContext) string {
+	isAsanDevice := android.InList("address", ctx.Config().SanitizeDevice())
+	return strconv.FormatBool(proptools.BoolDefault(p.With_asan, isAsanDevice))
+}
+
+func (p *policyConfCommonProperties) sepolicySplit(ctx android.ModuleContext) string {
+	if p.isTargetRecovery(ctx) {
 		return "false"
 	}
 	return strconv.FormatBool(true)
 }
 
-func (c *policyConf) compatibleProperty(ctx android.ModuleContext) string {
-	if c.cts() {
-		return "cts"
-	}
-	if c.isTargetRecovery() {
+func (p *policyConfCommonProperties) compatibleProperty(ctx android.ModuleContext) string {
+	if p.isTargetRecovery(ctx) {
 		return "false"
 	}
 	return "true"
 }
 
-func (c *policyConf) trebleSyspropNeverallow(ctx android.ModuleContext) string {
-	if c.cts() {
-		return "cts"
-	}
-	if c.isTargetRecovery() {
+func (p *policyConfCommonProperties) trebleSyspropNeverallow(ctx android.ModuleContext) string {
+	if p.isTargetRecovery(ctx) {
 		return "false"
 	}
 	return strconv.FormatBool(!ctx.DeviceConfig().BuildBrokenTrebleSyspropNeverallow())
 }
 
-func (c *policyConf) enforceSyspropOwner(ctx android.ModuleContext) string {
-	if c.cts() {
-		return "cts"
-	}
-	if c.isTargetRecovery() {
+func (p *policyConfCommonProperties) enforceSyspropOwner(ctx android.ModuleContext) string {
+	if p.isTargetRecovery(ctx) {
 		return "false"
 	}
 	return strconv.FormatBool(!ctx.DeviceConfig().BuildBrokenEnforceSyspropOwner())
 }
 
-func (c *policyConf) enforceDebugfsRestrictions(ctx android.ModuleContext) string {
-	if c.cts() {
-		return "cts"
-	}
+func (p *policyConfCommonProperties) enforceDebugfsRestrictions(ctx android.ModuleContext) string {
 	return strconv.FormatBool(ctx.DeviceConfig().BuildDebugfsRestrictionsEnabled())
 }
 
-func (c *policyConf) restrictAshmemUsage(ctx android.ModuleContext) string {
-	if c.cts() {
-		return "cts"
-	}
+func (p *policyConfCommonProperties) restrictAshmemUsage(ctx android.ModuleContext) string {
 	return strconv.FormatBool(ctx.DeviceConfig().RestrictsAshmemUsage())
 }
 
-func (c *policyConf) mlsCats() int {
-	return proptools.IntDefault(c.properties.Mls_cats, MlsCats)
+func (p *policyConfCommonProperties) mlsCats() int {
+	return proptools.IntDefault(p.Mls_cats, MlsCats)
 }
 
 func findPolicyConfOrder(name string) int {
@@ -250,12 +247,11 @@ func findPolicyConfOrder(name string) int {
 	return len(policyConfOrder)
 }
 
-func (c *policyConf) transformPolicyToConf(ctx android.ModuleContext) android.OutputPath {
-	conf := pathForModuleOut(ctx, c.stem())
+func (p *policyConfCommonProperties) transformPolicyToConf(ctx android.ModuleContext, stem string) android.OutputPath {
+	conf := pathForModuleOut(ctx, stem)
 	rule := android.NewRuleBuilder(pctx, ctx)
-	rule.SandboxDisabled()
 
-	srcs := android.PathsForModuleSrc(ctx, c.properties.Srcs)
+	srcs := android.PathsForModuleSrc(ctx, p.Srcs)
 	sort.SliceStable(srcs, func(x, y int) bool {
 		return findPolicyConfOrder(srcs[x].Base()) < findPolicyConfOrder(srcs[y].Base())
 	})
@@ -264,46 +260,55 @@ func (c *policyConf) transformPolicyToConf(ctx android.ModuleContext) android.Ou
 	// when concatenating them in the next step. Create a "newline" file
 	// and insert it between each source file.
 	newlineFile := android.PathForModuleOut(ctx, "newline")
-	rule.Command().Text("echo").FlagWithOutput("> ", newlineFile)
-	rule.Temporary(newlineFile)
+	rule.Command().BuiltTool("echo").FlagWithOutput("> ", newlineFile)
 	var srcsWithNewline android.Paths
 	for _, src := range srcs {
 		srcsWithNewline = append(srcsWithNewline, src, newlineFile)
 	}
 
-	flags := c.getBuildFlags(ctx)
-	rule.Command().Tool(ctx.Config().PrebuiltBuildTool(ctx, "m4")).
+	compileData := android.PathsForModuleSrc(ctx, p.Compile_data)
+
+	type flaggable interface {
+		getBuildFlags(ctx android.ModuleContext) map[string]string
+	}
+	var flags map[string]string
+	if f, ok := ctx.Module().(flaggable); ok {
+		flags = f.getBuildFlags(ctx)
+	}
+
+	rule.Command().PrebuiltBuildTool(ctx, "m4").
 		Flag("--fatal-warnings").
 		FlagForEachArg("-D ", ctx.DeviceConfig().SepolicyM4Defs()).
 		FlagWithArg("-D mls_num_sens=", strconv.Itoa(MlsSens)).
-		FlagWithArg("-D mls_num_cats=", strconv.Itoa(c.mlsCats())).
+		FlagWithArg("-D mls_num_cats=", strconv.Itoa(p.mlsCats())).
 		FlagWithArg("-D target_arch=", ctx.DeviceConfig().DeviceArch()).
-		FlagWithArg("-D target_with_asan=", c.withAsan(ctx)).
+		FlagWithArg("-D target_with_asan=", p.withAsan(ctx)).
 		FlagWithArg("-D target_with_dexpreopt=", strconv.FormatBool(ctx.DeviceConfig().WithDexpreopt())).
 		FlagWithArg("-D target_with_native_coverage=", strconv.FormatBool(ctx.DeviceConfig().ClangCoverageEnabled() || ctx.DeviceConfig().GcovCoverageEnabled())).
-		FlagWithArg("-D target_build_variant=", c.buildVariant(ctx)).
-		FlagWithArg("-D target_full_treble=", c.sepolicySplit(ctx)).
-		FlagWithArg("-D target_compatible_property=", c.compatibleProperty(ctx)).
-		FlagWithArg("-D target_treble_sysprop_neverallow=", c.trebleSyspropNeverallow(ctx)).
-		FlagWithArg("-D target_enforce_sysprop_owner=", c.enforceSyspropOwner(ctx)).
-		FlagWithArg("-D target_exclude_build_test=", strconv.FormatBool(proptools.Bool(c.properties.Exclude_build_test))).
+		FlagWithArg("-D target_build_variant=", p.buildVariant(ctx)).
+		FlagWithArg("-D is_cts=", strconv.FormatBool(p.cts())).
+		FlagWithArg("-D target_full_treble=", p.sepolicySplit(ctx)).
+		FlagWithArg("-D target_compatible_property=", p.compatibleProperty(ctx)).
+		FlagWithArg("-D target_treble_sysprop_neverallow=", p.trebleSyspropNeverallow(ctx)).
+		FlagWithArg("-D target_enforce_sysprop_owner=", p.enforceSyspropOwner(ctx)).
+		FlagWithArg("-D target_exclude_build_test=", strconv.FormatBool(proptools.Bool(p.Exclude_build_test))).
 		FlagWithArg("-D target_requires_insecure_execmem_for_swiftshader=", strconv.FormatBool(ctx.DeviceConfig().RequiresInsecureExecmemForSwiftshader())).
-		FlagWithArg("-D target_enforce_debugfs_restriction=", c.enforceDebugfsRestrictions(ctx)).
-		FlagWithArg("-D target_recovery=", strconv.FormatBool(c.isTargetRecovery())).
-		FlagWithArg("-D target_restricts_ashmem_usage=", c.restrictAshmemUsage(ctx)).
-		Flag(boardApiLevelToM4Macro(ctx, c.properties.Board_api_level)).
+		FlagWithArg("-D target_enforce_debugfs_restriction=", p.enforceDebugfsRestrictions(ctx)).
+		FlagWithArg("-D target_recovery=", strconv.FormatBool(p.isTargetRecovery(ctx))).
+		FlagWithArg("-D target_restricts_ashmem_usage=", p.restrictAshmemUsage(ctx)).
+		Flag(boardApiLevelToM4Macro(ctx, p.Board_api_level)).
 		Flags(flagsToM4Macros(flags)).
 		Flag("-s").
 		Inputs(srcsWithNewline).
+		Implicits(compileData).
 		Text("> ").Output(conf)
 
-	if proptools.Bool(c.properties.Only_neverallow_rules) {
+	if proptools.Bool(p.Only_neverallow_rules) {
 		rule.Command().BuiltTool("sepolicy_filter_neverallow").
 			Text(conf.String()). // input
 			Text(conf.String())  // output (in-place filtering)
 	}
 
-	rule.DeleteTemporaryFiles()
 	rule.Build("conf", "Transform policy to conf: "+ctx.ModuleName())
 	return conf
 }
@@ -313,13 +318,21 @@ func (c *policyConf) DepsMutator(ctx android.BottomUpMutatorContext) {
 	ctx.AddHostToolDependencies("sepolicy_filter_neverallow")
 }
 
+func (c *policyConf) InstallInRoot() bool {
+	return proptools.Bool(c.commonProperties.Target_recovery) || c.InOtaRecoveryRamdisk() || c.InstallInOtaRecoveryRamdisk()
+}
+
 func (c *policyConf) GenerateAndroidBuildActions(ctx android.ModuleContext) {
 	if !c.installable() {
 		c.SkipInstall()
 	}
 
-	c.installSource = c.transformPolicyToConf(ctx)
-	c.installPath = android.PathForModuleInstall(ctx, "etc")
+	c.installSource = c.commonProperties.transformPolicyToConf(ctx, c.stem())
+	if c.InstallInRoot() {
+		c.installPath = android.PathForModuleInstall(ctx)
+	} else {
+		c.installPath = android.PathForModuleInstall(ctx, "etc")
+	}
 	ctx.InstallFile(c.installPath, c.stem(), c.installSource)
 
 	ctx.SetOutputFiles(android.Paths{c.installSource}, "")
@@ -330,9 +343,14 @@ func (c *policyConf) GenerateAndroidBuildActions(ctx android.ModuleContext) {
 }
 
 func (c *policyConf) AndroidMkEntries() []android.AndroidMkEntries {
+	nameSuffix := ""
+	if c.InOtaRecoveryRamdisk() {
+		nameSuffix = ".ota_recovery"
+	}
 	return []android.AndroidMkEntries{android.AndroidMkEntries{
 		OutputFile: android.OptionalPathForPath(c.installSource),
 		Class:      "ETC",
+		SubName:    nameSuffix,
 		ExtraEntries: []android.AndroidMkExtraEntriesFunc{
 			func(ctx android.AndroidMkExtraEntriesContext, entries *android.AndroidMkEntries) {
 				entries.SetBool("LOCAL_UNINSTALLABLE_MODULE", !c.installable())
@@ -343,20 +361,23 @@ func (c *policyConf) AndroidMkEntries() []android.AndroidMkEntries {
 	}}
 }
 
+type renameTypeattrProperties struct {
+	// CIL files to filter against
+	Base_cils []string `android:"path"`
+
+	// Prefix to rename 'base_typeattr_NNN' to
+	Prefix *string
+}
+
 type policyCilProperties struct {
 	// Name of the output. Default is {module_name}
 	Stem *string
 
-	// Policy file to be compiled to cil file.
-	Src *string `android:"path"`
+	// Properties for renaming type attributes (unbundled policy extensions)
+	Rename_typeattr renameTypeattrProperties
 
-	// If true, the input policy file is a binary policy that will be decompiled to a cil file.
-	// Defaults to false.
-	Decompile_binary *bool
-
-	// Additional cil files to be added in the end of the output. This is to support workarounds
-	// which are not supported by the policy language.
-	Additional_cil_files []string `android:"path"`
+	// Additional cil files to be added in the end of the output.
+	Append_cils []string `android:"path"`
 
 	// Cil files to be filtered out by the filter_out tool of "build_sepolicy". Used to build
 	// exported policies
@@ -375,19 +396,30 @@ type policyCilProperties struct {
 
 type policyCil struct {
 	android.ModuleBase
+	android.DefaultableModuleBase
+	flaggableModuleBase
 
-	properties policyCilProperties
+	properties       policyCilProperties
+	commonProperties policyConfCommonProperties
 
 	installSource android.Path
 	installPath   android.InstallPath
 }
 
-// se_policy_cil compiles a policy.conf file to a cil file with checkpolicy, and optionally runs
-// secilc to check the output cil file. Affected by SELINUX_IGNORE_NEVERALLOWS.
+var _ flaggableModule = (*policyCil)(nil)
+
+func (c *policyCil) flagModuleBase() *flaggableModuleBase {
+	return &c.flaggableModuleBase
+}
+
+// se_policy_cil compiles policy source files to a CIL file with checkpolicy, and optionally runs
+// secilc to check the output CIL file. Affected by SELINUX_IGNORE_NEVERALLOWS.
 func policyCilFactory() android.Module {
 	c := &policyCil{}
-	c.AddProperties(&c.properties)
+	c.AddProperties(&c.properties, &c.commonProperties)
+	initFlaggableModule(c)
 	android.InitAndroidArchModule(c, android.DeviceSupported, android.MultilibCommon)
+	android.InitDefaultableModule(c)
 	return c
 }
 
@@ -402,18 +434,22 @@ func (c *policyCil) stem() string {
 func (c *policyCil) compileConfToCil(ctx android.ModuleContext, conf android.Path) android.OutputPath {
 	cil := pathForModuleOut(ctx, c.stem())
 	rule := android.NewRuleBuilder(pctx, ctx)
-	rule.SandboxDisabled()
-	checkpolicyCmd := rule.Command().BuiltTool("checkpolicy").
+
+	var checkpolicyOut android.WritablePath = cil
+	renameTypeattr := proptools.String(c.properties.Rename_typeattr.Prefix) != ""
+
+	if renameTypeattr {
+		// Compile to temporary CIL first
+		checkpolicyOut = pathForModuleOut(ctx, c.stem()+".unprocessed")
+	}
+
+	rule.Command().BuiltTool("checkpolicy").
 		Flag("-C"). // Write CIL
 		Flag("-M"). // Enable MLS
 		Flag("-L"). // Line markers for allow rules
 		FlagWithArg("-c ", strconv.Itoa(PolicyVers)).
-		FlagWithOutput("-o ", cil).
+		FlagWithOutput("-o ", checkpolicyOut).
 		Input(conf)
-
-	if proptools.Bool(c.properties.Decompile_binary) {
-		checkpolicyCmd.Flag("-b") // Read binary
-	}
 
 	if len(c.properties.Filter_out) > 0 {
 		rule.Command().BuiltTool("build_sepolicy").
@@ -423,9 +459,20 @@ func (c *policyCil) compileConfToCil(ctx android.ModuleContext, conf android.Pat
 			FlagWithOutput("-t ", cil)
 	}
 
-	if len(c.properties.Additional_cil_files) > 0 {
-		rule.Command().Text("cat").
-			Inputs(android.PathsForModuleSrc(ctx, c.properties.Additional_cil_files)).
+	if renameTypeattr {
+		cmd := rule.Command().BuiltTool("rename_base_typeattr").
+			FlagWithInput("--input ", checkpolicyOut).
+			FlagWithOutput("--output ", cil).
+			FlagWithArg("--prefix ", *c.properties.Rename_typeattr.Prefix)
+
+		for _, base := range android.PathsForModuleSrc(ctx, c.properties.Rename_typeattr.Base_cils) {
+			cmd.FlagWithInput("--base ", base)
+		}
+	}
+
+	if len(c.properties.Append_cils) > 0 {
+		rule.Command().BuiltTool("cat").
+			Inputs(android.PathsForModuleSrc(ctx, c.properties.Append_cils)).
 			Text(">> ").Output(cil)
 	}
 
@@ -436,8 +483,10 @@ func (c *policyCil) compileConfToCil(ctx android.ModuleContext, conf android.Pat
 			FlagWithArg("-M ", "true"). // Enable MLS
 			Flag("-G").                 // expand and remove auto generated attributes
 			FlagWithArg("-c ", strconv.Itoa(PolicyVers)).
-			Inputs(android.PathsForModuleSrc(ctx, c.properties.Filter_out)). // Also add cil files which are filtered out
-			Text(cil.String()).
+			Inputs(android.PathsForModuleSrc(ctx, c.properties.Filter_out)).
+			Inputs(android.PathsForModuleSrc(ctx, c.properties.Rename_typeattr.Base_cils))
+
+		secilcCmd.Text(cil.String()).
 			FlagWithArg("-o ", os.DevNull).
 			FlagWithArg("-f ", os.DevNull).
 			Flag("-v")
@@ -452,23 +501,39 @@ func (c *policyCil) compileConfToCil(ctx android.ModuleContext, conf android.Pat
 }
 
 func (c *policyCil) DepsMutator(ctx android.BottomUpMutatorContext) {
-	ctx.AddHostToolDependencies("checkpolicy", "build_sepolicy", "secilc")
+	c.flagDeps(ctx)
+	ctx.AddHostToolDependencies("checkpolicy", "build_sepolicy", "secilc", "rename_base_typeattr")
+}
+
+func (c *policyCil) InstallInRoot() bool {
+	return c.InstallInRecovery() || c.InOtaRecoveryRamdisk() || c.InstallInOtaRecoveryRamdisk()
 }
 
 func (c *policyCil) GenerateAndroidBuildActions(ctx android.ModuleContext) {
-	if proptools.String(c.properties.Src) == "" {
-		ctx.PropertyErrorf("src", "must be specified")
+	if len(c.commonProperties.Srcs) == 0 {
+		ctx.PropertyErrorf("srcs", "must specify srcs")
 		return
 	}
-	conf := android.PathForModuleSrc(ctx, *c.properties.Src)
+
+	if len(c.properties.Rename_typeattr.Base_cils) > 0 && proptools.String(c.properties.Rename_typeattr.Prefix) == "" {
+		ctx.PropertyErrorf("rename_typeattr.prefix", "must specify prefix if base_cils is set")
+	}
+	renameTypeattr := proptools.String(c.properties.Rename_typeattr.Prefix) != ""
+	if renameTypeattr {
+		if len(c.properties.Filter_out) > 0 {
+			ctx.PropertyErrorf("filter_out", "filter_out must not be set if rename_typeattr is used")
+		}
+	}
+
+	conf := c.commonProperties.transformPolicyToConf(ctx, c.stem()+".conf")
 	cil := c.compileConfToCil(ctx, conf)
 
 	if !c.Installable() {
 		c.SkipInstall()
 	}
 
-	if c.InstallInDebugRamdisk() {
-		// for userdebug_plat_sepolicy.cil
+	if c.InstallInDebugRamdisk() || c.InstallInRoot() {
+		// for userdebug_plat_sepolicy.cil and recovery/ota_recovery ramdisk
 		c.installPath = android.PathForModuleInstall(ctx)
 	} else {
 		c.installPath = android.PathForModuleInstall(ctx, "etc", "selinux")
@@ -484,9 +549,14 @@ func (c *policyCil) GenerateAndroidBuildActions(ctx android.ModuleContext) {
 }
 
 func (c *policyCil) AndroidMkEntries() []android.AndroidMkEntries {
+	nameSuffix := ""
+	if c.InOtaRecoveryRamdisk() {
+		nameSuffix = ".ota_recovery"
+	}
 	return []android.AndroidMkEntries{android.AndroidMkEntries{
 		OutputFile: android.OptionalPathForPath(c.installSource),
 		Class:      "ETC",
+		SubName:    nameSuffix,
 		ExtraEntries: []android.AndroidMkExtraEntriesFunc{
 			func(ctx android.AndroidMkExtraEntriesContext, entries *android.AndroidMkEntries) {
 				entries.SetBool("LOCAL_UNINSTALLABLE_MODULE", !c.Installable())
@@ -534,7 +604,7 @@ func policyBinaryFactory() android.Module {
 }
 
 func (c *policyBinary) InstallInRoot() bool {
-	return c.InstallInRecovery()
+	return c.InstallInRecovery() || c.InOtaRecoveryRamdisk() || c.InstallInOtaRecoveryRamdisk()
 }
 
 func (c *policyBinary) Installable() bool {
@@ -556,12 +626,12 @@ func (c *policyBinary) GenerateAndroidBuildActions(ctx android.ModuleContext) {
 	}
 	bin := pathForModuleOut(ctx, c.stem()+"_policy")
 	rule := android.NewRuleBuilder(pctx, ctx)
-	rule.SandboxDisabled()
 	secilcCmd := rule.Command().BuiltTool("secilc").
 		Flag("-v").
 		Flag("-m").                 // Multiple decls
 		FlagWithArg("-M ", "true"). // Enable MLS
 		Flag("-G").                 // expand and remove auto generated attributes
+		Flag("-O").                 // optimize
 		FlagWithArg("-c ", strconv.Itoa(PolicyVers)).
 		Inputs(android.PathsForModuleSrc(ctx, c.properties.Srcs)).
 		FlagWithOutput("-o ", bin).
@@ -581,7 +651,7 @@ func (c *policyBinary) GenerateAndroidBuildActions(ctx android.ModuleContext) {
 		// Filter-out domains listed in permissive_domains_on_user_builds
 		allowedDomains := c.properties.Permissive_domains_on_user_builds
 		if len(allowedDomains) != 0 {
-			cmd.Text("| { grep -Fxv")
+			cmd.Text("| {").BuiltTool("grep").Text("-Fxv")
 			for _, d := range allowedDomains {
 				cmd.FlagWithArg("-e ", proptools.ShellEscape(d))
 			}
@@ -594,18 +664,18 @@ func (c *policyBinary) GenerateAndroidBuildActions(ctx android.ModuleContext) {
 			`ERROR: permissive domains not allowed in user builds\n` +
 			`List of invalid domains:`
 
-		rule.Command().Text("if test").
+		rule.Command().Text("if").BuiltTool("test").
 			FlagWithInput("-s ", permissiveDomains).
-			Text("; then echo").
+			Text("; then").BuiltTool("echo").
 			Flag("-e").
 			Text(`"` + msg + `"`).
-			Text("&& cat ").
+			Text("&&").BuiltTool("cat").
 			Input(permissiveDomains).
 			Text("; exit 1; fi")
 	}
 
 	out := pathForModuleOut(ctx, c.stem())
-	rule.Command().Text("cp").
+	rule.Command().BuiltTool("cp").
 		Flag("-f").
 		Input(bin).
 		Output(out)
@@ -617,7 +687,7 @@ func (c *policyBinary) GenerateAndroidBuildActions(ctx android.ModuleContext) {
 		c.SkipInstall()
 	}
 
-	if c.InstallInRecovery() {
+	if c.InstallInRoot() {
 		// install in root
 		c.installPath = android.PathForModuleInstall(ctx)
 	} else {
@@ -634,9 +704,14 @@ func (c *policyBinary) GenerateAndroidBuildActions(ctx android.ModuleContext) {
 }
 
 func (c *policyBinary) AndroidMkEntries() []android.AndroidMkEntries {
+	nameSuffix := ""
+	if c.InOtaRecoveryRamdisk() {
+		nameSuffix = ".ota_recovery"
+	}
 	return []android.AndroidMkEntries{android.AndroidMkEntries{
 		OutputFile: android.OptionalPathForPath(c.installSource),
 		Class:      "ETC",
+		SubName:    nameSuffix,
 		ExtraEntries: []android.AndroidMkExtraEntriesFunc{
 			func(ctx android.AndroidMkExtraEntriesContext, entries *android.AndroidMkEntries) {
 				entries.SetBool("LOCAL_UNINSTALLABLE_MODULE", !c.Installable())

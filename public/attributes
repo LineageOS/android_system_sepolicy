@@ -404,6 +404,11 @@ hal_attribute(sensors);
 hal_attribute(telephony);
 hal_attribute(tetheroffload);
 hal_attribute(thermal);
+starting_at_board_api(202704, `
+    attribute hal_timestamp;
+    attribute hal_timestamp_client;
+    attribute hal_timestamp_server;
+')
 hal_attribute(threadnetwork);
 hal_attribute(tv_cec);
 hal_attribute(tv_hdmi_cec);
@@ -504,3 +509,8 @@ expandattribute crosvm_domain false;
 # HALs that use wrapfds should use this attribute
 attribute wrapfd_hal_domain;
 expandattribute wrapfd_hal_domain false;
+
+# All types used for tmpfs files.
+starting_at_board_api(202704, `
+attribute tmpfs_type;
+')

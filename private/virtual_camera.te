@@ -51,6 +51,9 @@ allow virtual_camera dumpstate:fifo_file write;
 
 # Needed for permission checks.
 allow virtual_camera permission_service:service_manager find;
+# Allow tracking permission cache invalidations via shared memory
+allow virtual_camera system_server:fd use;
+allow virtual_camera system_server:memfd_file { getattr map read write };
 
 # Allow 'adb shell cmd' to configure test instances of camera.
 allow virtual_camera adbd:fd use;
@@ -65,3 +68,6 @@ allow virtual_camera dmabuf_system_heap_device:chr_file { read open };
 # See envp_read_in_default_environment in vendor/arm/mali/valhall/env/src/mali_env.c
 dontaudit virtual_camera system_data_file:dir { search };
 dontaudit virtual_camera system_userdir_file:dir { search };
+
+# Allow virtual_camera to write to perfetto trace.
+perfetto_producer(virtual_camera)

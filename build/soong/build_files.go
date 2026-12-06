@@ -18,6 +18,8 @@ import (
 	"path"
 	"path/filepath"
 
+	"github.com/google/blueprint/pathtools"
+
 	"android/soong/android"
 )
 
@@ -58,7 +60,7 @@ func (b *buildFiles) findSrcsInDirs(ctx android.ModuleContext, dirs ...string) a
 	for _, file := range b.properties.Srcs {
 		for _, dir := range dirs {
 			path := filepath.Join(dir, file)
-			files, err := ctx.GlobWithDeps(path, nil)
+			files, err := ctx.Glob(pathtools.GlobArgs{Pattern: path})
 			if err != nil {
 				ctx.ModuleErrorf("glob: %s", err.Error())
 			}
@@ -84,15 +86,31 @@ func (b *buildFiles) GenerateAndroidBuildActions(ctx android.ModuleContext) {
 	b.srcs[".reqd_mask"] = b.findSrcsInDirs(ctx, filepath.Join("system", "sepolicy", "reqd_mask"))
 	b.srcs[".plat_public"] = b.findSrcsInDirs(ctx, filepath.Join("system", "sepolicy", "public"))
 	b.srcs[".plat_private"] = b.findSrcsInDirs(ctx, filepath.Join("system", "sepolicy", "private"))
-	b.srcs[".plat_vendor"] = b.findSrcsInDirs(ctx, filepath.Join("system", "sepolicy", "vendor"))
 	b.srcs[".system_ext_public"] = b.findSrcsInDirs(ctx, ctx.DeviceConfig().SystemExtPublicSepolicyDirs()...)
 	b.srcs[".system_ext_private"] = b.findSrcsInDirs(ctx, ctx.DeviceConfig().SystemExtPrivateSepolicyDirs()...)
 	b.srcs[".product_public"] = b.findSrcsInDirs(ctx, ctx.Config().ProductPublicSepolicyDirs()...)
 	b.srcs[".product_private"] = b.findSrcsInDirs(ctx, ctx.Config().ProductPrivateSepolicyDirs()...)
-	b.srcs[".vendor"] = b.findSrcsInDirs(ctx, ctx.DeviceConfig().VendorSepolicyDirs()...)
-	b.srcs[".odm"] = b.findSrcsInDirs(ctx, ctx.DeviceConfig().OdmSepolicyDirs()...)
 
-	prebuilt_directories, err := ctx.GlobWithDeps("system/sepolicy/prebuilts/api/*", nil)
+	// When not building vendor/odm images, skip all vendor and odm sepolicy
+	// sources — both AOSP built-in (system/sepolicy/vendor/) and device-specific
+	// (BOARD_VENDOR_SEPOLICY_DIRS, BOARD_SEPOLICY_DIRS, BOARD_ODM_SEPOLICY_DIRS).
+	// No system-partition sepolicy module depends on vendor_policy; all consumers
+	// (vendor_sepolicy.cil, odm_sepolicy.cil, precompiled_sepolicy,
+	// recovery_sepolicy, sepolicy_neverallows) target vendor, odm, or recovery.
+	if ctx.DeviceConfig().BuildingVendorImage() || ctx.DeviceConfig().VendorPath() == "system/vendor" || ctx.DeviceConfig().BoardPrebuiltVendorImage() {
+		b.srcs[".plat_vendor"] = b.findSrcsInDirs(ctx, filepath.Join("system", "sepolicy", "vendor"))
+		b.srcs[".vendor"] = b.findSrcsInDirs(ctx, ctx.DeviceConfig().VendorSepolicyDirs()...)
+	} else {
+		b.srcs[".plat_vendor"] = android.Paths{}
+		b.srcs[".vendor"] = android.Paths{}
+	}
+	if ctx.DeviceConfig().BuildingOdmImage() {
+		b.srcs[".odm"] = b.findSrcsInDirs(ctx, ctx.DeviceConfig().OdmSepolicyDirs()...)
+	} else {
+		b.srcs[".odm"] = android.Paths{}
+	}
+
+	prebuilt_directories, err := ctx.Glob(pathtools.GlobArgs{Pattern: "system/sepolicy/prebuilts/api/*"})
 	if err != nil {
 		ctx.ModuleErrorf("error while globbing: %w", err)
 		return

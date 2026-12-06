@@ -43,6 +43,7 @@ set_prop(system_app, arm64_memtag_prop)
 set_prop(system_app, bluetooth_a2dp_offload_prop)
 set_prop(system_app, bluetooth_audio_hal_prop)
 set_prop(system_app, bluetooth_prop)
+set_prop(system_app, usb_userspace_aoa_disable_prop)
 set_prop(system_app, debug_prop)
 set_prop(system_app, system_prop)
 set_prop(system_app, exported_bluetooth_prop)
@@ -81,6 +82,9 @@ get_prop(system_app, enable_16k_pages_prop)
 get_prop(system_app, hypervisor_prop)
 
 get_prop(system_app, dumpstate_last_id_prop)
+
+# Allow Settings app to query desktop top-level Bluetooth status
+get_prop(system_app, settings_config_prop)
 
 # Create /data/anr/traces.txt.
 allow system_app anr_data_file:dir ra_dir_perms;
@@ -190,6 +194,9 @@ get_prop(system_app, usb_uvc_enabled_prop)
 # Settings app reads and writes the wifi blob database
 allow system_app connectivityblob_data_file:dir rw_dir_perms;
 allow system_app connectivityblob_data_file:file create_file_perms;
+
+# Settings app reads android.transparency.enabled
+get_prop(system_app, binary_transparency_prop)
 
 ###
 ### Neverallow rules

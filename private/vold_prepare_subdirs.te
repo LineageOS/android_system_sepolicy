@@ -22,14 +22,18 @@ allow vold_prepare_subdirs {
     apex_data_file_type
     apex_module_data_file
     apex_rollback_data_file
+    apex_wifi_data_file
     appsearch_data_file
     backup_data_file
     checkin_data_file
     face_vendor_data_file
     fingerprint_vendor_data_file
+    hidservice_data_file
     iris_vendor_data_file
     rollback_data_file
     is_flag_enabled(RELEASE_UNLOCKED_STORAGE_API, `storage_area_key_file')
+    pcc_auditlogs_data_file
+    profcollectd_data_file
     storaged_data_file
     sdk_sandbox_data_file
     sdk_sandbox_system_data_file
@@ -37,19 +41,22 @@ allow vold_prepare_subdirs {
     vold_data_file
     wifi_vendor_user_data_file
     wpa_user_data_file
-    apex_wifi_data_file
 }:dir { create_dir_perms relabelto };
 allow vold_prepare_subdirs {
     apex_data_file_type
     apex_art_staging_data_file
     apex_module_data_file
     apex_rollback_data_file
+    apex_wifi_data_file
     appsearch_data_file
     backup_data_file
     checkin_data_file
     face_vendor_data_file
     fingerprint_vendor_data_file
+    hidservice_data_file
     iris_vendor_data_file
+    pcc_auditlogs_data_file
+    profcollectd_data_file
     rollback_data_file
     storaged_data_file
     sdk_sandbox_data_file
@@ -57,7 +64,6 @@ allow vold_prepare_subdirs {
     vold_data_file
     wifi_vendor_user_data_file
     wpa_user_data_file
-    apex_wifi_data_file
 }:file { getattr unlink };
 allow vold_prepare_subdirs rollback_data_file:lnk_file { getattr unlink };
 allow vold_prepare_subdirs apex_mnt_dir:dir { open read };

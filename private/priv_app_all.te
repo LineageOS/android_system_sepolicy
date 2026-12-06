@@ -267,9 +267,14 @@ neverallow priv_app_all mlstrustedsubject:process fork;
 # capability.
 neverallow priv_app_all file_type:file link;
 
-# Do not allow priv_app access to cgroups.
+# Priveleged apps should not have broad access to cgroups because that leaks
+# information about which other apps are installed and running. Enforce that
+# each app may only have read access already-open FDs so that the system can
+# pass each app information about itself, but apps cannot directly access
+# information about other apps.
 neverallow priv_app_all cgroup:file *;
-neverallow priv_app_all cgroup_v2:file *;
+neverallow priv_app_all cgroup_v2:file ~{ getattr read };
+neverallow priv_app_all { cgroup cgroup_v2 }:dir ~getattr;
 
 # Do not allow loading executable code from non-privileged
 # application home directories. Code loading across a security boundary

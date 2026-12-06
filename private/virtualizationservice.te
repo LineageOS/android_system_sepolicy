@@ -1,6 +1,12 @@
 type virtualizationservice, domain, coredomain;
 type virtualizationservice_exec, system_file_type, exec_type, file_type;
 
+# Allow the service to search the parent directory to reach the certs
+allow virtualizationservice mnt_persist_system_file:dir search;
+
+# Allow virtualizationservice to read UdsCerts
+allow virtualizationservice persist_uds_certs_file:file r_file_perms;
+
 # The domain needs to be a 'mlstrustedsubject' to change the memlock rlimit of
 # the virtualizationmanager_domain domain running at a more constrained MLS level.
 typeattribute virtualizationservice mlstrustedsubject;
@@ -125,6 +131,11 @@ allow virtualizationservice virtualizationmanager_domain:fd use;
 # Allow virtualizationservice to access vendor_configs_file to get the list of assignable devices.
 r_dir_file(virtualizationservice, vendor_configs_file)
 
+# Allow virtualizationservice to read vm_profile.json files in order to write combined vm profiles
+# during dumpstate.
+allow virtualizationservice vm_profiles_file:file r_file_perms;
+allow virtualizationservice vendor_vm_profiles_file:file r_file_perms;
+
 neverallow {
   domain
   -init
@@ -160,3 +171,19 @@ is_flag_enabled(RELEASE_AVF_ENABLE_DEVICE_ASSIGNMENT, `
 # Opening up virtualization_maintenance_service to arbitray domains would allow
 # them to trigger VM deletions leading to data loss. Neverallow this.
 neverallow {domain -system_server -virtualizationservice -dumpstate -atrace -traceur_app} virtualization_maintenance_service:service_manager find;
+
+# Neverallow other domains from accessing the sensitive UDS certificates
+neverallow {
+  domain
+  -virtualizationservice
+  -init
+  -vendor_init
+} persist_uds_certs_file:file no_rw_file_perms;
+
+# Neverallow other domains from modifying the directory structure
+neverallow {
+  domain
+  -init
+  -vold
+  -vendor_init
+} mnt_persist_system_file:dir { write add_name remove_name rename reparent rmdir };

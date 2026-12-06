@@ -105,11 +105,8 @@ get_prop($1, aiseal_prop)
 # The keyword "cts" is used to insert markers to only CTS test the neverallows
 # added by the macro for devices conforming to VSR API level 202604 and newer.
 #
-define(`enforce_ashmem_restriction', ifelse(target_restricts_ashmem_usage, `true', $1,
-ifelse(target_restricts_ashmem_usage, `cts',
-# BEGIN_LAUNCHING_WITH_VSR_202604_ONLY -- this marker is used by CTS -- do not modify
-$1
-# END_LAUNCHING_WITH_VSR_202604_ONLY -- this marker is used by CTS -- do not modify
-, )))
+define(`enforce_ashmem_restriction', `ifelse(is_cts, `true', `cts_sentinel_neverallow(`launching_with_vsr_202604_only', `$1')',
+target_restricts_ashmem_usage, `true', `$1',
+)')
 
 divert(0)

@@ -3,9 +3,9 @@
 ## Analyzing Denials (audit2allow)
 **Never blindly copy `audit2allow` output into policy.** It suggests rules to make the denial go
 away, not to make the system secure.
-*   **Generic Labels:** If a denial shows `tcontext=u:object_r:device:s0` (or `tmpfs`,
-    `system_data_file`), do not write an `allow` rule for `device`. The correct fix is to label the
-    specific file or node in `file_contexts`.
+*   **Generic Labels:** If a denial shows generic labels like `device`, `tmpfs`, or `system_data_file`
+    (e.g., `tcontext=u:object_r:device:s0`), do not write an `allow` rule for the generic type.
+    The correct fix is to label the specific file or node in `file_contexts`.
 *   **dac_override:** If a `dac_override` denial occurs, do NOT grant the capability. The proper
     solution is to fix the underlying UNIX permissions (user/group/world) of the file or process.
 

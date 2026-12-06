@@ -57,6 +57,7 @@ persist.adb.test_tradeinmode u:object_r:adbd_tradeinmode_prop:s0
 persist.adb.wifi.       u:object_r:adbd_prop:s0
 persist.adb.tls_server.enable  u:object_r:system_adbd_prop:s0
 persist.adb.local_connect_timeout_ms u:object_r:adb_timeout_prop:s0
+persist.adb.watchdog.timeout_secs    u:object_r:adbd_watchdog_timeout_prop:s0 exact int
 
 persist.audio.          u:object_r:audio_prop:s0
 persist.bluetooth.      u:object_r:bluetooth_prop:s0
@@ -77,6 +78,7 @@ persist.mmc.            u:object_r:mmc_prop:s0
 persist.netd.stable_secret      u:object_r:netd_stable_secret_prop:s0
 persist.pm.mock-upgrade u:object_r:mock_ota_prop:s0
 persist.pcc.audit_mode.enabled                  u:object_r:pcc_audit_mode_prop:s0 exact bool
+persist.pcc.audit_mode.status                   u:object_r:pcc_audit_mode_prop:s0 exact enum off limited all
 persist.pcc.audit_mode.max_log_files            u:object_r:pcc_audit_mode_prop:s0 exact int
 persist.pcc.audit_mode.log_file_max_size_kb     u:object_r:pcc_audit_mode_prop:s0 exact int
 persist.pcc.audit_mode.batching.enabled         u:object_r:pcc_audit_mode_client_prop:s0 exact bool
@@ -100,6 +102,7 @@ persist.traced.enable   u:object_r:traced_enabled_prop:s0
 # Workaround until we can unconditionally enable traced_relay for debuggable VMs
 microdroid.start_traced_relay   u:object_r:avf_vm_traced_relay_enabled_prop:s0
 traced.lazy.            u:object_r:traced_lazy_prop:s0
+traced.reboot_trace.    u:object_r:traced_reboot_trace_prop:s0
 traced_relay.relay_port u:object_r:traced_relay_relay_port_prop:s0
 ro.traced.              u:object_r:traced_config_prop:s0
 traced.relay_producer_port u:object_r:traced_config_prop:s0
@@ -391,6 +394,7 @@ ro.prefetch_boot.trace_buffer_size_kib u:object_r:prefetch_boot_prop:s0 exact in
 ro.prefetch_boot.duration_s u:object_r:prefetch_boot_prop:s0 exact int
 ro.prefetch_boot.io_depth u:object_r:prefetch_boot_prop:s0 exact int
 ro.prefetch_boot.max_fds u:object_r:prefetch_boot_prop:s0 exact int
+ro.prefetch_boot.record_metrics u:object_r:prefetch_boot_prop:s0 exact string
 # Prefetch property to start and stop the record/replay
 prefetch_boot.record u:object_r:prefetch_service_prop:s0 exact bool
 prefetch_boot.record_stop u:object_r:prefetch_boot_prop:s0 exact bool
@@ -437,6 +441,8 @@ ota.warm_reset  u:object_r:ota_prop:s0
 # The vbmeta digest for the inactive slot. It can be set after installing
 # ota updates to the b partition of a/b devices.
 ota.other.vbmeta_digest  u:object_r:ota_prop:s0 exact string
+# ota updates to free ramdump space
+ota.need_space_cleanup   u:object_r:ota_prop:s0 exact string
 
 # Module properties
 com.android.sdkext.                  u:object_r:module_sdkextensions_prop:s0
@@ -461,6 +467,7 @@ ro.af.client_heap_size_kbyte     u:object_r:audio_config_prop:s0 exact int
 ro.audio.flinger_standbytime_ms  u:object_r:audio_config_prop:s0 exact int
 
 audio.camerasound.force         u:object_r:audio_config_prop:s0 exact bool
+audio.camerasound.locale.enabled  u:object_r:audio_config_prop:s0 exact bool
 audio.deep_buffer.media         u:object_r:audio_config_prop:s0 exact bool
 audio.offload.video             u:object_r:audio_config_prop:s0 exact bool
 audio.offload.min.duration.secs u:object_r:audio_config_prop:s0 exact int
@@ -490,6 +497,9 @@ ro.audio.spatializer_transaural_enabled_default u:object_r:audio_config_prop:s0 
 # Boolean property used in AudioService to configure whether
 # spatializer functionality should be initialized
 ro.audio.spatializer_enabled u:object_r:audio_config_prop:s0 exact bool
+# Boolean property used in SpatializerHelper to configure whether
+# bluetooth devices support spatial audio
+ro.audio.spatializer.bluetooth.supported u:object_r:audio_config_prop:s0 exact bool
 # Boolean property used in AudioService to configure whether
 # to enable head tracking for spatial audio
 ro.audio.headtracking_enabled u:object_r:audio_config_prop:s0 exact bool
@@ -655,6 +665,8 @@ persist.sys.media.avsync                     u:object_r:media_config_prop:s0 exa
 persist.bluetooth.a2dp_offload.cap                          u:object_r:bluetooth_a2dp_offload_prop:s0 exact string
 persist.bluetooth.a2dp_offload.disabled                     u:object_r:bluetooth_a2dp_offload_prop:s0 exact bool
 persist.bluetooth.leaudio_offload.disabled                  u:object_r:bluetooth_a2dp_offload_prop:s0 exact bool
+persist.bluetooth.leaudio_sw_offload.lc3.enabled            u:object_r:bluetooth_a2dp_offload_prop:s0 exact bool
+persist.bluetooth.leaudio.broadcast_sink.force_software_decoding u:object_r:bluetooth_a2dp_offload_prop:s0 exact bool
 persist.bluetooth.bluetooth_audio_hal.disabled              u:object_r:bluetooth_audio_hal_prop:s0 exact bool
 persist.bluetooth.btsnoopenable                             u:object_r:exported_bluetooth_prop:s0 exact bool
 persist.bluetooth.btsnoopdefaultmode                        u:object_r:bluetooth_prop:s0 exact enum empty disabled filtered full
@@ -671,12 +683,14 @@ persist.bluetooth.factoryreset                              u:object_r:bluetooth
 persist.bluetooth.leaudio.allow_list                        u:object_r:bluetooth_lea_prop:s0 exact string
 persist.bluetooth.leaudio.bypass_allow_list                 u:object_r:bluetooth_lea_prop:s0 exact bool
 persist.bluetooth.leaudio_dynamic_switcher.mode             u:object_r:bluetooth_lea_prop:s0 exact string
+persist.bluetooth.avrcpversion                              u:object_r:bluetooth_config_prop:s0 exact string
 
 bluetooth.a2dp.source.sbc_priority.config            u:object_r:bluetooth_config_prop:s0 exact int
 bluetooth.a2dp.source.aac_priority.config            u:object_r:bluetooth_config_prop:s0 exact int
 bluetooth.a2dp.source.aptx_priority.config           u:object_r:bluetooth_config_prop:s0 exact int
 bluetooth.a2dp.source.aptx_hd_priority.config        u:object_r:bluetooth_config_prop:s0 exact int
 bluetooth.a2dp.source.ldac_priority.config           u:object_r:bluetooth_config_prop:s0 exact int
+bluetooth.a2dp.source.lhdcv5_priority.config         u:object_r:bluetooth_config_prop:s0 exact int
 
 bluetooth.hardware.power.operating_voltage_mv        u:object_r:bluetooth_config_prop:s0 exact int
 bluetooth.hardware.power.idle_cur_ma                 u:object_r:bluetooth_config_prop:s0 exact int
@@ -765,14 +779,26 @@ bluetooth.core.le.connection_scan_interval_slow      u:object_r:bluetooth_config
 bluetooth.core.le.connection_scan_window_slow        u:object_r:bluetooth_config_prop:s0 exact uint
 bluetooth.core.le.inquiry_scan_interval              u:object_r:bluetooth_config_prop:s0 exact uint
 bluetooth.core.le.inquiry_scan_window                u:object_r:bluetooth_config_prop:s0 exact uint
+bluetooth.bta_fts_ops_idle_to_sniff_delay_ms.config  u:object_r:bluetooth_config_prop:s0 exact uint
+bluetooth.bta_ftc_idle_to_sniff_delay_ms.config      u:object_r:bluetooth_config_prop:s0 exact uint
+bluetooth.hfp.version.config                         u:object_r:bluetooth_config_prop:s0 exact uint
+bluetooth.gd.start_timeout                           u:object_r:bluetooth_config_prop:s0 exact uint
+bluetooth.hci.timeout_milliseconds                   u:object_r:bluetooth_config_prop:s0 exact uint
+bluetooth.hci.restart_timeout_milliseconds           u:object_r:bluetooth_config_prop:s0 exact uint
+bluetooth.device_id.product_id                       u:object_r:bluetooth_config_prop:s0 exact uint
 
 bluetooth.core.le.vendor_capabilities.enabled        u:object_r:bluetooth_config_prop:s0 exact bool
 bluetooth.hfp.software_datapath.enabled              u:object_r:bluetooth_config_prop:s0 exact bool
 bluetooth.hfp.codec_aptx_voice.enabled               u:object_r:bluetooth_config_prop:s0 exact bool
 bluetooth.hfp.swb.aptx.power_management.enabled      u:object_r:bluetooth_config_prop:s0 exact bool
+bluetooth.hfp.swb.supported                          u:object_r:bluetooth_config_prop:s0 exact bool
 bluetooth.sco.disable_enhanced_connection            u:object_r:bluetooth_config_prop:s0 exact bool
 bluetooth.sco.managed_by_audio                       u:object_r:bluetooth_config_prop:s0 exact bool
 bluetooth.core.le.dsa_transport_preference           u:object_r:bluetooth_config_prop:s0 exact string
+
+settings.bluetooth.top_level_bluetooth.enabled       u:object_r:settings_config_prop:s0 exact bool
+
+persist.display_le_audio_toggle                      u:object_r:bluetooth_config_prop:s0 exact bool
 
 persist.nfc.debug_enabled                      u:object_r:nfc_prop:s0 exact bool
 persist.nfc.vendor_debug_enabled               u:object_r:nfc_prop:s0 exact bool
@@ -955,6 +981,7 @@ persist.sys.zram_enabled        u:object_r:zram_control_prop:s0 exact bool
 sendbug.preferred.domain u:object_r:sendbug_config_prop:s0 exact string
 
 persist.sys.usb.usbradio.config u:object_r:usb_control_prop:s0 exact string
+persist.sys.usb.force_disable_userspace_aoa u:object_r:usb_userspace_aoa_disable_prop:s0 exact bool
 
 sys.usb.config     u:object_r:usb_control_prop:s0 exact string
 sys.usb.configfs   u:object_r:usb_control_prop:s0 exact int
@@ -987,6 +1014,7 @@ dmesgd.start u:object_r:dmesgd_start_prop:s0 exact bool
 odsign.key.done u:object_r:odsign_prop:s0 exact bool
 odsign.verification.done u:object_r:odsign_prop:s0 exact bool
 odsign.verification.success u:object_r:odsign_prop:s0 exact bool
+odsign.compos-app-public-key.done u:object_r:odsign_prop:s0 exact bool
 
 dev.bootcomplete   u:object_r:boot_status_prop:s0 exact bool
 sys.boot_completed u:object_r:boot_status_prop:s0 exact bool
@@ -1097,6 +1125,8 @@ ro.boot.hardware.color     u:object_r:bootloader_prop:s0 exact string
 ro.boot.hardware.sku       u:object_r:bootloader_prop:s0 exact string
 ro.boot.keymaster          u:object_r:bootloader_prop:s0 exact string
 ro.boot.mode               u:object_r:bootloader_prop:s0 exact string
+ro.boot.product.model      u:object_r:bootloader_prop:s0 exact string
+ro.boot.product.name       u:object_r:bootloader_prop:s0 exact string
 # Populated on Android Studio Emulator (for emulator specific workarounds)
 ro.boot.qemu               u:object_r:bootloader_prop:s0 exact bool
 ro.boot.revision           u:object_r:bootloader_prop:s0 exact string
@@ -1157,6 +1187,7 @@ ro.actionable_compatible_property.enabled u:object_r:build_prop:s0 exact bool
 
 # Property for enabling 16k pages developer option.
 ro.product.build.16k_page.enabled u:object_r:enable_16k_pages_prop:s0 exact bool
+ro.config.16k.require_oem_unlock u:object_r:enable_16k_pages_prop:s0 exact bool
 
 # Property that indicates which page size the device boots by default.
 ro.product.page_size u:object_r:page_size_prop:s0 exact int
@@ -1500,6 +1531,7 @@ vts.native_server.on u:object_r:vts_status_prop:s0 exact bool
 
 wifi.active.interface     u:object_r:wifi_hal_prop:s0 exact string
 wifi.aware.interface      u:object_r:wifi_hal_prop:s0 exact string
+wifi.aware.use_supplicant u:object_r:wifi_hal_prop:s0 exact bool
 wifi.concurrent.interface u:object_r:wifi_hal_prop:s0 exact string
 wifi.direct.interface     u:object_r:wifi_hal_prop:s0 exact string
 wifi.interface            u:object_r:wifi_hal_prop:s0 exact string
@@ -1575,6 +1607,9 @@ ro.surface_flinger.game_default_frame_rate_override       u:object_r:surfaceflin
 ro.surface_flinger.resync_on_tx_timeout                   u:object_r:surfaceflinger_prop:s0 exact int
 ro.surface_flinger.resync_on_choreographer_timeout        u:object_r:surfaceflinger_prop:s0 exact int
 ro.surface_flinger.force_hole_punch                       u:object_r:surfaceflinger_prop:s0 exact bool
+ro.surface_flinger.protected_context_recovery             u:object_r:surfaceflinger_prop:s0 exact bool
+ro.surface_flinger.allow_external_formats_in_precompilation u:object_r:surfaceflinger_prop:s0 exact bool
+ro.surface_flinger.renderengine_graphite_vulkan           u:object_r:surfaceflinger_prop:s0 exact bool
 
 ro.sf.disable_triple_buffer u:object_r:surfaceflinger_prop:s0 exact bool
 ro.sf.lcd_density           u:object_r:surfaceflinger_prop:s0 exact int
@@ -1649,6 +1684,7 @@ ro.opengles.version u:object_r:graphics_config_prop:s0 exact int
 ro.egl.blobcache.multifile       u:object_r:graphics_config_prop:s0 exact bool
 ro.egl.blobcache.multifile_limit u:object_r:graphics_config_prop:s0 exact int
 ro.egl.blobcache.multifile_entry_limit u:object_r:graphics_config_prop:s0 exact int
+ro.egl.blobcache.multifile_dir_suffix u:object_r:graphics_config_prop:s0 exact string
 
 ro.gfx.driver.0          u:object_r:graphics_config_prop:s0 exact string
 ro.gfx.driver.1          u:object_r:graphics_config_prop:s0 exact string
@@ -1682,12 +1718,17 @@ power.battery_input.suspended u:object_r:power_debug_prop:s0 exact bool
 # zygote config property
 zygote.critical_window.minute u:object_r:zygote_config_prop:s0 exact int
 
-ro.zygote.disable_gl_preload u:object_r:zygote_config_prop:s0 exact bool
+# accessed by EGL loader, which may be used by vendor processes
+ro.zygote.disable_gl_preload u:object_r:zygote_config_egl_prop:s0 exact bool
 
 # zygote_next config property
 zygote.zygote_next.server_ready u:object_r:zygote_zygote_next_server_status_prop:s0 exact bool
 
 persist.zygote.zygote_next.start_on_boot u:object_r:zygote_zygote_next_boot_config_prop:s0 exact bool
+
+# ZAPTS properties
+ro.zapts.bundles        u:object_r:zapts_prop:s0 exact bool
+ro.zapts.ptshare        u:object_r:zapts_prop:s0 exact bool
 
 # Allows a device to run without batch attestation keys
 remote_provisioning.strongbox.rkp_only u:object_r:remote_prov_prop:s0 exact bool
@@ -1777,6 +1818,11 @@ ro.soc.model        u:object_r:soc_prop:s0 exact string
 ro.strongbox.manufacturer u:object_r:strongbox_prop:s0 exact string
 ro.strongbox.model        u:object_r:strongbox_prop:s0 exact string
 
+# WiFi chipset related props
+ro.wifi.manufacturer u:object_r:wifi_soc_prop:s0 exact string
+ro.wifi.model        u:object_r:wifi_soc_prop:s0 exact string
+ro.wifi.aware_version u:object_r:wifi_soc_prop:s0 exact string
+
 # set to true when running rollback tests to disable fallback-to-copy when enabling rollbacks
 # to detect failures where hard linking should work otherwise
 persist.rollback.is_test u:object_r:rollback_test_prop:s0 exact bool
@@ -1861,6 +1907,13 @@ ro.usb.uvc.enabled      u:object_r:usb_uvc_enabled_prop:s0 exact bool
 # Userspace AOA property
 ro.usb.userspace.aoa.enabled      u:object_r:usb_userspace_aoa_enabled_prop:s0 exact bool
 
+# USB Authorization support property
+usb.host.authorization.enabled    u:object_r:usb_host_authorization_enabled_prop:s0 exact bool
+
+# USB4 support property
+usb.usb4.pci_authorization.enabled    u:object_r:usb_usb4_pci_authorization_enabled_prop:s0 exact bool
+usb.usb4.mode_selection.enabled       u:object_r:usb_usb4_mode_selection_enabled_prop:s0 exact bool
+
 # Properties for Quick Start setup.
 ro.quick_start.oem_id u:object_r:quick_start_prop:s0 exact string
 ro.quick_start.device_id u:object_r:quick_start_prop:s0 exact string
@@ -1939,6 +1992,10 @@ mmd.setup_complete u:object_r:mmd_shared_status_prop:s0 exact bool
 mmd.status. u:object_r:mmd_status_prop:s0
 mmd.zram.writeback.nr_tags u:object_r:mmd_config_prop:s0
 
+# Properties for pmgd
+pmgd. u:object_r:pmgd_prop:s0
+pmgd.configured u:object_r:pmgd_prop:s0 exact bool
+
 # Properties for USB data protection features
 ro.usb.data_protection.disable_when_locked.supported u:object_r:usb_disable_when_locked_prop:s0 exact bool
 ro.usb.data_protection.disable_when_locked.replug_required_upon_enable u:object_r:usb_disable_when_locked_prop:s0 exact bool
@@ -1946,6 +2003,7 @@ ro.usb.data_protection.disable_when_locked.data_required_for_high_power_charge u
 ro.usb.data_protection.disable_when_locked.no_usb_event_notification u:object_r:usb_disable_when_locked_prop:s0 exact bool
 ro.usb.data_protection.disable_when_locked.power_brick_connection_check_timeout u:object_r:usb_disable_when_locked_prop:s0 exact int
 ro.usb.data_protection.disable_when_locked.pd_compliance_check_timeout u:object_r:usb_disable_when_locked_prop:s0 exact int
+ro.usb.data_protection.disable_when_locked.early_boot u:object_r:usb_disable_when_locked_prop:s0 exact bool
 
 # Properties for userdata device aliasing file control
 userdata.alias.remove u:object_r:userdata_alias_remove_prop:s0 exact string
@@ -1964,3 +2022,8 @@ service.aiseal. u:object_r:aiseal_prop:s0
 
 # Wear dynamic thermal profile property
 thermal.dynamic_config_profile    u:object_r:thermal_profile_prop:s0 exact enum default setup kids_setup kids
+
+# Binary Transparency properties
+android.transparency.enabled u:object_r:binary_transparency_prop:s0 exact bool
+android.transparency.roots_url u:object_r:binary_transparency_prop:s0 exact string
+android.transparency.prevalence_url u:object_r:binary_transparency_prop:s0 exact string

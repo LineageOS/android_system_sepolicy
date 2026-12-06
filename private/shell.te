@@ -222,6 +222,9 @@ get_prop(shell, bootloader_boot_reason_prop)
 get_prop(shell, last_boot_reason_prop)
 get_prop(shell, system_boot_reason_prop)
 
+# Allow shell to read WiFi chipset properties for GTS/xTS
+get_prop(shell, wifi_soc_prop)
+
 # Allow shell to execute the remote key provisioning factory tool
 binder_call(shell, hal_keymint)
 # Allow shell to run the AVF RKP HAL during the execution of the remote key
@@ -239,8 +242,13 @@ get_prop(shell, init_perf_lsm_hooks_prop)
 # Allow shell to read boot image timestamps and fingerprints.
 get_prop(shell, build_bootimage_prop)
 
+# Allow shell to read the Android OS verification property.
+get_prop(shell, binary_transparency_prop)
+
 # Allow shell to read odsign verification properties
 get_prop(shell, odsign_prop)
+
+get_prop(shell, qemu_sf_lcd_density_prop)
 
 userdebug_or_eng(`set_prop(shell, persist_debug_prop)')
 
@@ -293,6 +301,9 @@ set_prop(shell, gwp_asan_prop)
 # Read/Write persist.pcc. properties
 set_prop(shell, pcc_audit_mode_prop)
 set_prop(shell, pcc_audit_mode_client_prop)
+
+# Allow shell to read update_engine_log_data_file for host-side tests.
+allow shell update_engine_log_data_file:file r_file_perms;
 
 # Allow shell to read the build properties for attestation feature
 get_prop(shell, build_attestation_prop)
@@ -482,6 +493,9 @@ allow shell sysfs_lru_gen_enabled:file r_file_perms;
 # Allow reads (but not writes) of mem_sleep to determine suspend mechanism
 allow shell sysfs_mem_sleep:file r_file_perms;
 
+# Allow reads (but not writes) of the proxy-exec state
+allow shell sysfs_sched_proxy_exec:file r_file_perms;
+
 # Allow communicating with the VM terminal.
 userdebug_or_eng(`
   allow shell vmlauncher_app_devpts:chr_file rw_file_perms;
@@ -529,6 +543,9 @@ allow shell test_pkvm_tee_service:tee_service use;
 recovery_only(`
   allow shell rootfs:file rx_file_perms;
 ')
+
+allow shell vm_profiles_file:file r_file_perms;
+allow shell vendor_vm_profiles_file:file r_file_perms;
 
 ###
 ### Neverallow rules
@@ -676,3 +693,6 @@ neverallow { domain -shell } shell_data_file:file no_x_file_perms;
 
 # Allow shell to set adbd connect timeout for UDS
 set_prop(shell, adb_timeout_prop)
+
+# Allow shell to set timeout for adbd watchdog (but not the watchdog itself)
+set_prop(shell, adbd_watchdog_timeout_prop)

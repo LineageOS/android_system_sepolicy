@@ -33,6 +33,19 @@ allow composd apex_art_staging_data_file:file { getattr unlink };
 allow composd apex_art_data_file:file { open ioctl read unlink write };
 allowxperm composd apex_art_data_file:file ioctl FS_IOC_ENABLE_VERITY;
 
+# Allow composd to measure fs-verity on target APKs.
+allow composd { apk_data_file apk_tmp_file }:file { read ioctl };
+allowxperm composd { apk_data_file apk_tmp_file }:file ioctl FS_IOC_MEASURE_VERITY;
+
+# Allow composd to use dalvikcache_data_file fds passed by artd.
+# composd receives the fds via Binder, which requires it to have the same
+# permissions as the open modes of the fds, but it doesn't actually read/write
+# them. compos_fd_server is the one that does the actual work.
+allow composd dalvikcache_data_file:file { getattr read write };
+
+# Allow composd to receive profile fds passed by artd.
+allow composd user_profile_data_file:file { getattr read };
+
 # Access our APEX data files
 allow composd apex_module_data_file:dir search;
 allow composd apex_compos_data_file:dir create_dir_perms;
@@ -40,7 +53,7 @@ allow composd apex_compos_data_file:file create_file_perms;
 
 # Run fd_server in its own domain, and send SIGTERM when finished.
 domain_auto_trans(composd, fd_server_exec, compos_fd_server)
-allow composd compos_fd_server:process signal;
+allow composd compos_fd_server:process { signal sigkill };
 
 # Read properties used to configure the CompOS VM
 get_prop(composd, composd_vm_art_prop)

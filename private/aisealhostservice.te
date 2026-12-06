@@ -17,6 +17,9 @@ is_flag_enabled(RELEASE_AISEAL_FRAMEWORK, `
     # Allow aisealhostservice to read AiSeal properties.
     get_prop(aisealhostservice, aiseal_prop)
 
+    # Allow aisealhostservice to check if hypervisor supports memory sharing.
+    get_prop(aisealhostservice, hypervisor_restricted_prop)
+
     # Let aisealhostservice to start VM.
     virtualizationservice_use(aisealhostservice)
 
@@ -24,7 +27,7 @@ is_flag_enabled(RELEASE_AISEAL_FRAMEWORK, `
     # "permission_service" to check permissions, and "package_native" for
     # staged apex info.
     binder_call(aisealhostservice, system_server)
-    allow aisealhostservice { package_native_service permission_service }:service_manager find;
+    allow aisealhostservice { package_native_service permission_service aiseal_system_internal_service }:service_manager find;
 
     # Find and open tenant APK files.
     allow aisealhostservice apk_data_file:dir search;
@@ -46,6 +49,16 @@ is_flag_enabled(RELEASE_AISEAL_FRAMEWORK, `
     # Allow system_server to clean up AiSeals data files
     allow system_server aiseal_data_file:dir { rw_dir_perms relabelto };
     allow system_server aiseal_data_file:file { getattr unlink };
+
+    # Allow aiseal pVM to boot with microdroid-vendor partition.
+    allow aisealhostservice vendor_microdroid_file:dir r_dir_perms;
+    allow aisealhostservice vendor_microdroid_file:file r_file_perms;
+
+    # Allow to access DMA buffers created with AHardwareBuffer API for memory
+    # donation to the VM.
+    allow aisealhostservice hal_graphics_allocator:fd use;
+    allow aisealhostservice_virtualizationmanager hal_graphics_allocator:fd use;
+    hal_client_domain(aisealhostservice, hal_graphics_allocator)
 
     neverallow {
         domain

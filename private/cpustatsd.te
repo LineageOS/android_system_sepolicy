@@ -1,0 +1,31 @@
+type cpustatsd, domain, coredomain, bpfdomain;
+type cpustatsd_exec, system_file_type, exec_type, file_type;
+
+init_daemon_domain(cpustatsd)
+
+type cpustatsd_tmpfs, file_type, mlstrustedobject;
+tmpfs_domain(cpustatsd)
+
+# Binder Service Registration
+binder_use(cpustatsd)
+add_service(cpustatsd, cpustatsd_service)
+
+# Access to BPF maps
+allow cpustatsd fs_bpf_cpustats_events:dir search;
+allow cpustatsd fs_bpf_cpustats_events:file { read write getattr };
+allow cpustatsd fs_bpf_cpustats_x86_perf:dir search;
+allow cpustatsd fs_bpf_cpustats_x86_perf:file { read write getattr };
+
+# Allow reading and writing maps created by bpfloader
+allow cpustatsd bpfloader:bpf { map_read map_write };
+
+# Allow BPF capability for ARRAY_OF_MAPS
+allow cpustatsd self:capability2 { bpf perfmon };
+
+# Allow self to set SCHED_FIFO and open perf events
+allow cpustatsd self:capability sys_nice;
+allow cpustatsd self:perf_event { open read write cpu kernel };
+
+### neverallow rules ###
+neverallow { domain -bpfloader -cpustatsd -init } fs_bpf_cpustats_events:file *;
+neverallow { domain -bpfloader -cpustatsd -init } fs_bpf_cpustats_x86_perf:file *;

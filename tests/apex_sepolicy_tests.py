@@ -120,8 +120,27 @@ def match_path(path: str, matcher: Matcher) -> bool:
             sys.exit(f'unknown matcher: {matcher}')
 
 
-def check_rule(pol, path: str, tcontext: str, rule: Rule) -> List[str]:
+# List of (apex_name, binary_path, tcontext) tuples that we expect to be
+# missing. That can happen when an APEX adds a new binary that only will be used
+# in a later platform version where the context is present. This should always
+# be empty at ToT, but may come into use in released versions as they take APEX
+# updates.
+expected_missing_contexts = set([
+])
+
+
+def check_rule(
+    pol: policy.Policy,
+    path: str,
+    tcontext: str,
+    rule: Rule,
+    encountered_missing_contexts: set[tuple[str, str, str]],
+    apex_name: str | None,
+) -> List[str]:
     """Returns error message if scontext can't read the target"""
+    loc = path
+    if apex_name:
+        loc = f'{loc} in {apex_name}'
     errors = []
     match rule:
         case AllowPerm(tclass, scontext, perm):
@@ -134,16 +153,22 @@ def check_rule(pol, path: str, tcontext: str, rule: Rule) -> List[str]:
                 if len(te_rules) > 0:
                     continue  # no errors
 
-                errors.append(f"Error: {path}: {s} can't {perm}. (tcontext={tcontext})")
+                errors.append(f"Error: {loc}: {s} can't {perm}. (tcontext={tcontext})")
         case ResolveType():
             if tcontext not in pol.GetAllTypes(False):
-                errors.append(f"Error: {path}: tcontext({tcontext}) is unknown")
+                if (apex_name, path, tcontext) in expected_missing_contexts:
+                    encountered_missing_contexts.add((apex_name, path, tcontext))
+                else:
+                    errors.append(
+                        f'Error: {loc}: tcontext({tcontext}) is unknown. '
+                        'If that is intentional add it to expected_missing_contexts in the test.'
+                    )
         case NotAnyOf(labels):
             if tcontext in labels:
-                errors.append(f"Error: {path}: can't be labelled as '{tcontext}'")
+                errors.append(f"Error: {loc}: can't be labelled as '{tcontext}'")
         case HasAttr(attr):
             if tcontext not in pol.QueryTypeAttribute(attr, True):
-                errors.append(f"Error: {path}: tcontext({tcontext}) must be associated with {attr}")
+                errors.append(f"Error: {loc}: tcontext({tcontext}) must be associated with {attr}")
     return errors
 
 
@@ -193,7 +218,14 @@ def system_vendor_rule(partition):
     return MatchPred(pred), HasAttr(base_attr_for(partition))
 
 
-def check_line(pol: policy.Policy, line: str, rules, ignore_unknown_context=False) -> List[str]:
+def check_line(
+    pol: policy.Policy,
+    line: str,
+    rules: List[tuple[Matcher, Rule]],
+    ignore_unknown_context: bool,
+    encountered_missing_contexts: set[tuple[str, str, str]],
+    apex_name: str | None,
+) -> List[str]:
     """Parses a file_contexts line and runs checks"""
     # skip empty/comment line
     line = line.strip()
@@ -216,7 +248,16 @@ def check_line(pol: policy.Policy, line: str, rules, ignore_unknown_context=Fals
     errors = []
     for matcher, rule in rules:
         if match_path(path, matcher):
-            errors.extend(check_rule(pol, path, tcontext, rule))
+            errors.extend(
+                check_rule(
+                    pol,
+                    path,
+                    tcontext,
+                    rule,
+                    encountered_missing_contexts,
+                    apex_name,
+                )
+            )
     return errors
 
 
@@ -226,6 +267,7 @@ def do_main(work_dir):
     parser.add_argument('--all', action='store_true', help='tests ALL aspects')
     parser.add_argument('-f', '--file_contexts', required=True, help='output of "deapexer list -Z"')
     parser.add_argument('-p', '--partition', help='partition to check Treble violations')
+    parser.add_argument('--apex_name', help='Name of the APEX being checked (without extension)')
     args = parser.parse_args()
 
     lib_path = policy.ReadLibsepolwrap(work_dir)
@@ -242,9 +284,36 @@ def do_main(work_dir):
         rules.append(system_vendor_rule(args.partition))
 
     errors = []
+    encountered_missing_contexts = set()
+    apex_name = args.apex_name
+
     with fileinput.input(files=(args.file_contexts), mode='r', encoding='utf-8') as file_contexts:
         for line in file_contexts:
-            errors.extend(check_line(pol, line, rules, ignore_unknown_context))
+            errors.extend(
+                check_line(
+                    pol,
+                    line,
+                    rules,
+                    ignore_unknown_context,
+                    encountered_missing_contexts,
+                    apex_name,
+                )
+            )
+
+    if not ignore_unknown_context and apex_name:
+        current_apex_allowlist = [
+            entry
+            for entry in expected_missing_contexts
+            if entry[0] == apex_name
+        ]
+        unencountered_missing_contexts = (
+            set(current_apex_allowlist) - encountered_missing_contexts
+        )
+        for entry in unencountered_missing_contexts:
+            errors.append(
+                f'Error: expected_missing_contexts contains unused entry for apex: {entry}'
+            )
+
     if len(errors) > 0:
         sys.exit('\n'.join(errors))
 

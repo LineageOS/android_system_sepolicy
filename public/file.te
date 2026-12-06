@@ -94,6 +94,7 @@ type selinuxfs, fs_type, mlstrustedobject;
 type fusectlfs, fs_type;
 type cgroup, fs_type, mlstrustedobject;
 type cgroup_v2, fs_type;
+starting_at_board_api(202704, `type cgroup_app, fs_type;')
 type sysfs, fs_type, sysfs_type, mlstrustedobject;
 type sysfs_android_usb, fs_type, sysfs_type;
 type sysfs_uio, sysfs_type, fs_type;
@@ -332,8 +333,6 @@ type system_data_file, file_type, data_file_type, core_data_file_type;
 # as /data/user and /data/user_de.
 type system_userdir_file, file_type, data_file_type, core_data_file_type;
 # Type for /data/system/packages.list.
-# TODO(b/129332765): Narrow down permissions to this.
-# Find out users of system_data_file that should be granted only this.
 type packages_list_file, file_type, data_file_type, core_data_file_type;
 type game_mode_intervention_list_file, file_type, data_file_type, core_data_file_type;
 # Default type for anything inside /data/vendor_{ce,de}.

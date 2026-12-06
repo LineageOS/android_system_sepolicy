@@ -107,7 +107,7 @@ dontaudit domain hwservicemanager_exec:file r_file_perms;
 
 # Restrict binder ioctls to an allowlist. Additional ioctl commands may be
 # added to individual domains, but this sets safe defaults for all processes.
-allowxperm domain binder_device:chr_file ioctl { unpriv_binder_ioctls };
+allowxperm domain { binder_device hwbinder_device vndbinder_device }:chr_file ioctl { unpriv_binder_ioctls };
 
 # /dev/binderfs needs to be accessed by everyone too!
 allow domain binderfs:dir { getattr search };
@@ -209,8 +209,13 @@ full_treble_only(`
     allow { domain -coredomain } vendor_file_type:lnk_file { getattr read };
 ')
 
-# read and stat any sysfs symlinks
-allow domain sysfs:lnk_file { getattr read };
+# Read and stat any debugfs/sysfs symlinks
+# The current policy does not enable the genfs_seclabel_symlinks capability. It
+# means that any symlink on these file systems will receive the security
+# context of the root, regardless of entries defined in genfs_contexts. Grant
+# access to these symlinks, the target files will receive their own security
+# contexts. Granular access should be granted on these target files instead.
+allow domain { debugfs_type sysfs }:lnk_file { getattr read };
 
 # libc references /system/usr/share/zoneinfo for timezone related information.
 # This directory is considered to be a VNDK-stable
@@ -312,7 +317,7 @@ allowxperm domain devpts:chr_file ioctl unpriv_tty_ioctls;
 # All domains must clearly enumerate what ioctls they use
 # on filesystem objects (plain files, directories, symbolic links,
 # named pipes, and named sockets). We start off with a safe set.
-allowxperm domain { file_type fs_type domain dev_type }:{ dir notdevfile_class_set blk_file } ioctl { FIOCLEX FIONCLEX };
+allowxperm domain { file_type fs_type domain dev_type }:{ dir notdevfile_class_set blk_file memfd_file } ioctl { FIOCLEX FIONCLEX };
 
 # If a domain has ioctl access to tun_device, it must clearly enumerate the
 # ioctls used. Safe defaults are listed below.
@@ -354,6 +359,7 @@ allow {
   domain
   -init
   -webview_zygote
+  -native_webview_zygote
   -vendor_init
   -app_zygote
   -native_app_zygote
@@ -364,6 +370,7 @@ allow {
   domain
   -init
   -webview_zygote
+  -native_webview_zygote
   -vendor_init
   -app_zygote
   -native_app_zygote
@@ -436,6 +443,7 @@ can_profile_heap({
   -recovery_persist
   -recovery_refresh
   -webview_zygote
+  -native_webview_zygote
   -zygote
 })
 
@@ -446,6 +454,7 @@ can_profile_perf({
   -native_app_zygote
   -hal_configstore_server
   -webview_zygote
+  -native_webview_zygote
   -zygote
 })
 
@@ -459,8 +468,8 @@ r_dir_file(domain, sysfs_fs_fuse_features);
 allow { domain -appdomain -rs } cgroup:dir w_dir_perms;
 allow { domain -appdomain -rs } cgroup:file w_file_perms;
 
-allow { domain -appdomain -rs } cgroup_v2:dir w_dir_perms;
-allow { domain -appdomain -rs } cgroup_v2:file w_file_perms;
+allow { domain -appdomain -rs } { cgroup_v2 cgroup_app }:dir w_dir_perms;
+allow { domain -appdomain -rs } { cgroup_v2 cgroup_app }:file w_file_perms;
 
 allow domain cgroup_desc_file:file r_file_perms;
 allow domain cgroup_rc_file:dir search;
@@ -468,8 +477,6 @@ allow domain cgroup_rc_file:file r_file_perms;
 allow domain task_profiles_file:file r_file_perms;
 allow domain vendor_cgroup_desc_file:file r_file_perms;
 allow domain vendor_task_profiles_file:file r_file_perms;
-allow domain libprocessgroup_metadata_file:dir r_dir_perms;
-allow domain libprocessgroup_metadata_file:file r_file_perms;
 
 # Allow all domains to read sys.use_memfd to determine
 # if memfd support can be used if device supports it
@@ -549,6 +556,7 @@ get_prop(domain, vendor_socket_hook_prop)
 get_prop(domain, vndk_prop)
 get_prop(domain, vold_status_prop)
 get_prop(domain, vts_config_prop)
+get_prop(domain, zygote_config_egl_prop)
 
 # Binder cache properties are world-readable
 get_prop(domain, binder_cache_bluetooth_server_prop)
@@ -585,6 +593,7 @@ allow {
   -app_zygote
   -native_app_zygote
   -webview_zygote
+  -native_webview_zygote
   -system_server
   -artd
   -dexopt_chroot_setup
@@ -628,9 +637,9 @@ userdebug_or_eng(`allow domain overlay_remounter:fd use');
 ### neverallow rules
 ###
 
-# All ioctls on file-like objects (except chr_file and blk_file) and
+# All ioctls on file-like objects (except chr_file) and
 # sockets must be restricted to an allowlist.
-neverallowxperm * *:{ dir notdevfile_class_set socket_class_set blk_file } ioctl { 0 };
+neverallowxperm * *:{ dir notdevfile_class_set socket_class_set blk_file memfd_file } ioctl { 0 };
 
 # b/68014825 and https://android-review.googlesource.com/516535
 # rfc6093 says that processes should not use the TCP urgent mechanism
@@ -1344,7 +1353,9 @@ neverallow { domain -zygote -system_server } zygote:unix_stream_socket connectto
 neverallow { domain -system_server } zygote_socket:sock_file write;
 
 neverallow { domain -system_server -webview_zygote -app_zygote } webview_zygote:unix_stream_socket connectto;
+neverallow { domain -system_server -native_webview_zygote } native_webview_zygote:unix_stream_socket connectto;
 neverallow { domain -system_server } webview_zygote:sock_file write;
+neverallow { domain -system_server } native_webview_zygote:sock_file write;
 neverallow { domain -system_server } app_zygote:sock_file write;
 neverallow { domain -system_server } native_app_zygote:sock_file write;
 
@@ -1479,6 +1490,7 @@ neverallow {
   -app_zygote
   -native_app_zygote
   -webview_zygote
+  -native_webview_zygote
   -zygote
 } {
   appdomain -shell -simpleperf userdebug_or_eng(`-su') -tradeinmode -isolated_app
@@ -1493,6 +1505,7 @@ neverallow {
   -app_zygote
   -native_app_zygote
   -webview_zygote
+  -native_webview_zygote
   -zygote
   -zygote_next
 } {
@@ -1543,7 +1556,7 @@ neverallow * domain:file { execute execute_no_trans entrypoint };
 # Instead, if access to part of debugfs is desired, it should have a
 # more specific label.
 # TODO: fix dumpstate
-neverallow { domain -init -vendor_init -dumpstate } debugfs:{ file lnk_file } no_rw_file_perms;
+neverallow { domain -init -vendor_init -dumpstate } debugfs:file no_rw_file_perms;
 
 # Do not allow executable files in debugfs.
 neverallow domain debugfs_type:file { execute execute_no_trans };
@@ -1591,16 +1604,19 @@ neverallow * same_process_hwservice:hwservice_manager add;
 neverallow domain {
   proc_type
   sysfs_type
+  # some partners mistakenly mark files in tracefs with both tracefs_type
+  # and sysfs_type attributes. Exempt tracefs_type from this test.
+  -tracefs_type
 }:dir { add_name create link remove_name rename reparent rmdir write };
 
 # cgroupfs directories can be created, but not files within them.
 neverallow domain cgroup:file create;
-neverallow domain cgroup_v2:file create;
+neverallow domain { cgroup_v2 cgroup_app }:file create;
 
 dontaudit domain proc_type:dir write;
 dontaudit domain sysfs_type:dir write;
 dontaudit domain cgroup:file create;
-dontaudit domain cgroup_v2:file create;
+dontaudit domain { cgroup_v2 cgroup_app }:file create;
 
 # These are only needed in permissive mode - in enforcing mode the
 # directory write check fails and so these are never attempted.
@@ -1728,7 +1744,7 @@ neverallow {
   userdebug_or_eng(`-llkd')
   -dumpstate
   userdebug_or_eng(`-incidentd')
-  userdebug_or_eng(`-profcollectd')
+  -profcollectd
   userdebug_or_eng(`-simpleperf_boot')
   -storaged
   -system_server
@@ -1967,6 +1983,7 @@ neverallow {
     -app_zygote
     -native_app_zygote
     -webview_zygote
+    -native_webview_zygote
     -zygote
     userdebug_or_eng(`-mediaextractor')
     userdebug_or_eng(`-mediaswcodec')
@@ -1998,6 +2015,8 @@ neverallow {
   -cppreopts
   -dex2oat
   -artd
+  -composd
+  -compos_fd_server
 } dalvikcache_data_file:file no_w_file_perms;
 
 neverallow {
@@ -2168,7 +2187,7 @@ full_treble_only(`
     -bootanim
     -crash_dump
     -heapprofd
-    userdebug_or_eng(`-profcollectd')
+    -profcollectd
     -init
     -kernel
     userdebug_or_eng(`-simpleperf_boot')
@@ -2215,7 +2234,7 @@ full_treble_only(`
     -init # starts vendor executables
     -kernel # loads /vendor/firmware
     -heapprofd
-    userdebug_or_eng(`-profcollectd')
+    -profcollectd
     -shell
     userdebug_or_eng(`-simpleperf_boot')
     -system_executes_vendor_violators
@@ -2247,6 +2266,7 @@ full_treble_only(`
     -vendor_uuid_mapping_config_file
     -vndk_sp_file
     -vendor_aconfig_storage_file
+    -vendor_vm_profiles_file
   }:file *;
 ')
 
@@ -2347,6 +2367,7 @@ neverallow {
   userdebug_or_eng(`-simpleperf_boot')
   -kernel
   -bpfloader
+  -cpustatsd
   -uprobestats
 } self:capability2 perfmon;
 

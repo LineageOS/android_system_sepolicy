@@ -23,12 +23,8 @@ typeattribute userdata_alias_remove coredomain;
 
 init_daemon_domain(userdata_alias_remove)
 
-allow userdata_alias_remove exp_partition_data_file:file { unlink getattr };
-allow userdata_alias_remove system_data_root_file:dir { remove_name write };
-allow userdata_alias_remove proc_bootconfig:file { read open getattr };
-allow userdata_alias_remove proc_cmdline:file { read open getattr };
-allow userdata_alias_remove block_device:dir search;
-allow userdata_alias_remove gsi_metadata_file:dir search;
+# Allow userdata_alias_remove to execute vdc
+domain_auto_trans(userdata_alias_remove, vdc_exec, vdc)
 
 # userdata_alias_remove script is allowed to read these properties
 get_prop(userdata_alias_remove, userdata_alias_remove_prop)

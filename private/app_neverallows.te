@@ -27,8 +27,7 @@ neverallow all_untrusted_apps kmsg_device:chr_file no_rw_file_perms;
 
 # Too much leaky information in debugfs. It's a security
 # best practice to ensure these files aren't readable.
-neverallow all_untrusted_apps { debugfs_type -debugfs_kcov }:file read;
-neverallow {all_untrusted_apps userdebug_or_eng(`-domain')} debugfs_type:{ file lnk_file } read;
+neverallow all_untrusted_apps { debugfs_type userdebug_or_eng(`-debugfs_kcov') }:file read;
 
 # Do not allow untrusted apps to register services.
 # Only trusted components of Android should be registering
@@ -215,6 +214,7 @@ neverallow all_untrusted_apps {
   proc_asound
   proc_kmsg
   proc_loadavg
+  proc_modules
   proc_mounts
   proc_pagetypeinfo
   proc_slabinfo
@@ -271,9 +271,17 @@ neverallow all_untrusted_apps selinuxfs:file no_rw_file_perms;
 neverallow { all_untrusted_apps -untrusted_app_25 } proc_tty_drivers:file r_file_perms;
 neverallow all_untrusted_apps proc_tty_drivers:file ~r_file_perms;
 
-# Untrusted apps are not allowed to use cgroups.
+# Untrusted apps should not have broad access to cgroups because that leaks
+# information about which other apps are installed and running. Enforce that
+# each app may only have read access to files with the cgroup_app label.
+# Because apps cannot traverse the group_v2 label, they can only access the files
+# and dirs with the cgroup_app label via already open FDs, and the system will only
+# only pass each app cgroup dirs for their own UID.
 neverallow all_untrusted_apps cgroup:file *;
 neverallow all_untrusted_apps cgroup_v2:file *;
+neverallow all_untrusted_apps cgroup_app:dir ~{ r_dir_perms };
+neverallow all_untrusted_apps cgroup_app:file ~{ r_file_perms };
+neverallow all_untrusted_apps { cgroup cgroup_v2 }:dir ~getattr;
 
 # /mnt/sdcard symlink was supposed to have been removed in Gingerbread. Apps
 # must not use it.

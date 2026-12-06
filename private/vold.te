@@ -29,6 +29,7 @@ get_prop(vold, storage_config_prop);
 get_prop(vold, incremental_prop);
 get_prop(vold, gsid_prop);
 get_prop(vold, casefolding_status_prop);
+get_prop(vold, mmd_prop);
 
 set_prop(vold, vold_prop)
 set_prop(vold, vold_status_prop)
@@ -163,6 +164,12 @@ allowxperm vold {
   FS_IOC_FIEMAP
 };
 
+allowxperm vold exp_partition_data_file:file ioctl {
+  F2FS_IOC_RESERVE_DEV_ALIAS
+  F2FS_IOC_RELEASE_DEV_ALIAS
+  F2FS_IOC_GET_DEV_ALIAS_STATUS
+};
+
 typeattribute vold mlstrustedsubject;
 allow vold self:process setfscreate;
 allow vold system_file:file x_file_perms;
@@ -269,6 +276,7 @@ allow vold {
     system_data_root_file
 }:dir { create_dir_perms mounton };
 allow vold system_data_file:lnk_file getattr;
+allow vold exp_partition_data_file:file { rw_file_perms unlink };
 
 # Vold create users in /data/vendor_{ce,de}/[0-9]+
 allow vold vendor_data_file:dir create_dir_perms;
@@ -305,6 +313,7 @@ add_service(vold, fwk_vold_service)
 # Allow vold to call into the system server so it can check permissions.
 binder_call(vold, system_server)
 allow vold permission_service:service_manager find;
+allow vold statsbootstrap_service:service_manager find;
 
 # talk to health storage HAL
 hal_client_domain(vold, hal_health_storage)
@@ -488,6 +497,7 @@ neverallow vold {
   -servicemanager
   -system_server
   -tee
+  -storageproxyd_system
   userdebug_or_eng(`-su')
 }:binder call;
 

@@ -76,25 +76,25 @@ cp -r "$top/system/sepolicy/private/" "$prebuilt_dir"
 
 cat > "$prebuilt_dir/Android.bp" <<EOF
 // Automatically generated file, do not edit!
-se_policy_conf {
-    name: "${ver}_reqd_policy_mask.conf",
-    defaults: ["se_policy_conf_flags_defaults"],
+se_policy_cil {
+    name: "${ver}_reqd_policy_mask.cil",
+    defaults: [
+        "se_policy_flags_defaults",
+        "se_policy_plat_private_defaults",
+    ],
     srcs: reqd_mask_policy,
     installable: false,
     build_variant: "user",
     board_api_level: "${ver}",
+    secilc_check: false,
 }
 
 se_policy_cil {
-    name: "${ver}_reqd_policy_mask.cil",
-    src: ":${ver}_reqd_policy_mask.conf",
-    secilc_check: false,
-    installable: false,
-}
-
-se_policy_conf {
-    name: "${ver}_plat_pub_policy.conf",
-    defaults: ["se_policy_conf_flags_defaults"],
+    name: "${ver}_plat_pub_policy.cil",
+    defaults: [
+        "se_policy_flags_defaults",
+        "se_policy_plat_private_defaults",
+    ],
     srcs: [
         ":se_build_files{.plat_public_${ver}}",
         ":se_build_files{.reqd_mask}",
@@ -102,19 +102,16 @@ se_policy_conf {
     installable: false,
     build_variant: "user",
     board_api_level: "${ver}",
+    filter_out: [":${ver}_reqd_policy_mask.cil"],
+    secilc_check: false,
 }
 
 se_policy_cil {
-    name: "${ver}_plat_pub_policy.cil",
-    src: ":${ver}_plat_pub_policy.conf",
-    filter_out: [":${ver}_reqd_policy_mask.cil"],
-    secilc_check: false,
-    installable: false,
-}
-
-se_policy_conf {
-    name: "${ver}_product_pub_policy.conf",
-    defaults: ["se_policy_conf_flags_defaults"],
+    name: "${ver}_product_pub_policy.cil",
+    defaults: [
+        "se_policy_flags_defaults",
+        "se_policy_plat_private_defaults",
+    ],
     srcs: [
         ":se_build_files{.plat_public_${ver}}",
         ":se_build_files{.system_ext_public_${ver}}",
@@ -124,14 +121,8 @@ se_policy_conf {
     installable: false,
     build_variant: "user",
     board_api_level: "${ver}",
-}
-
-se_policy_cil {
-    name: "${ver}_product_pub_policy.cil",
-    src: ":${ver}_product_pub_policy.conf",
     filter_out: [":${ver}_reqd_policy_mask.cil"],
     secilc_check: false,
-    installable: false,
 }
 
 se_versioned_policy {
@@ -142,9 +133,9 @@ se_versioned_policy {
     installable: false,
 }
 
-se_policy_conf {
-    name: "${ver}_plat_policy.conf",
-    defaults: ["se_policy_conf_flags_defaults"],
+se_policy_cil {
+    name: "${ver}_plat_policy.cil",
+    defaults: ["se_policy_flags_defaults"],
     srcs: [
         ":se_build_files{.plat_public_${ver}}",
         ":se_build_files{.plat_private_${ver}}",
@@ -155,13 +146,8 @@ se_policy_conf {
     ],
     installable: false,
     build_variant: "user",
-}
-
-se_policy_cil {
-    name: "${ver}_plat_policy.cil",
-    src: ":${ver}_plat_policy.conf",
-    additional_cil_files: [":sepolicy_technical_debt{.plat_private_${ver}}"],
-    installable: false,
+    board_api_level: "${ver}",
+    append_cils: [":sepolicy_technical_debt{.plat_private_${ver}}"],
 }
 
 se_policy_binary {

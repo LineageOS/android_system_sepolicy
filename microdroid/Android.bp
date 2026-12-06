@@ -46,6 +46,21 @@ system_policy_files = [
     "system/private/port_contexts",
 ]
 
+system_policy_files_symlink_srcs = [
+    "system/private/security_classes",
+    ":security_classes",
+    ":initial_sids",
+    ":access_vectors",
+    ":policy_capabilities",
+    ":ioctl_defines",
+    ":ioctl_macros",
+    ":roles_decl",
+    ":roles",
+    ":users",
+    ":initial_sid_contexts",
+    ":fs_use",
+]
+
 reqd_mask_files = [
     "reqd_mask/security_classes",
     "reqd_mask/initial_sids",
@@ -58,6 +73,13 @@ reqd_mask_files = [
     "reqd_mask/roles",
     "reqd_mask/users",
     "reqd_mask/initial_sid_contexts",
+]
+
+reqd_mask_files_symlink_srcs = [
+    "system/private/security_classes",
+    "system/private/access_vectors",
+    ":security_classes",
+    ":access_vectors",
 ]
 
 system_public_policy_files = [
@@ -80,6 +102,16 @@ system_public_policy_files = [
     "system/public/roles",
     "reqd_mask/users",
     "reqd_mask/initial_sid_contexts",
+]
+
+system_public_policy_files_symlink_srcs = [
+    "system/private/security_classes",
+    "system/private/access_vectors",
+    ":ioctl_defines",
+    ":security_classes",
+    ":access_vectors",
+    ":ioctl_macros",
+    ":roles",
 ]
 
 vendor_policy_files = [
@@ -105,48 +137,43 @@ vendor_policy_files = [
     "reqd_mask/initial_sid_contexts",
 ]
 
-se_policy_conf {
-    name: "microdroid_reqd_policy_mask.conf",
-    defaults: ["se_policy_conf_flags_defaults"],
-    srcs: reqd_mask_files,
-    installable: false,
-    mls_cats: 1,
-}
+vendor_policy_files_symlink_srcs = [
+    "system/private/security_classes",
+    "system/private/access_vectors",
+    ":security_classes",
+    ":access_vectors",
+    ":ioctl_defines",
+    ":ioctl_macros",
+    ":roles",
+]
 
 se_policy_cil {
     name: "microdroid_reqd_policy_mask.cil",
-    src: ":microdroid_reqd_policy_mask.conf",
+    defaults: ["se_policy_flags_defaults"],
+    srcs: reqd_mask_files,
+    compile_data: reqd_mask_files_symlink_srcs,
+    mls_cats: 1,
     secilc_check: false,
     installable: false,
 }
 
-se_policy_conf {
-    name: "microdroid_plat_sepolicy.conf",
-    defaults: ["se_policy_conf_flags_defaults"],
-    srcs: system_policy_files,
-    installable: false,
-    mls_cats: 1,
-}
-
 se_policy_cil {
     name: "microdroid_plat_sepolicy.cil",
+    defaults: ["se_policy_flags_defaults"],
+    srcs: system_policy_files,
+    compile_data: system_policy_files_symlink_srcs,
     stem: "plat_sepolicy.cil",
-    src: ":microdroid_plat_sepolicy.conf",
-    installable: false,
-}
-
-se_policy_conf {
-    name: "microdroid_plat_pub_policy.conf",
-    defaults: ["se_policy_conf_flags_defaults"],
-    srcs: system_public_policy_files,
-    installable: false,
     mls_cats: 1,
+    installable: false,
 }
 
 se_policy_cil {
     name: "microdroid_plat_pub_policy.cil",
-    src: ":microdroid_plat_pub_policy.conf",
+    defaults: ["se_policy_flags_defaults"],
+    srcs: system_public_policy_files,
+    compile_data: system_public_policy_files_symlink_srcs,
     filter_out: [":microdroid_reqd_policy_mask.cil"],
+    mls_cats: 1,
     secilc_check: false,
     installable: false,
 }
@@ -173,18 +200,13 @@ se_versioned_policy {
     installable: false,
 }
 
-se_policy_conf {
-    name: "microdroid_vendor_sepolicy.conf",
-    defaults: ["se_policy_conf_flags_defaults"],
-    srcs: vendor_policy_files,
-    installable: false,
-    mls_cats: 1,
-}
-
 se_policy_cil {
     name: "microdroid_vendor_sepolicy.unversioned.cil",
-    src: ":microdroid_vendor_sepolicy.conf",
+    defaults: ["se_policy_flags_defaults"],
+    srcs: vendor_policy_files,
+    compile_data: vendor_policy_files_symlink_srcs,
     filter_out: [":microdroid_reqd_policy_mask.cil"],
+    mls_cats: 1,
     secilc_check: false, // will be done in se_versioned_policy module
     installable: false,
 }
@@ -293,6 +315,7 @@ prebuilt_etc {
 se_policy_conf {
     name: "microdroid_general_sepolicy.conf",
     srcs: system_policy_files,
+    compile_data: system_policy_files_symlink_srcs,
     exclude_build_test: true,
     installable: false,
     mls_cats: 1,

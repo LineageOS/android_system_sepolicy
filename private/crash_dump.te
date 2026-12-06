@@ -110,6 +110,10 @@ dontaudit crash_dump {
   system_data_file
 }:{ lnk_file file } { read open };
 
+# keystore contains confidential data and should not be traced by crash_dump,
+# but crash_dump is going to try anyway, ignore these accesses.
+dontaudit crash_dump keystore:process ptrace;
+
 get_prop(crash_dump, misctrl_prop)
 
 ###

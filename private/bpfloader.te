@@ -4,7 +4,7 @@ type bpfloader_platform_exec, system_file_type, exec_type, file_type;
 typeattribute bpfloader bpfdomain;
 
 # allow bpfloader to write to the kernel log (starts early)
-allow bpfloader kmsg_device:chr_file w_file_perms;
+allow bpfloader kmsg_device:chr_file write;
 
 # needed for bpfloader to have access to kernel btf information
 allow bpfloader sysfs_btf:dir search;
@@ -34,6 +34,8 @@ allow bpfloader self:capability { chown sys_admin net_admin };
 allow bpfloader self:global_capability2_class_set { bpf perfmon syslog };
 
 allow bpfloader sysfs_fs_fuse_bpf:file r_file_perms;
+allow bpfloader sysfs_kprobe:dir search;
+allow bpfloader sysfs_kprobe:file r_file_perms;
 
 allow bpfloader proc_bpf:file rw_file_perms;
 
@@ -52,11 +54,13 @@ neverallow { domain -bpfloader } bpffs_type:dir { add_name create open read remo
 
 neverallow { domain            } bpffs_type:file ~{ create getattr map open read rename setattr write };
 neverallow { domain -bpfloader } bpffs_type:file { create map rename setattr };
-neverallow { domain -bpfloader } { bpffs_type -fs_bpf_dmabuf }:file { open };
+neverallow { domain -bpfloader } { bpffs_type -fs_bpf_dmabuf -fs_bpf_kernelstats }:file { open };
 neverallow { domain -bpfloader -dumpstate -system_server } bpffs_type:file { open };
 neverallow { domain -bpfloader -gpuservice -lmkd -mediaprovider_app -netd -netutils_wrapper                -system_server                             } fs_bpf:file                { getattr read };
 neverallow { domain -bpfloader                                                                             -system_server -traced_probes              } fs_bpf_cputimeinstate:file { getattr read write };
-neverallow { domain -bpfloader -system_suspend                                                                                                        } fs_bpf_kernelwakelockduration:file { getattr read write };
+neverallow { domain -bpfloader -system_server } fs_bpf_wattson:file no_rw_file_perms;
+neverallow { domain -bpfloader -system_suspend } { fs_bpf_kernelwakelockduration fs_bpf_wakeupsources }:file { getattr read write };
+
 neverallow { domain -bpfloader                                                                                                                        } fs_bpf_loader:file         { getattr read };
 neverallow { domain -bpfloader                                                              -network_stack                                            } fs_bpf_net_private:file    { getattr read };
 neverallow { domain -bpfloader                                                              -network_stack -system_server                             } fs_bpf_net_shared:file     { getattr read };
@@ -64,7 +68,7 @@ neverallow { domain -bpfloader                                      -netd       
 neverallow { domain -bpfloader                                      -netd -netutils_wrapper -network_stack -system_server                             } fs_bpf_netd_shared:file    { getattr read };
 neverallow { domain -bpfloader                                                              -network_stack                                            } fs_bpf_tethering:file      { getattr read };
 neverallow { domain -bpfloader                                                                                                           -uprobestats } fs_bpf_uprobestats:file   { getattr read };
-neverallow { domain -bpfloader -gpuservice -lmkd                    -netd -netutils_wrapper -network_stack -system_server -traced_probes -uprobestats } { bpffs_type -fs_bpf_vendor }:file write;
+neverallow { domain -bpfloader -cpustatsd -gpuservice -lmkd -netd -netutils_wrapper -network_stack -system_server -system_suspend -traced_probes -uprobestats } { bpffs_type -fs_bpf_vendor }:file write;
 
 neverallow { domain -bpfloader } bpffs_type:lnk_file ~read;
 neverallow { domain -bpfdomain } bpffs_type:lnk_file read;
